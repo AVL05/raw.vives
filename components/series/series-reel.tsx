@@ -1,11 +1,12 @@
 import { getCursorTargetAttributes } from "@/lib/interactions/cursor-target";
+import { planReel, REEL_BREAKPOINTS, reelSizes } from "@/lib/series/reel-rows";
 import { getSeriesHref } from "@/lib/series/selectors";
 import type { LocalizedPhotoSeries } from "@/lib/series/types";
 import type { Locale } from "@/types/dictionary";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties, ElementType } from "react";
+import { Fragment, type CSSProperties, type ElementType } from "react";
 
 export type ReelFrame = {
   id: number;
@@ -18,8 +19,9 @@ export type ReelFrame = {
 export const seriesNumerals = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
 // A series presented as a reel: title card plus every frame in editorial
-// order as a justified strip. Frames are never cropped and never upscaled far
-// beyond their source; the strip is decorative inside a single labelled link.
+// order as justified rows. Frames are never cropped; row cut points come from
+// `planReel` so no row is left with an orphan or a ragged end (see
+// lib/series/reel-rows.ts). The strip is decorative inside one labelled link.
 export function SeriesReel({
   series,
   frames,
@@ -44,6 +46,7 @@ export function SeriesReel({
   priority?: boolean;
 }) {
   const count = String(series.photoIds.length).padStart(2, "0");
+  const plan = planReel(frames.map((frame) => frame.width / frame.height));
 
   return (
     <Link
@@ -71,24 +74,30 @@ export function SeriesReel({
         <span aria-hidden="true" className="rv-reel__cue">{openLabel}<ArrowRight className="size-4" /></span>
       </div>
 
-      <div className="rv-strip rv-strip--reel" aria-hidden="true">
-        {frames.map((frame, frameIndex) => (
-          <div key={frame.id} className="rv-strip__item" style={{ "--r": frame.width / frame.height, "--w": `${frame.width}px` } as CSSProperties}>
-            <div className="relative overflow-hidden bg-[var(--color-surface)]" style={{ aspectRatio: `${frame.width}/${frame.height}` }}>
-              <Image
-                src={frame.src}
-                alt=""
-                fill
-                priority={priority && frameIndex < 2}
-                loading={priority && frameIndex < 2 ? "eager" : "lazy"}
-                sizes="(max-width: 767px) 60vw, 34vw"
-                placeholder={frame.blurDataURL ? "blur" : "empty"}
-                blurDataURL={frame.blurDataURL}
-                className="object-cover transition-[transform,filter] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02] group-hover:brightness-[1.04] group-focus-visible:scale-[1.02]"
-              />
-            </div>
-          </div>
-        ))}
+      <div className="rv-strip rv-strip--reel rv-strip--rows" aria-hidden="true">
+        {frames.map((frame, frameIndex) => {
+          const breaks = REEL_BREAKPOINTS.filter((bp) => plan.breakAfter[bp][frameIndex] && frameIndex < frames.length - 1);
+          return (
+            <Fragment key={frame.id}>
+              <div className="rv-strip__item" style={{ "--r": frame.width / frame.height } as CSSProperties}>
+                <div className="relative overflow-hidden bg-[var(--color-surface)]" style={{ aspectRatio: `${frame.width}/${frame.height}` }}>
+                  <Image
+                    src={frame.src}
+                    alt=""
+                    fill
+                    priority={priority && frameIndex < 2}
+                    loading={priority && frameIndex < 2 ? "eager" : "lazy"}
+                    sizes={reelSizes(plan, frameIndex)}
+                    placeholder={frame.blurDataURL ? "blur" : "empty"}
+                    blurDataURL={frame.blurDataURL}
+                    className="object-cover transition-[transform,filter] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02] group-hover:brightness-[1.04] group-focus-visible:scale-[1.02]"
+                  />
+                </div>
+              </div>
+              {breaks.length > 0 ? <span className="rv-strip__break" data-break={breaks.join(" ")} /> : null}
+            </Fragment>
+          );
+        })}
       </div>
     </Link>
   );
