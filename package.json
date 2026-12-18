@@ -54,6 +54,6 @@
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "wrangler": "4.153.0"
+    "wrangler": "4.172.1"
   }
 }
