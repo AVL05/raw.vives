@@ -337,10 +337,9 @@ export function Contact({ dictionary, locale }: { dictionary: ContactDictionary;
           </div>
 
           <aside className="contact-reveal lg:col-span-4 lg:col-start-9">
-            <p className="rv-kicker">{dictionary.social}</p>
-            <div className="mt-6 space-y-2">
+            <div className="space-y-2">
               <a href={instagramUrl} target="_blank" rel="noreferrer" data-press-feedback className="group flex min-h-14 items-center justify-between gap-4 border-b border-border py-3 text-sm text-[var(--color-text-secondary)] transition-colors hover:text-foreground">
-                <span className="flex items-center gap-3"><span aria-hidden="true" className="font-mono text-[10px]">IG</span>@raw.vives</span>
+                <span className="flex items-center gap-3"><span aria-hidden="true" className="font-mono text-xs">IG</span>@raw.vives</span>
                 <ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
               <a href={developerUrl} target="_blank" rel="noreferrer" data-press-feedback className="group flex min-h-14 items-center justify-between gap-4 border-b border-border py-3 text-sm text-[var(--color-text-muted)] transition-colors hover:text-foreground">

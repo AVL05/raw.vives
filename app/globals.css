@@ -1489,6 +1489,12 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
     padding-top: clamp(2.5rem, 5vw, 4rem);
   }
 
+  /* The credits statement is the loudest line of the chapter; the heading of
+     the facts below it steps down one level so the two never compete. */
+  .rv-credits__body .rv-home-heading {
+    font-size: var(--type-heading-2);
+  }
+
   .rv-credits__roll {
     display: grid;
     margin: 2rem 0 0;
@@ -1669,9 +1675,9 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
     margin-top: 0.75rem;
     color: var(--color-text);
     font-family: var(--font-display);
-    font-size: clamp(1.6rem, 3.8vw, 3.75rem);
-    letter-spacing: -0.03em;
-    line-height: 1.1;
+    font-size: clamp(1.25rem, 2vw, 1.625rem);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
     overflow-wrap: anywhere;
     text-decoration: underline;
     text-decoration-color: var(--color-border-strong);
