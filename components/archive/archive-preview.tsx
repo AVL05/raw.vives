@@ -49,7 +49,7 @@ export function ArchivePreview({
           <nav aria-label={galleryDictionary.categoriesLabel} className="flex flex-wrap gap-x-6 gap-y-0 md:justify-end">
             {summary.categories.map(({ category, count }) => (
               <Link key={category} href={`${archivePageHref(locale)}${serializeArchiveState({ ...defaultArchiveState, category })}`} prefetch={false} className="inline-flex min-h-11 items-center gap-2 text-sm text-[var(--color-text-secondary)] transition-colors hover:text-foreground focus-visible:text-foreground">
-                {galleryDictionary.categories[category]}<span className="font-mono text-[11px] text-[var(--color-text-muted)]">{pad(count)}</span>
+                {galleryDictionary.categories[category]}<span className="font-mono text-xs text-[var(--color-text-muted)]">{pad(count)}</span>
               </Link>
             ))}
           </nav>

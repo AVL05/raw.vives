@@ -18,7 +18,7 @@ export function IntroProgress({ dictionary }: { dictionary: IntroDictionary }) {
       </div>
 
       <div className="mt-4 flex items-start justify-between gap-6">
-        <div className="relative min-h-5 font-mono text-[10px] uppercase tracking-[0.18em]">
+        <div className="relative min-h-5 font-mono text-xs uppercase tracking-[0.18em]">
           <span data-intro-initializing className="text-[var(--color-text-secondary)]">
             {dictionary.initializing}
           </span>

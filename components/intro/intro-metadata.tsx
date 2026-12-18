@@ -33,10 +33,10 @@ function MetadataItem({
 }) {
   return (
     <div className={className}>
-      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-text-secondary)]">
+      <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--color-text-secondary)]">
         {label}
       </p>
-      <p className="mt-1 font-mono text-[10px] tracking-[0.1em] text-[var(--color-text-muted)]">
+      <p className="mt-1 font-mono text-xs tracking-[0.1em] text-[var(--color-text-muted)]">
         {value}
       </p>
     </div>

@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-transparent px-5 text-[11px] font-semibold uppercase tracking-[0.16em] transition-[background-color,border-color,color,opacity,transform] duration-200 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-transparent px-5 text-xs font-semibold uppercase tracking-[0.16em] transition-[background-color,border-color,color,opacity,transform] duration-200 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -23,7 +23,7 @@ const buttonVariants = cva(
       },
       size: {
         default: "min-h-11 px-5",
-        sm: "min-h-11 px-4 text-[10px]",
+        sm: "min-h-11 px-4 text-xs",
         lg: "min-h-12 px-7",
         icon: "size-11 p-0",
         "icon-sm": "size-11 p-0",

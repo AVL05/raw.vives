@@ -66,8 +66,8 @@
   --type-body-lg: clamp(1.0625rem, 1.4vw, 1.25rem);
   --type-body-md: 1rem;
   --type-body-sm: 0.875rem;
-  --type-label: 0.6875rem;
-  --type-meta: 0.6875rem;
+  --type-label: 0.75rem;
+  --type-meta: 0.75rem;
 
   /* Spacing */
   --space-0-5: 0.125rem;
@@ -567,11 +567,11 @@
 }
 
 .rv-cursor__label {
-  max-width: 5.5rem;
+  max-width: 7rem;
   padding-inline: 0.35rem;
   overflow: hidden;
   font-family: var(--font-technical);
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: 0.11em;
@@ -1428,7 +1428,7 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
     padding-top: 0.35rem;
     color: var(--color-text-muted);
     font-family: var(--font-technical);
-    font-size: 0.6875rem;
+    font-size: var(--type-meta);
     letter-spacing: 0.1em;
     transition: color var(--duration-fast) var(--ease-standard);
   }

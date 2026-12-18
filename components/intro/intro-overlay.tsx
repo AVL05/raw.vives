@@ -255,7 +255,7 @@ function IntroExperience({
         className="relative z-[2] flex h-full flex-col px-[var(--layout-gutter)] pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] sm:pb-8 sm:pt-7 lg:pb-10 lg:pt-9"
       >
         <div className="flex items-start justify-between gap-6">
-          <p className="shrink font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--color-text-muted)]">
+          <p className="shrink font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-text-muted)]">
             <span className="sm:hidden">RV / 001</span>
             <span className="hidden sm:inline">RAW.VIVES / {locale === "es" ? "SISTEMA" : "SYSTEM"} 001</span>
           </p>
