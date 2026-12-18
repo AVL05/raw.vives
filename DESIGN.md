@@ -319,7 +319,8 @@ Estos intervalos son **orientativos**, no valores ya implementados. Reutilizar `
   - En pantallas verticales se muestra un detalle cuadrado curado y reversible, rotulado «Detalle · 2.17:1» (`lib/hero/config.ts → mobileDetail`); el enlace abre la obra completa.
 - **Selección:** secuencia proyectada (`components/home/selected-work.tsx`). Un escenario sticky funde un fotograma con el siguiente con scroll nativo, sin scroll-jacking.
   - Con reduced motion, sin JS o en pantallas estrechas, el mismo DOM se presenta apilado.
-- **Series:** «bobinas» (`components/series/series-reel.tsx`) con todos los fotogramas en orden editorial, en tira justificada y sin recorte.
+- **Series:** «bobinas» (`components/series/series-reel.tsx`) con todos los fotogramas en orden editorial, en filas justificadas y sin recorte.
+  - Los cortes de fila los decide `lib/series/reel-rows.ts` para cada bobina y breakpoint (móvil, tablet, escritorio): minimiza la distancia de cada fila a una altura objetivo, evita fotogramas huérfanos y filas finales a medio llenar. Cada fila rellena el ancho a una sola altura; en móvil los apaisados ocupan una fila propia. `.rv-strip--rows` y `.rv-strip__break` en `app/globals.css`.
   - La ficha de cada serie funciona como una película: cartón de título, fotogramas numerados, cartón final y la siguiente bobina.
 - **Archivo:** mesa de luz, es decir, una hoja de contactos justificada (`.rv-strip`). Búsqueda, filtros, orden, URL y paginación no cambian.
   - En la home, el índice completo incluye una lectura que nombra el fotograma bajo el puntero o el foco.
@@ -330,9 +331,11 @@ Estos intervalos son **orientativos**, no valores ya implementados. Reutilizar `
 
 - `--color-projection: #000` se usa solo en superficies de proyección: hero, secuencia, créditos y ficha. `#080808` y `#0d0d0c` marcan pausas.
 - Tipografía: Prata y Manrope, más la pila mono local para las «claquetas» (`.rv-slate`, 12 px, tabular).
+  - Suelo de 12 px para todo texto de la interfaz: `--type-label` y `--type-meta` valen 0.75 rem (antes 0.6875 rem), igual que el botón y los números de la hoja de contactos.
+  - Jerarquía de cierre: la frase de créditos es la línea más grande del capítulo; «Detrás del visor» baja a `--type-heading-2`; en contacto el correo es un enlace de ~20–26 px en Prata, secundario respecto a «¿Hablamos?».
 - Clases nuevas en `app/globals.css`, en los bloques «Cinematic redesign».
 
-**Regla de imagen:** nunca se recorta salvo el detalle rotulado del hero, y nunca se amplía por encima de ~1.15–1.25× el ancho de la fuente.
+**Regla de imagen:** nunca se recorta salvo el detalle rotulado del hero, y nunca se amplía por encima de ~1.15–1.25× el ancho de la fuente. En las bobinas la altura de fila tiene tope (`--strip-max-h`): si el tope se alcanza, la fila queda alineada a la izquierda en lugar de ampliar los fotogramas.
 
 **Motivos de movimiento** (como máximo 3):
 
