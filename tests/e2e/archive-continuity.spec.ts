@@ -46,6 +46,10 @@ test(`archive restores loaded batch, focus and position after photo reload (${mo
   await expect(page.locator(`#archive-photo-${photoId} a`)).toBeFocused();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(storedPosition - 100);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(storedPosition + 100);
+  // Next can commit late router patches (and re-run the #hash scroll) after hydration; the restored position must survive them.
+  await page.waitForLoadState("networkidle");
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(storedPosition - 100);
+  expect(await page.evaluate(() => scrollY)).toBeLessThan(storedPosition + 100);
 });
 }
 

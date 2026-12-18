@@ -20,6 +20,7 @@ import {
 } from "@/lib/archive/selectors";
 import { archiveSeriesFilters } from "@/lib/archive/series";
 import { getArchiveContextKey, readArchiveContext } from "@/lib/archive/context";
+import { holdScrollPosition } from "@/lib/archive/hold-scroll";
 import { buildArchivePhotos } from "@/lib/archive/selectors";
 import { categories } from "@/lib/gallery-data";
 import { getLocalizedSeries, getPublishedSeries } from "@/lib/series/selectors";
@@ -46,6 +47,7 @@ export function ArchivePage({
 }) {
   const rootRef = useRef<HTMLElement>(null);
   const restoredRef = useRef(false);
+  const releaseScrollHoldRef = useRef<(() => void) | null>(null);
   const photos = useMemo(() => buildArchivePhotos(imagesData, locale), [imagesData, locale]);
   const years = useMemo(
     () => [...new Set(photos.map((photo) => photo.year))].sort((a, b) => Number(b) - Number(a)),
@@ -146,9 +148,14 @@ export function ArchivePage({
       } catch {
         // Native history remains available when storage is blocked.
       }
+      // A late router commit can re-run the #hash scroll; keep the restored spot.
+      releaseScrollHoldRef.current?.();
+      releaseScrollHoldRef.current = holdScrollPosition(context.scrollY);
     });
     return () => window.cancelAnimationFrame(frame);
   }, [hydrated, locale, scrollTo, sectionId, visiblePhotos]);
+
+  useEffect(() => () => releaseScrollHoldRef.current?.(), []);
 
   return (
     <section
