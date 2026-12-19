@@ -29,7 +29,11 @@ type MotionContextValue = {
   pauseScroll: (source?: string) => void;
   resumeScroll: (source?: string) => void;
   refreshScrollTriggers: () => void;
-  scrollTo: (target: HTMLElement | string | number) => void;
+  /**
+   * Elements and selectors are anchor targets and keep the fixed-header
+   * offset. A number is an absolute document coordinate and is never offset.
+   */
+  scrollTo: (target: HTMLElement | string | number, options?: { immediate?: boolean }) => void;
   getActiveTriggerCount: () => number;
 };
 
@@ -97,7 +101,7 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const scrollTo = useCallback(
-    (target: HTMLElement | string | number) => {
+    (target: HTMLElement | string | number, options?: { immediate?: boolean }) => {
       if (prefersReducedMotion || !lenisRef.current) {
         if (typeof target === "number") {
           // Keep ScrollTrigger's scroll cache in sync before a queued refresh.
@@ -110,7 +114,10 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      lenisRef.current.scrollTo(target, { offset: -80 });
+      lenisRef.current.scrollTo(
+        target,
+        typeof target === "number" ? { immediate: options?.immediate } : { offset: -80, immediate: options?.immediate },
+      );
     },
     [prefersReducedMotion],
   );
