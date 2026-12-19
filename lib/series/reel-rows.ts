@@ -12,22 +12,37 @@
  * Pure and deterministic, so it runs identically on the server and in tests.
  */
 
-export type ReelBreakpoint = "sm" | "md" | "lg";
+export type ReelBreakpoint = "sm" | "md" | "lg" | "xl";
 
 type ReelLayout = {
-  /** Reference content width in CSS px for the breakpoint. */
+  /** Reference content width in CSS px the plan is optimised for. */
   width: number;
+  /** Narrowest and widest content width the plan has to hold for, in CSS px. */
+  range: readonly [min: number, max: number];
   /** Row height the composition aims for, in CSS px. */
   target: number;
   /** Gap between frames in CSS px (mirrors --strip-gap). */
   gap: number;
 };
 
-/** Mirrors the breakpoints used by `.rv-strip__break` in globals.css. */
+/** Mirrors `--strip-max-h` (30rem) in globals.css: rows never grow past it. */
+export const REEL_MAX_HEIGHT = 480;
+/** Below this a frame stops reading as a photograph. */
+const REEL_MIN_HEIGHT = 96;
+
+/**
+ * Content widths follow the container (viewport minus the fluid gutter, capped
+ * at 90rem). Viewport ranges are the `.rv-strip__break` media queries:
+ * sm <480, md 480-767, lg 768-1023, xl >=1024. A plan is chosen for the
+ * reference width but must also keep every row between the minimum and the
+ * height cap at both ends of its range, so the cap never leaves a row short
+ * of the container inside a range.
+ */
 export const REEL_LAYOUTS: Record<ReelBreakpoint, ReelLayout> = {
-  sm: { width: 335, target: 240, gap: 6 },
-  md: { width: 700, target: 250, gap: 8 },
-  lg: { width: 1296, target: 320, gap: 12 },
+  sm: { width: 335, range: [280, 442], target: 240, gap: 6 },
+  md: { width: 560, range: [442, 707], target: 260, gap: 6 },
+  lg: { width: 820, range: [707, 942], target: 270, gap: 8 },
+  xl: { width: 1200, range: [942, 1296], target: 320, gap: 12 },
 };
 
 export const REEL_BREAKPOINTS = Object.keys(REEL_LAYOUTS) as ReelBreakpoint[];
@@ -40,7 +55,7 @@ const STEP_PENALTY = 0.35;
 const GROWTH_PENALTY = 0.03;
 const EXHAUSTIVE_LIMIT = 14;
 
-function rowHeight(sum: number, count: number, { width, gap }: ReelLayout) {
+function rowHeight(sum: number, count: number, width: number, gap: number) {
   return (width - (count - 1) * gap) / sum;
 }
 
@@ -52,8 +67,14 @@ function cost(ratios: number[], cuts: number[], layout: ReelLayout, total: numbe
     const count = end - start;
     let sum = 0;
     for (let i = start; i < end; i += 1) sum += ratios[i];
-    const height = Math.log(rowHeight(sum, count, layout) / layout.target);
+    const height = Math.log(rowHeight(sum, count, layout.width, layout.gap) / layout.target);
     score += height * height;
+    // Heights at the ends of the range: no row may fall under the minimum or
+    // be held short by the height cap (an unfilled row is an accidental gap).
+    const tallest = rowHeight(sum, count, layout.range[1], layout.gap);
+    const shortest = rowHeight(sum, count, layout.range[0], layout.gap);
+    if (tallest > REEL_MAX_HEIGHT) score += 4 + (tallest / REEL_MAX_HEIGHT - 1) * 4;
+    if (shortest < REEL_MIN_HEIGHT) score += 4 + (REEL_MIN_HEIGHT / shortest - 1) * 4;
     if (count === 1 && total > 2) score += SINGLETON_PENALTY;
     if (previous !== null) score += STEP_PENALTY * (height - previous) ** 2 + (height > previous ? GROWTH_PENALTY : 0);
     previous = height;
@@ -123,6 +144,6 @@ export function planReel(ratios: readonly number[]): ReelPlan {
 }
 
 export function reelSizes(plan: ReelPlan, index: number) {
-  const { sm, md, lg } = plan.viewportShare;
-  return `(max-width: 639px) ${sm[index]}vw, (max-width: 1023px) ${md[index]}vw, min(${lg[index]}vw, ${Math.ceil((lg[index] / 100) * REEL_LAYOUTS.lg.width)}px)`;
+  const { sm, md, lg, xl } = plan.viewportShare;
+  return `(max-width: 479px) ${sm[index]}vw, (max-width: 767px) ${md[index]}vw, (max-width: 1023px) ${lg[index]}vw, min(${xl[index]}vw, ${Math.ceil((xl[index] / 100) * REEL_LAYOUTS.xl.range[1])}px)`;
 }

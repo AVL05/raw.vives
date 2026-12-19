@@ -1276,10 +1276,12 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
 
   /* Planned rows (series reels): the cut points come from lib/series/reel-rows
      as `.rv-strip__break` elements, one set per breakpoint. Items have no
-     intrinsic basis, so each row fills the width exactly at one shared height;
-     the max-width keeps a short row from growing past --strip-max-h. */
+     intrinsic basis, so each row fills the width exactly at one shared height.
+     --strip-max-h (mirrored by REEL_MAX_HEIGHT) is a safety net for very short
+     reels; the planner keeps every row under it inside each range, so it only
+     shortens a row that is meant to be short (one or two frames). */
   .rv-strip--rows {
-    --strip-max-h: clamp(24rem, 34vw, 30rem);
+    --strip-max-h: 30rem;
   }
 
   .rv-strip--rows::after {
@@ -1299,26 +1301,27 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
     margin-block-end: calc(var(--strip-gap) * -1);
   }
 
-  .rv-strip__break[data-break~="sm"] {
-    display: block;
+  /* sm <480, md 480-767, lg 768-1023, xl >=1024 (keep in sync with REEL_LAYOUTS) */
+  @media (max-width: 479px) {
+    .rv-strip__break[data-break~="sm"] {
+      display: block;
+    }
   }
 
-  @media (min-width: 640px) {
-    .rv-strip__break[data-break~="sm"]:not([data-break~="md"]) {
-      display: none;
-    }
-
+  @media (min-width: 480px) and (max-width: 767px) {
     .rv-strip__break[data-break~="md"] {
       display: block;
     }
   }
 
-  @media (min-width: 1024px) {
-    .rv-strip__break[data-break~="md"]:not([data-break~="lg"]) {
-      display: none;
-    }
-
+  @media (min-width: 768px) and (max-width: 1023px) {
     .rv-strip__break[data-break~="lg"] {
+      display: block;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .rv-strip__break[data-break~="xl"] {
       display: block;
     }
   }

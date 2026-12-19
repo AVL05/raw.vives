@@ -320,7 +320,7 @@ Estos intervalos son **orientativos**, no valores ya implementados. Reutilizar `
 - **Selección:** secuencia proyectada (`components/home/selected-work.tsx`). Un escenario sticky funde un fotograma con el siguiente con scroll nativo, sin scroll-jacking.
   - Con reduced motion, sin JS o en pantallas estrechas, el mismo DOM se presenta apilado.
 - **Series:** «bobinas» (`components/series/series-reel.tsx`) con todos los fotogramas en orden editorial, en filas justificadas y sin recorte.
-  - Los cortes de fila los decide `lib/series/reel-rows.ts` para cada bobina y breakpoint (móvil, tablet, escritorio): minimiza la distancia de cada fila a una altura objetivo, evita fotogramas huérfanos y filas finales a medio llenar. Cada fila rellena el ancho a una sola altura; en móvil los apaisados ocupan una fila propia. `.rv-strip--rows` y `.rv-strip__break` en `app/globals.css`.
+  - Los cortes de fila los decide `lib/series/reel-rows.ts` para cada bobina y para cuatro rangos de viewport (<480, 480–767, 768–1023 y ≥1024 px): minimiza la distancia de cada fila a una altura objetivo, evita fotogramas huérfanos y exige que, en todo el rango, ninguna fila baje de ~96 px ni supere el tope de 30 rem, de modo que el tope nunca deja una fila corta dentro de un rango. Cada fila rellena el ancho a una sola altura; con pocos fotogramas la fila es corta a propósito y se alinea a la izquierda. `.rv-strip--rows` y `.rv-strip__break` en `app/globals.css`.
   - La ficha de cada serie funciona como una película: cartón de título, fotogramas numerados, cartón final y la siguiente bobina.
 - **Archivo:** mesa de luz, es decir, una hoja de contactos justificada (`.rv-strip`). Búsqueda, filtros, orden, URL y paginación no cambian.
   - En la home, el índice completo incluye una lectura que nombra el fotograma bajo el puntero o el foco.
@@ -335,7 +335,7 @@ Estos intervalos son **orientativos**, no valores ya implementados. Reutilizar `
   - Jerarquía de cierre: la frase de créditos es la línea más grande del capítulo; «Detrás del visor» baja a `--type-heading-2`; en contacto el correo es un enlace de ~20–26 px en Prata, secundario respecto a «¿Hablamos?».
 - Clases nuevas en `app/globals.css`, en los bloques «Cinematic redesign».
 
-**Regla de imagen:** nunca se recorta salvo el detalle rotulado del hero, y nunca se amplía por encima de ~1.15–1.25× el ancho de la fuente. En las bobinas la altura de fila tiene tope (`--strip-max-h`): si el tope se alcanza, la fila queda alineada a la izquierda en lugar de ampliar los fotogramas.
+**Regla de imagen:** nunca se recorta salvo el detalle rotulado del hero, y nunca se amplía por encima de ~1.15–1.25× el ancho de la fuente. En las bobinas la altura de fila tiene tope (`--strip-max-h`, 30 rem, reflejado en `REEL_MAX_HEIGHT`): si un reel tiene tan pocos fotogramas que lo alcanza, la fila queda alineada a la izquierda en lugar de ampliarlos.
 
 **Motivos de movimiento** (como máximo 3):
 
