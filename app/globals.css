@@ -1301,26 +1301,29 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
     margin-block-end: calc(var(--strip-gap) * -1);
   }
 
-  /* sm <480, md 480-767, lg 768-1023, xl >=1024 (keep in sync with REEL_LAYOUTS) */
-  @media (max-width: 479px) {
+  /* sm <480, md 480-767, lg 768-1023, xl >=1024 (keep in sync with REEL_LAYOUTS).
+     Half-open range syntax: each boundary belongs to exactly one plan, so
+     fractional widths (browser zoom: 479.5, 767.5, 1023.5) never fall between
+     a max-width: 479px and a min-width: 480px. */
+  @media (width < 480px) {
     .rv-strip__break[data-break~="sm"] {
       display: block;
     }
   }
 
-  @media (min-width: 480px) and (max-width: 767px) {
+  @media (480px <= width < 768px) {
     .rv-strip__break[data-break~="md"] {
       display: block;
     }
   }
 
-  @media (min-width: 768px) and (max-width: 1023px) {
+  @media (768px <= width < 1024px) {
     .rv-strip__break[data-break~="lg"] {
       display: block;
     }
   }
 
-  @media (min-width: 1024px) {
+  @media (width >= 1024px) {
     .rv-strip__break[data-break~="xl"] {
       display: block;
     }
