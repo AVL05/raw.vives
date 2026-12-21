@@ -314,7 +314,7 @@ export function MotionDebugPanel() {
               <div>
                 <p className="rv-meta">Home narrative</p>
                 <p className="mt-1 font-mono text-[10px] text-[var(--color-text-muted)]">
-                  chapters {homeState?.chapterCount ?? (homeExperienceConfig.sectionOrder.includes("visualChapters") ? 5 : 0)} / selected {homeState?.selectedCount ?? homeExperienceConfig.selectedWorkLimit}
+                  chapters {homeState?.chapterCount ?? 0} / selected {homeState?.selectedCount ?? homeExperienceConfig.selectedWorkLimit}
                 </p>
               </div>
               <span className="font-mono text-[10px] text-accent">

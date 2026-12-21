@@ -99,6 +99,32 @@
       "from": "Desde",
       "language": "Idiomas",
       "languages": "Español · English"
+    },
+    "acts": {
+      "identity": {
+        "label": "La mirada"
+      },
+      "journey": {
+        "label": "El recorrido",
+        "title": "Cinco imágenes, un mismo paso.",
+        "description": "Una selección corta, ordenada como una secuencia y no como una cuadrícula.",
+        "scene": "Plano {current} de {total}",
+        "nativeNote": "Mostrada a su tamaño original: {width} × {height} px"
+      },
+      "chapters": {
+        "label": "Los capítulos",
+        "title": "Tres series, tres maneras de quedarse.",
+        "description": "Cada capítulo reúne imágenes que se explican entre sí. Ábrelo para verlo entero.",
+        "open": "Abrir el capítulo"
+      },
+      "archive": {
+        "label": "El archivo",
+        "title": "Una mesa de luz.",
+        "count": "{shown} de {total} fotografías"
+      },
+      "author": {
+        "label": "El autor"
+      }
     }
   },
   "nav": {

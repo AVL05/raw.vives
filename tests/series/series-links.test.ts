@@ -9,15 +9,16 @@ test("series reels never request a full (true) prefetch, which static export can
   assert.match(reel, /prefetch=\{prefetch \? undefined : false\}/);
   assert.doesNotMatch(reel, /prefetch=\{prefetch\}/);
   for (const file of [
-    "components/home/home-series.tsx",
+    "components/home/home-chapters.tsx",
     "components/series/series-index-page.tsx",
     "components/series/series-essay.tsx",
   ]) assert.doesNotMatch(read(file), /prefetch=\{true\}/);
 });
 
-test("home realigns a #hash target once the selection layout is resolved", () => {
-  const selected = read("components/home/selected-work.tsx");
-  assert.match(selected, /setResolved\(true\)/);
-  assert.match(selected, /hashAligned/);
-  assert.match(selected, /readPhotoReturn\(locale\)/);
+test("home realigns a #hash target and restores the photograph a visitor returns from", () => {
+  const restore = read("components/home/home-return-restore.tsx");
+  assert.match(restore, /window\.location\.hash/);
+  assert.match(restore, /scrollIntoView\(\{ block: "start", behavior: "instant" \}\)/);
+  assert.match(restore, /readPhotoReturn\(locale\)/);
+  assert.match(restore, /link\.focus\(\{ preventScroll: true \}\)/);
 });

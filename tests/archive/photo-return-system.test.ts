@@ -62,9 +62,12 @@ test("photo entries capture their origin section for the return link", () => {
   const workPage = read("components/work/work-page.tsx");
   assert.match(workPage, /returnHref=\{originHref\}/);
   assert.match(workPage, /workHref\(locale\)/);
-  const preview = read("components/archive/archive-preview.tsx");
-  assert.match(preview, /savePhotoReturn\(\{/);
-  assert.match(preview, /returnHref: `\/\$\{locale\}#gallery`/);
+  const homeLink = read("components/home/home-photo-link.tsx");
+  assert.match(homeLink, /savePhotoReturn\(\{/);
+  assert.match(homeLink, /returnHref: `\/\$\{locale\}#\$\{returnAnchor\}`/);
+  assert.match(read("components/home/home-archive.tsx"), /returnAnchor="gallery"/);
+  assert.match(read("components/home/home-journey.tsx"), /returnAnchor="selected-work"/);
+  assert.match(read("components/home/home-identity.tsx"), /returnAnchor="identity"/);
   const item = read("components/archive/archive-item.tsx");
   assert.match(item, /savePhotoReturn\(\{/);
   assert.match(item, /sectionHash/);

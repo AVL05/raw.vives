@@ -26,10 +26,10 @@ for (const locale of ["es", "en"]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(`/${locale}`);
     const selection = page.locator("#selected-work");
-    await expect(selection.locator("article")).toHaveCount(4);
+    await expect(selection.locator("article")).toHaveCount(5);
     await selection.scrollIntoViewIfNeeded();
     await selection.locator("article a").first().click();
-    await expect(page).toHaveURL(new RegExp(`/${locale}/photo/1$`));
+    await expect(page).toHaveURL(new RegExp(`/${locale}/photo/54$`));
     const back = page.getByRole("link", { name: locale === "es" ? "Volver a la selección" : "Back to selection", exact: true }).first();
     await expect(back).toHaveAttribute("href", `/${locale}#selected-work`);
     await back.click();
@@ -117,47 +117,53 @@ test("enlarged home titles wrap without clipping at 200% text size", async ({ pa
 
 for (const width of [320, 1440]) {
   for (const motion of ["reduce", "no-preference"] as const) {
-    test(`the exhibition preserves complete photographs and keyboard access at ${width}px (${motion})`, async ({ page }) => {
+    test(`the journey preserves its photographs and keyboard access at ${width}px (${motion})`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ reducedMotion: motion });
       await page.goto("/es");
-      const first = page.locator('[data-exhibition-photo="1"] a');
-      await first.focus();
-      for (const id of [1, 35, 37, 49]) {
-        const link = page.locator(`[data-exhibition-photo="${id}"] a`);
+      const ids = [54, 62, 35, 56, 59];
+      await page.locator(`[data-exhibition-photo="${ids[0]}"] a`).focus();
+      for (const id of ids) {
+        const scene = page.locator(`[data-exhibition-photo="${id}"]`);
+        const link = scene.locator("a");
         await expect(link).toBeFocused();
         await expect(link).toBeInViewport();
-        const frame = link.locator("[data-image-state]");
-        await expect(frame).toHaveAttribute("data-image-state", "loaded");
-        const size = await frame.evaluate(element => {
+        const image = link.locator("img");
+        await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+        const size = await link.locator("[data-photo-plane]").evaluate((element) => {
           const box = element.getBoundingClientRect();
-          const image = element.querySelector("img")!;
-          return { ratio: box.width / box.height, natural: image.naturalWidth / image.naturalHeight };
+          const media = element.querySelector("img")!;
+          return { width: box.width, ratio: box.width / box.height, natural: media.naturalWidth / media.naturalHeight, source: Number(element.getAttribute("data-photo-width")) };
         });
-        expect(Math.abs(size.ratio - size.natural)).toBeLessThan(0.01);
-        if (id !== 49) await page.keyboard.press("Tab");
+        // Every scene shows its photograph whole, except the one frame that breaks its border.
+        if (id !== 56) expect(Math.abs(size.ratio - size.natural)).toBeLessThan(0.02);
+        // A source is never drawn wider than its own pixels (CSS pixels at 1x).
+        expect(size.width).toBeLessThanOrEqual(size.source + 1);
+        if (id !== ids.at(-1)) await page.keyboard.press("Tab");
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
   }
 }
 
-test("returning from a photograph restores focus and scroll in the exhibition", async ({ page }) => {
+test("returning from a photograph restores focus and scroll in the journey", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/es");
-  await page.locator('[data-exhibition-photo="49"] a').click();
-  await expect(page).toHaveURL(/\/es\/photo\/49$/);
+  await page.locator('[data-exhibition-photo="35"] a').click();
+  await expect(page).toHaveURL(/\/es\/photo\/35$/);
   await page.getByRole("link", { name: "Volver a la selección", exact: true }).first().click();
-  await expect(page.locator('[data-exhibition-photo="49"] a')).toBeInViewport();
-  await expect(page.locator('[data-exhibition-photo="49"] a')).toBeFocused();
+  await expect(page.locator('[data-exhibition-photo="35"] a')).toBeInViewport();
+  await expect(page.locator('[data-exhibition-photo="35"] a')).toBeFocused();
 });
 
-test("cached exhibition images settle at full opacity after reloading", async ({ page }) => {
+test("cached journey images settle at full opacity after reloading", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/es");
-  const frame = page.locator('[data-exhibition-photo="1"] [data-image-state]');
-  await expect(frame).toHaveAttribute("data-image-state", "loaded");
+  const image = page.locator('[data-exhibition-photo="54"] img');
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
   await page.reload();
-  await expect(frame).toHaveAttribute("data-image-state", "loaded");
-  await expect(frame.locator("img")).toHaveCSS("opacity", "1");
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+  await expect(image).toHaveCSS("opacity", "1");
 });

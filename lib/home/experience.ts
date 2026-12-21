@@ -1,15 +1,16 @@
 import { getPublishedSeries, getUnassignedPhotoIds } from "@/lib/series/selectors";
 import type { HomeCuration } from "@/lib/home/curation";
 
+// The six acts of Beyond the Frame, in order (see ./acts.ts):
+// hero (I), identity (II), selectedWork (III, the journey), series (IV, the
+// chapters), archive (V) and author / contact / closing (VI).
 export const homeExperienceSections = [
   "hero",
-  "manifesto",
-  "featuredStory",
-  "series",
-  "expansivePhoto",
-  "visualChapters",
+  "identity",
   "selectedWork",
+  "series",
   "archive",
+  "author",
   "contact",
   "closing",
 ] as const;
@@ -18,26 +19,27 @@ export type HomeExperienceSection = (typeof homeExperienceSections)[number];
 
 const experienceSectionOrder: readonly HomeExperienceSection[] = [
   "hero",
+  "identity",
   "selectedWork",
   "series",
   "archive",
-  "manifesto",
+  "author",
   "contact",
+  "closing",
 ];
 
 const requiredExperienceSections: readonly HomeExperienceSection[] = [
   "hero",
-  "manifesto",
+  "identity",
   "selectedWork",
   "series",
   "archive",
+  "author",
   "contact",
-];
-
-const hiddenExperienceSections: readonly HomeExperienceSection[] = [
-  "visualChapters",
   "closing",
 ];
+
+const hiddenExperienceSections: readonly HomeExperienceSection[] = [];
 
 export const homeExperienceConfig = {
   sectionOrder: experienceSectionOrder,

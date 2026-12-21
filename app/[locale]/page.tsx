@@ -4,8 +4,12 @@ import type { ImagesData } from '@/types/photo'
 import imagesDataJson from '@/lib/images-data.json'
 import { getClientImagesData } from '@/lib/images/client-data'
 import { socialImage } from '@/lib/site-config'
+import { Footer } from '@/components/footer'
+import { Hero } from '@/components/hero'
 import { HeroEarlyReveal } from '@/components/hero/hero-early-reveal'
-import HomeClient from './home-client'
+import { HomeActs } from '@/components/home/home-acts'
+import { HomeReturnRestore } from '@/components/home/home-return-restore'
+import { Navigation } from '@/components/navigation'
 
 const imagesData = imagesDataJson as ImagesData
 const clientImagesData = getClientImagesData(imagesData)
@@ -43,9 +47,19 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 export default async function Page({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   const dictionary = await getDictionary(locale);
+  // Server composition: only the hero, the navigation, the contact form and the
+  // photograph links hydrate. Acts II to VI are static markup (see HomeActs).
   return (
     <>
-      <HomeClient dictionary={dictionary} locale={locale} imagesData={clientImagesData} />
+      <div className="relative">
+        <Navigation dictionary={dictionary.nav} currentLocale={locale} />
+        <main id="main-content" tabIndex={-1} className="relative min-h-screen">
+          <Hero dictionary={dictionary.hero} imagesData={clientImagesData} entryReady locale={locale} />
+          <HomeActs dictionary={dictionary} locale={locale} imagesData={imagesData} />
+        </main>
+        <Footer currentLocale={locale} dictionary={dictionary.nav} />
+      </div>
+      <HomeReturnRestore locale={locale} />
       <HeroEarlyReveal />
     </>
   )

@@ -99,6 +99,32 @@
       "from": "Based in",
       "language": "Languages",
       "languages": "Español · English"
+    },
+    "acts": {
+      "identity": {
+        "label": "The gaze"
+      },
+      "journey": {
+        "label": "The journey",
+        "title": "Five images, one stride.",
+        "description": "A short selection, ordered as a sequence rather than a grid.",
+        "scene": "Scene {current} of {total}",
+        "nativeNote": "Shown at its original size: {width} × {height} px"
+      },
+      "chapters": {
+        "label": "The chapters",
+        "title": "Three series, three ways of staying.",
+        "description": "Each chapter gathers images that explain one another. Open it to see it whole.",
+        "open": "Open the chapter"
+      },
+      "archive": {
+        "label": "The archive",
+        "title": "A light table.",
+        "count": "{shown} of {total} photographs"
+      },
+      "author": {
+        "label": "The author"
+      }
     }
   },
   "nav": {

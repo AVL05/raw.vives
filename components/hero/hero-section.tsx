@@ -62,6 +62,8 @@ export function HeroSection({
       className="rv-sig text-foreground"
       style={{ "--rv-sig-ratio": image.width / image.height } as React.CSSProperties}
       data-hero
+      data-act="arrival"
+      data-act-index="1"
       data-entry-ready={entryReady}
       data-stage={stage}
       data-occlusion={occlusion}
