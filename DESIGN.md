@@ -325,7 +325,7 @@ Estos intervalos son **orientativos**, no valores ya implementados. Reutilizar `
 - **Archivo:** mesa de luz, es decir, una hoja de contactos justificada (`.rv-strip`). Búsqueda, filtros, orden, URL y paginación no cambian.
   - En la home, el índice completo incluye una lectura que nombra el fotograma bajo el puntero o el foco.
 - **Ficha:** sala de proyección sobre negro. Los controles salen de la imagen y la pantalla completa pasa a la fila de cartela.
-- **Cierre:** créditos finales (`home-manifesto`) con datos reales del catálogo, contacto `mailto:` y la marca como título final.
+- **Cierre:** créditos finales (`home-author`) con datos reales del catálogo, contacto `mailto:` y la marca como título final; la home cierra con una fotografía a sangre (`home-closing`).
 
 **Sistema.**
 

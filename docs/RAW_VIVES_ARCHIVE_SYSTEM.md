@@ -60,7 +60,7 @@ lib/archive/
 ```
 
 El antiguo `components/gallery.tsx` se eliminó en V2: la home monta
-`ArchivePreview` y la experiencia completa vive en `/[locale]/archive`.
+`components/home/home-archive.tsx` (mesa de luz) y la experiencia completa vive en `/[locale]/archive`.
 Los datos y la presentación no se filtran dentro de las tarjetas.
 
 ## 4. Fuente de datos

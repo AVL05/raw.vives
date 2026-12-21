@@ -1,112 +1,134 @@
-# raw.vives — Recorrido de inicio
+# raw.vives — Recorrido de inicio: Cinematic Narrative (Fase 03B.2)
 
 ## Intención
 
-Un archivo fotográfico personal de Alex Vicente. La fotografía es una afición:
-la presentación invita a mirar y compartir, sin ofrecer encargos profesionales
-ni prometer tiempos de respuesta. `PRODUCT.md` y `DESIGN.md` son la autoridad.
+La home es una narración en seis actos, no un hero seguido de secciones. Un
+archivo fotográfico personal de Alex Vicente: la fotografía es una afición y la
+presentación invita a mirar y compartir, sin ofrecer encargos profesionales ni
+prometer tiempos de respuesta. `PRODUCT.md` y `DESIGN.md` son la autoridad.
 
-## Recorrido público
+Esta fase compone la narrativa completa en DOM y CSS. No hay choreografía nueva,
+shaders ni WebGL: eso queda para 03B.3 y 03B.4 (ver «Puntos de conexión»).
 
-El orden se define en `lib/home/experience.ts`:
+## Orden público
 
-1. Hero (`#hero`): proyección panorámica, autor, cartela y acceso al archivo.
-2. Selección (`#selected-work`): exposición vertical de cuatro fotografías a diferentes escalas.
-3. Series (`#series`): una portada principal con contexto y dos entradas escalonadas.
-4. Archivo (`#gallery`): categorías con recuentos y una muestra del catálogo.
-5. Sobre mí (`#about`): afición, curiosidad y aprendizaje.
-6. Contacto (`#contact`), preguntas frecuentes y footer.
+El orden lo define `lib/home/experience.ts` (`sectionOrder`):
 
-No hay introducción bloqueante, texto decorativo desplazándose ni WebGL en la
-portada pública. La entrada del hero utiliza el GSAP compartido, sin parallax
-ni cambios de escala que recorten la imagen. La fotografía ocupa la apertura;
-la selección continúa con un ritmo de imágenes grandes y pequeñas.
+| Acto | Sección | Ancla | Componente | Cliente |
+| --- | --- | --- | --- | --- |
+| I Llegada | `hero` | `#hero` | `components/hero/hero-section.tsx` (aprobado en 03B.1, sin cambios visuales) | sí |
+| II Identidad | `identity` | `#identity` | `home-identity.tsx` | no |
+| III Recorrido | `selectedWork` | `#selected-work` | `home-journey.tsx` | no |
+| IV Capítulos | `series` | `#series` | `home-chapters.tsx` | no |
+| V Archivo | `archive` | `#gallery` | `home-archive.tsx` | no |
+| VI Autor | `author` | `#about` | `home-author.tsx` | no |
+| — Contacto | `contact` | `#contact` | `Contact` + `FaqSection` (existentes) | formulario |
+| VI Cierre | `closing` | `.rv-closing` | `home-closing.tsx` | no |
 
-## Datos y componentes
+`components/home/home-acts.tsx` mapea `sectionOrder` a los actos. `app/[locale]/page.tsx`
+es un Server Component: Navigation, `<main id="main-content">` (Hero + `HomeActs`),
+Footer, `HomeReturnRestore` y `HeroEarlyReveal`. Solo hidratan `HomePhotoLink`
+(enlace con retorno al origen), `HomeReturnRestore`, el `Reveal` existente y el
+formulario. Sin JavaScript todo el contenido y los enlaces siguen disponibles.
 
-`HomeClient` compone navegación, contenido principal y footer. `HomeNarrative`
-resuelve los datos mediante `lib/home/selectors.ts` y el orden configurado.
-Los componentes consumen `homeCuration`; no eligen fotografías por su cuenta.
+Las anclas preexistentes (`#selected-work`, `#series`, `#gallery`, `#about`,
+`#contact`) se conservan; `#identity` es nueva. La flecha del hero sigue
+apuntando a `#selected-work`.
 
-El catálogo sigue en `lib/gallery-data.ts`; las variantes, dimensiones y blur
-proceden de `lib/images-data.json`. El rediseño no cambia IDs, orden de catálogo,
-fuentes fotográficas ni pertenencia a series.
+## Fuente curatorial
 
-- Hero: ID 3, «El ruido del cielo», por su ratio panorámico y tensión visual.
-  Si falla, el fallback local 46 actualiza también título, alt y enlace.
-  El ID 52 queda como expansiva reservada y permanece accesible en el archivo.
-- Selección: IDs 1, 35, 37 y 49, fuera de las series publicadas.
-- Series: las tres publicadas, con `porto-river-night` primero.
-- Muestra de archivo: selector determinista existente, excluyendo hero, selección
-  y portadas de serie.
+`lib/home/acts.ts` (`homeActs`) es la fuente de los actos II, III, V y VI, con
+validación (`validateHomeActs`, `assertValidHomeActs`): las fotografías existen en
+el catálogo y en `images-data.json`, no se repiten entre hero, identidad, recorrido,
+archivo y cierre, ninguna pertenece a una serie publicada, el recorrido tiene
+3–6 escenas con composiciones distintas y el archivo cubre las seis categorías.
+`getHomeActsData(imagesData, locale)` resuelve título, alt, descripción y dimensiones.
+El acto IV usa las series reales (`lib/series/`), con una composición por serie
+(`getChapterComposition`). La curación heredada (`lib/home/curation.ts`) sigue
+alimentando `/work`, las fichas y `lib/hero/config.ts`; no se ha tocado.
 
-`FeaturedStory`, `ExpansivePhoto`, `VisualChapters` y `ClosingStatement` siguen
-como componentes disponibles, fuera del recorrido público actual.
+## Curación y función narrativa
 
-## Interacción
+Criterios: impacto emocional, calidad técnica, composición, coherencia de color,
+relación narrativa, resolución real y encaje en escritorio y móvil. No se ha
+modificado ningún original ni escalado artificialmente ninguna imagen.
 
-La selección enlaza a las fichas estáticas y guarda el origen con el mecanismo
-existente. El regreso identifica la selección en ES/EN. Una visita directa a
-una ficha conserva el archivo como destino de regreso, sin depender del storage.
-Al volver a la exposición se recuperan la fotografía y su foco mediante el
-contexto existente de sesión. Los enlaces se recorren con Tab y se abren con
-Enter. El scroll vertical es nativo; no hay controles de carrusel, autoplay ni
-secuestro de scroll. Sin JavaScript, las fotografías y enlaces siguen disponibles.
-La aparición al entrar en pantalla reutiliza PhotoMotionGroup y respeta reducción
-de movimiento, sin depender de ella para mostrar el contenido estático.
-El documento conserva el desplazamiento nativo inmediato al recibir foco. Lenis
-gestiona la suavidad en dispositivos compatibles; no se superpone otro scroll
-suave global en CSS, que podía cancelar el desplazamiento del teclado al refrescar
-las medidas de las imágenes.
+| Acto | ID | Título | Fuente (px) | Función |
+| --- | --- | --- | --- | --- |
+| I | 53 | Última luz sobre las cumbres | 2400×1600 | Llegada (hero, 03B.1) |
+| II | 61 | Bajo las sillas vacías | 2400×1350 | Recorte dentro de la frase: la mirada empieza por un detalle |
+| II | 60 | La hora entre las nubes | 1799×2400 | Placa vertical: lo que se detiene a mirar |
+| III·1 | 54 | Sendero hacia la altura | 2400×1600 | Encuadre: entrada al paisaje, camino que invita a avanzar |
+| III·2 | 62 | La pasarela del bosque | 1799×2400 | Vertical desplazada: cambio de perspectiva, tránsito |
+| III·3 | 35 | El murmullo de Ordesa | 512×768 | Íntima: se muestra a su tamaño real, el contraste de escala es el valor |
+| III·4 | 56 | El lago entre dos vertientes | 2400×1600 | Monumental: el clímax abierto del recorrido |
+| III·5 | 59 | El cielo en movimiento | 2400×1350 | Nocturna: el cierre en calma, del día a la noche |
+| IV | 21 / 17 / 5 | Portadas de las tres series | — | Capítulos reales |
+| V | 20 fotos | Selección de mesa de luz (ver `homeActs.archive.photoIds`) | — | Muestra representativa; no duplica el catálogo (20 de 46) |
+| VI | 66 | La grieta del cielo | 3840×2160 | Cierre memorable: el relámpago como gesto final |
 
-Las categorías de inicio usan `serializeArchiveState()` y abren `/archive` con
-un filtro compartible. No existe un segundo sistema de filtrado. El menú ofrece
-acceso a contacto, cierre con Escape y restauración del foco; su contenido puede
-desplazarse en pantallas bajas.
+La fotografía 35 es la de menor resolución del catálogo: no se amplía. La composición
+íntima fija `max-width: var(--native)` y lo declara en una nota al pie.
 
-La ficha ajusta el ancho a la altura disponible manteniendo el ratio real. El
-visor a pantalla completa y sus controles de teclado se conservan.
+## Composiciones
 
-Contacto prepara borradores `mailto:` con las validaciones y referencias
-existentes. Las preguntas frecuentes permanecen en `details` nativos y su
-JSON-LD reproduce el mismo contenido.
+- **Identidad (II).** Titular editorial con una fotografía recortada dentro de la
+  frase; texto breve, datos reales (46 fotografías, 3 series, 2022–2026) y una
+  placa vertical enlazada a su ficha. Sube 50 svh (`--act-pull`) sobre el hero
+  que se oscurece, de modo que no existe tramo vacío entre actos. Con
+  `prefers-reduced-motion` o sin scripting el solape se anula y el fondo es opaco.
+- **Recorrido (III).** `<ol>` de cinco escenas con composiciones distintas
+  (`framed`, `vertical`, `intimate`, `monumental`, `nocturne`), cartela «Plano 0N
+  de 05», título y descripción. Alternan escala (monumental/íntima), orientación
+  y negro/tono. La monumental ocupa el ancho de pantalla sin superar la fuente.
+- **Capítulos (IV).** Las tres series con composición propia: `strip` (Oporto),
+  `mosaic` (Piedra atlántica) e `intimate` (Pequeños encuentros). Un único enlace
+  por capítulo, extendido con `::after`; el foco visible se pinta en ese `::after`.
+- **Archivo (V).** Mesa de luz de 20 fotogramas reutilizando `.rv-strip--sheet` y
+  `.rv-sheet-frame`, navegación por las seis categorías (mismo `serializeArchiveState`
+  que el archivo) y llamada al archivo completo. No se toca el archivo interno.
+- **Autor (VI).** «Detrás del visor», nombre en tipografía de exhibición, bio
+  existente (`AboutBio`) y créditos; después contacto (`mailto:`) y preguntas
+  frecuentes existentes y cierre fotográfico.
 
-## Responsive y accesibilidad
+El punto de ruptura es 900 px. Móvil, tablet y escritorio tienen composiciones
+funcionales (no reducciones). El refinamiento específico de móvil queda para 03B.5.
 
-En móvil la selección y las series se leen en una columna. En escritorio, una
-retícula de doce columnas establece escalas y pausas sin cambiar el orden de
-lectura. La muestra del archivo pasa de una a cuatro columnas según el ancho.
-Las fotografías conservan sus proporciones y los pies quedan fuera del marco.
-La apertura ajusta su tamaño a la altura disponible sin recortar el original.
-Autor y cartela comparten ese ancho para mantener la alineación en pantallas
-bajas. Las cabeceras de selección, series y archivo comparten escala y ritmo.
-Los pies de foto usan sans legible y conservan categoría, año y orden; la
-numeración de la selección muestra una sola posición. Contacto usa dos columnas
-de cabecera en escritorio; las notas y el footer cierran el recorrido con menor
-escala tipográfica.
+## Retorno desde la ficha
 
-El inicio tiene un único `h1`, un `main` semántico y secciones con `h2`; navegación
-y footer están fuera de `main`. Los controles mantienen foco visible y áreas
-táctiles de al menos 44 px. El movimiento reutiliza la infraestructura y respeta
-la preferencia de reducción de movimiento.
+`HomePhotoLink` guarda el origen con `savePhotoReturn` (`returnAnchor`:
+`identity`, `selected-work`, `gallery`). `HomeReturnRestore` recoloca el hash y
+devuelve el foco a la fotografía de la que se vino. La etiqueta del enlace de
+vuelta sigue siendo «Volver a la selección» para el recorrido.
 
-## Validación
+## Puntos de conexión para 03B.3 / 03B.4
 
-Los contratos se comprueban en `tests/home/`, `tests/hero/` y las suites de
-archivo, series, imágenes y rutas. `tests/e2e/home-hierarchy.spec.ts` cubre acceso
-al archivo, selección y regreso, categorías, menú móvil, marco de ficha y
-fallback del hero en navegador. La suite E2E general comprueba el resto de rutas,
-formularios y continuidad sobre la exportación estática.
+- Cada acto: `data-act` y `data-act-index` (el hero: `arrival`, 1). Variables
+  `--act-in`, `--act-out`, `--act-progress` reservadas para un orquestador.
+- Recorrido: `data-journey-scene`, `data-journey-focus`, `--scene`, `--scenes`.
+- Fotografías: `data-photo-plane` con `--ratio` y `--native` en cada caja; es el
+  punto donde un plano WebGL de foco/profundidad sustituiría al `<img>`
+  conservando el DOM como degradación (`data-act-depth="plate"` en la identidad).
+- Ninguna elección de fotografía vive en el componente: se cambia en `acts.ts`.
 
-Ejecutar `pnpm check` y `pnpm e2e` antes de publicar. Los screenshots locales y
-las pruebas headless no equivalen a validación en dispositivos físicos ni a
-mediciones de Core Web Vitals en producción.
+## Rendimiento y accesibilidad
 
-## Referencias visuales
+Medición de referencia (Chromium, 7 ejecuciones intercaladas; `datos/rendimiento.json`
+de la entrega de Fase 03B.2): FCP/LCP ≈ 0,17 s, CLS 0 con recorrido completo,
+688 nodos DOM (765 antes), ≈1,8 MB en carga y 3,5–5,0 MB tras recorrer toda la
+página. Las 38 imágenes bajo el pliegue se cargan de forma diferida y todas
+reservan su proporción.
 
-Se inspeccionaron en navegador las portadas de Benjamin Hardman
-(https://benjaminhardman.com/), Tom Hegen (https://www.tomhegen.com/) y
-Romain Laprade (https://www.romainlaprade.com/). Se adaptan el predominio de la
-imagen, la escala editorial de las series y la discreción del índice, sin copiar
-fotografías, textos ni identidad. Las capturas de estudio son locales y no se
-incluyen como recursos públicos.
+Sin desbordes horizontales a 320, 390, 768, 1024, 1440 y 1920 px, en ES y EN. Un
+`h1` (hero). Navegación por teclado completa y foco visible. Sin JavaScript y con
+reducción de movimiento los seis actos permanecen visibles. No hay scrub, autoplay
+ni secuestro de scroll nuevos.
+
+## Código heredado
+
+Se eliminan `home-client.tsx`, `ArchivePreview` y los componentes
+`home-narrative`, `selected-work`, `home-series`, `home-manifesto`,
+`featured-story`, `expansive-photo`, `visual-chapters`, `chapter-photo-stage` y
+`closing-statement`. Las reglas CSS de la antigua selección proyectada (`rv-sequence` y afines) siguen
+en `app/globals.css` sin uso y se retirarán en una limpieza posterior; `rv-reel`
+y `rv-credits` continúan en uso (series, archivo y autor).

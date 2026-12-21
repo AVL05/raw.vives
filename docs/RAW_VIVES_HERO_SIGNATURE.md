@@ -55,7 +55,7 @@ cuando se ha decodificado (`ready`), nunca antes ni en lugar de ella.
 Un _failsafe_ de 4 s evita quedarse en `loading`.
 
 La revelación no espera a la hidratación: `hero-early-reveal.tsx` (script en línea,
-renderizado por el servidor tras `HomeClient`) hace la misma comprobación en cuanto
+renderizado por el servidor al final de `app/[locale]/page.tsx`) hace la misma comprobación en cuanto
 la foto está decodificada y escribe `data-stage` / `data-occlusion`; el hook sigue
 ejecutándose tras hidratar y llega al mismo estado. Si el script no corre
 (navegación cliente, scripts bloqueados) el hook gobierna solo. Ambos deben
