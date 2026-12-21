@@ -65,6 +65,8 @@ export function HeroSection({
       data-entry-ready={entryReady}
       data-stage={stage}
       data-occlusion={occlusion}
+      // An inline script may settle these two attributes before hydration.
+      suppressHydrationWarning
     >
       <div className="rv-sig__pin">
         <HeroSilhouetteFilter />

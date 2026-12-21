@@ -920,15 +920,18 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
     background: #000;
   }
 
-  /* Revealed only when the SVG filter is confirmed live (see use-hero-stage). */
+  /* Revealed only when the SVG filter is confirmed live (see use-hero-stage).
+     It is removed from rendering (not just hidden) otherwise: the colour matrix
+     turns transparent input into opaque black, and Chromium still applies the
+     filter to a visibility:hidden element, which blacks out the whole hero. */
   .rv-sig__layer--front {
     z-index: 2;
-    visibility: hidden;
+    display: none;
     pointer-events: none;
   }
 
   .rv-sig[data-occlusion="on"] .rv-sig__layer--front {
-    visibility: visible;
+    display: block;
   }
 
   .rv-sig__layer--front img {
@@ -967,6 +970,10 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
   /* Without the occluding copy the letters melt into the ridge instead. */
   .rv-sig:not([data-occlusion="on"]) .rv-sig__word {
     mask-image: linear-gradient(#000 55%, transparent 88%);
+    /* A mask also clips whatever overflows the box: the tittle of the "i" sits
+       above the line box, so the box grows upwards without moving the glyphs. */
+    margin-top: -0.2em;
+    padding-top: 0.2em;
   }
 
   .rv-sig__scrim {
@@ -1082,6 +1089,32 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
 
     .rv-sig__actions {
       align-items: flex-start;
+    }
+  }
+
+  /* Engines without container query units (pre-2023): the pinned stage fills the
+     viewport, so viewport units give the same geometry. Compatible engines never
+     match this block and keep the rules above untouched. */
+  @supports not (width: 1cqw) {
+    .rv-sig {
+      --rv-sig-fs: 24.4vw;
+      --rv-sig-bw: max(100vw, calc(100vh * var(--rv-sig-ratio, 1.5)));
+      --rv-sig-bh: max(100vh, calc(100vw / var(--rv-sig-ratio, 1.5)));
+    }
+
+    .rv-sig__layer {
+      left: calc((100vw - var(--rv-sig-bw)) * var(--rv-sig-fx));
+      top: calc((100vh - var(--rv-sig-bh)) * 0.5);
+    }
+
+    .rv-sig__word {
+      top: calc((100vh - var(--rv-sig-bh)) / 2 + var(--rv-sig-wt) * var(--rv-sig-bh));
+    }
+
+    @media (max-width: 820px) {
+      .rv-sig {
+        --rv-sig-fs: min(40vw, 18.5vh);
+      }
     }
   }
 

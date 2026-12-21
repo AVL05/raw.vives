@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import en from "../../dictionaries/en.json";
 import es from "../../dictionaries/es.json";
@@ -75,4 +76,74 @@ test("hero translations expose equivalent accessible content", () => {
 
   assert.match(es.hero.description, /afición/);
   assert.match(en.hero.description, /hobby/);
+});
+
+function extractEarlyRevealScript() {
+  const source = readFileSync("components/hero/hero-early-reveal.tsx", "utf8");
+  const match = source.match(/HERO_EARLY_REVEAL_SCRIPT = `([\s\S]*?)`;/);
+  assert.ok(match, "early reveal script not found");
+  return match[1];
+}
+
+async function runEarlyReveal({ baseOk = true, occluderOk = true, filter = "url(#rv-sig-silhouette)", supports = true }) {
+  const dataset: Record<string, string> = { stage: "loading", occlusion: "pending" };
+  const image = (ok: boolean) => ({ complete: true, naturalWidth: ok ? 1800 : 0, addEventListener() {} });
+  const base = image(baseOk);
+  const occluder = image(occluderOk);
+  const hero = {
+    dataset,
+    querySelector: (selector: string) => (selector.includes("--base") ? base : selector.includes("--front") ? occluder : null),
+  };
+  const scope = globalThis as Record<string, unknown>;
+  const previous = { document: scope.document, window: scope.window, CSS: scope.CSS, getComputedStyle: scope.getComputedStyle, setTimeout: scope.setTimeout };
+  scope.document = { getElementById: (id: string) => (id === "hero" ? hero : null) };
+  scope.window = { CSS: { supports: () => supports } };
+  scope.CSS = { supports: () => supports };
+  scope.getComputedStyle = () => ({ filter });
+  scope.setTimeout = () => 0;
+  try {
+    new Function(extractEarlyRevealScript())();
+    await new Promise((resolve) => setImmediate(resolve));
+    return { ...dataset };
+  } finally {
+    Object.assign(scope, previous);
+  }
+}
+
+test("early reveal settles the same attributes as useHeroStage once the photograph has decoded", async () => {
+  assert.deepEqual(await runEarlyReveal({}), { stage: "ready", occlusion: "on" });
+  assert.deepEqual(await runEarlyReveal({ supports: false }), { stage: "ready", occlusion: "off" });
+  assert.deepEqual(await runEarlyReveal({ filter: "none" }), { stage: "ready", occlusion: "off" });
+  assert.deepEqual(await runEarlyReveal({ occluderOk: false }), { stage: "ready", occlusion: "off" });
+  assert.deepEqual(await runEarlyReveal({ baseOk: false }), { stage: "failed", occlusion: "off" });
+});
+
+test("early reveal only references hooks the hero actually renders", () => {
+  const script = extractEarlyRevealScript();
+  const media = readFileSync("components/hero/hero-media.tsx", "utf8");
+  const stage = readFileSync("components/hero/use-hero-stage.ts", "utf8");
+  assert.ok(script.includes("rv-sig__layer--base") && media.includes("rv-sig__layer--base"));
+  assert.ok(script.includes("rv-sig__layer--front") && media.includes("rv-sig__layer--front"));
+  assert.ok(script.includes("#rv-sig-silhouette") && media.includes('id="rv-sig-silhouette"'));
+  assert.ok(stage.includes("#rv-sig-silhouette"));
+  assert.ok(stage.includes("OCCLUDER_GRACE_MS = 1500") && script.includes("1500"));
+});
+
+test("the occluding layer is removed from rendering, not just hidden, until the filter is confirmed", () => {
+  const css = readFileSync("app/globals.css", "utf8").replace(/\r\n/g, "\n");
+  // A hidden element still gets the colour matrix applied in Chromium, which turns
+  // its transparent input into opaque black over the whole hero.
+  assert.match(css, /\.rv-sig__layer--front \{[^}]*display: none;/);
+  assert.doesNotMatch(css, /\.rv-sig__layer--front \{[^}]*visibility: hidden;/);
+  assert.match(css, /\.rv-sig\[data-occlusion="on"\] \.rv-sig__layer--front \{\s*display: block;/);
+});
+
+test("the stage keeps a viewport-unit reserve for engines without container query units", () => {
+  const css = readFileSync("app/globals.css", "utf8").replace(/\r\n/g, "\n");
+  const reserve = css.match(/@supports not \(width: 1cqw\) \{([\s\S]*?)\n  \}\n\n  \/\* Entry choreography/);
+  assert.ok(reserve, "container query unit reserve not found");
+  assert.doesNotMatch(reserve[1], /cq[wh]/);
+  for (const property of ["--rv-sig-fs", "--rv-sig-bw", "--rv-sig-bh", "left:", "top:"]) {
+    assert.ok(reserve[1].includes(property), `reserve is missing ${property}`);
+  }
 });

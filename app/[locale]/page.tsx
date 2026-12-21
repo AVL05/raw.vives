@@ -4,6 +4,7 @@ import type { ImagesData } from '@/types/photo'
 import imagesDataJson from '@/lib/images-data.json'
 import { getClientImagesData } from '@/lib/images/client-data'
 import { socialImage } from '@/lib/site-config'
+import { HeroEarlyReveal } from '@/components/hero/hero-early-reveal'
 import HomeClient from './home-client'
 
 const imagesData = imagesDataJson as ImagesData
@@ -42,5 +43,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 export default async function Page({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   const dictionary = await getDictionary(locale);
-  return <HomeClient dictionary={dictionary} locale={locale} imagesData={clientImagesData} />
+  return (
+    <>
+      <HomeClient dictionary={dictionary} locale={locale} imagesData={clientImagesData} />
+      <HeroEarlyReveal />
+    </>
+  )
 }
