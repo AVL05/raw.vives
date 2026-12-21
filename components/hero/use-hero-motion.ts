@@ -1,106 +1,73 @@
 "use client";
 
-import { getHeroMotionProfile } from "@/lib/hero/config";
-import { motionEase } from "@/lib/motion/config";
-import { gsap, useGSAP } from "@/lib/motion/gsap";
-import { applyTemporaryWillChange } from "@/lib/motion/will-change";
+import { getHeroSignatureFrame, heroSignatureTuning } from "@/lib/hero/signature";
+import { ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
 import type { RefObject } from "react";
 
+// Scroll-linked part of the signature: the photograph dollies in, the wordmark
+// sinks behind the range and the caption yields to the veil. Everything is
+// written as CSS variables on the section, so the browser only animates
+// transforms and opacity. The entry choreography itself lives in CSS.
 export function useHeroMotion({
   scope,
-  entryReady,
-  replayKey,
-  prefersReducedMotion,
-  isTouchDevice,
-  forceReducedMotion,
-  finalState,
-  onPhaseChange,
+  enabled,
 }: {
   scope: RefObject<HTMLElement | null>;
-  entryReady: boolean;
-  replayKey: number;
-  prefersReducedMotion: boolean;
-  isTouchDevice: boolean;
-  forceReducedMotion: boolean;
-  finalState: boolean;
-  onPhaseChange: (phase: "waiting" | "playing" | "settled", duration: number) => void;
+  /** False for reduced motion: the hero then stays a still, complete frame. */
+  enabled: boolean;
 }) {
   useGSAP(
     () => {
       const root = scope.current;
-      if (!root || !entryReady) {
-        onPhaseChange("waiting", 0);
-        return;
-      }
+      if (!root || !enabled) return;
 
-      const entryMedia = root.querySelector<HTMLElement>("[data-hero-entry-media]");
-      const screen = root.querySelector<HTMLElement>("[data-hero-screen]");
-      const entryImage = entryMedia?.querySelector<HTMLElement>("img") ?? null;
-      if (!entryMedia) {
-        onPhaseChange("settled", 0);
-        return;
-      }
+      const apply = (progress: number) => {
+        const frame = getHeroSignatureFrame(progress);
+        root.style.setProperty("--rv-sig-zoom", frame.zoom.toFixed(4));
+        root.style.setProperty("--rv-sig-wy", `${frame.wordShift.toFixed(2)}svh`);
+        root.style.setProperty("--rv-sig-veil", frame.veil.toFixed(3));
+        root.style.setProperty("--rv-sig-copy-o", frame.copyOpacity.toFixed(3));
+        root.style.setProperty("--rv-sig-copy-y", `${frame.copyShift.toFixed(1)}px`);
+        // A caption that has faded out must not stay reachable by keyboard.
+        root.dataset.copy = frame.copyOpacity <= 0.02 ? "hidden" : "visible";
+      };
 
-      const effectiveReducedMotion = prefersReducedMotion || forceReducedMotion;
-      const profile = getHeroMotionProfile({
-        reducedMotion: effectiveReducedMotion,
-        isTouchDevice,
+      const trigger = ScrollTrigger.create({
+        trigger: root,
+        start: "top top",
+        end: "bottom bottom",
+        onUpdate: (self) => apply(self.progress),
+        onRefresh: (self) => apply(self.progress),
       });
-      const animatedElements = [entryMedia, screen, entryImage].filter((element): element is HTMLElement => element !== null);
+      apply(trigger.progress);
 
-      // A tab opened in the background has no animation frames to play the
-      // opening with; show the settled projection instead of a dark slit.
-      if (effectiveReducedMotion || finalState || document.hidden) {
-        gsap.set(animatedElements, { clearProps: "opacity,visibility,transform,clipPath" });
-        onPhaseChange("settled", 0);
-        return;
-      }
-
-      const restoreWillChange = [applyTemporaryWillChange(entryMedia, "opacity")];
-
-      // Projector warm-up: a slit of light opens into the full screen. Only the
-      // photograph takes part; the author's title, the label and the actions are
-      // part of the first paint and never wait on the timeline.
-      gsap.set(entryMedia, { opacity: 0 });
-      if (screen) gsap.set(screen, { clipPath: "inset(49.6% 0% 49.6% 0%)" });
-      if (entryImage) gsap.set(entryImage, { scale: 1.06 });
-      onPhaseChange("playing", profile.entryDuration);
-
-      const entryTimeline = gsap.timeline({
-        defaults: { ease: motionEase.enter },
-        onComplete: () => {
-          window.clearTimeout(failSafe);
-          restoreWillChange.forEach((restore) => restore());
-          onPhaseChange("settled", profile.entryDuration);
-        },
-      });
-
-      entryTimeline
-        .to(entryMedia, { opacity: 1, duration: profile.entryDuration * 0.35 }, 0)
-        .to(screen, { clipPath: "inset(0% 0% 0% 0%)", duration: profile.entryDuration, ease: motionEase.cinematic, clearProps: "clipPath" }, 0.08)
-        .to(entryImage, { scale: 1, duration: profile.entryDuration * 1.2, ease: motionEase.enter, clearProps: "transform" }, 0.08);
-
-      // If frames stall (busy main thread, tab hidden mid-play), never leave the
-      // photograph closed: jump to the final state shortly after the planned end.
-      const failSafe = window.setTimeout(() => entryTimeline.progress(1), (entryTimeline.duration() + 1) * 1000);
+      // Pointer drift of the wordmark (mouse only): it separates the layers by a
+      // few pixels without becoming a custom cursor.
+      let target = 0;
+      let current = 0;
+      let frameId = 0;
+      const drift = () => {
+        current += (target - current) * 0.07;
+        root.style.setProperty("--rv-sig-wx", `${(current * heroSignatureTuning.pointerDrift).toFixed(2)}px`);
+        frameId = Math.abs(target - current) > 0.002 ? window.requestAnimationFrame(drift) : 0;
+      };
+      const handlePointerMove = (event: PointerEvent) => {
+        if (event.pointerType !== "mouse") return;
+        target = (event.clientX / window.innerWidth - 0.5) * 2;
+        if (!frameId) frameId = window.requestAnimationFrame(drift);
+      };
+      const finePointer = window.matchMedia("(pointer: fine)");
+      if (finePointer.matches) window.addEventListener("pointermove", handlePointerMove, { passive: true });
 
       return () => {
-        window.clearTimeout(failSafe);
-        entryTimeline.kill();
-        restoreWillChange.forEach((restore) => restore());
+        trigger.kill();
+        window.removeEventListener("pointermove", handlePointerMove);
+        if (frameId) window.cancelAnimationFrame(frameId);
+        root.removeAttribute("data-copy");
+        for (const name of ["zoom", "wy", "wx", "veil", "copy-o", "copy-y"]) root.style.removeProperty(`--rv-sig-${name}`);
       };
     },
-    {
-      scope,
-      dependencies: [
-        entryReady,
-        finalState,
-        forceReducedMotion,
-        isTouchDevice,
-        prefersReducedMotion,
-        replayKey,
-      ],
-      revertOnUpdate: true,
-    },
+    { scope, dependencies: [enabled], revertOnUpdate: true },
   );
+
 }

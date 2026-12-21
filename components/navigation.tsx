@@ -276,7 +276,9 @@ export function Navigation({
         inert={isMobileMenuMounted}
         className={`fixed inset-x-0 top-0 z-[var(--z-nav)] border-b transition-[background-color,border-color] duration-300 ${
           isHome
-            ? `bg-[var(--color-projection)] ${isScrolled ? "border-border" : "border-transparent"}`
+            ? isScrolled
+              ? "border-border bg-[var(--color-projection)]"
+              : "border-transparent bg-transparent bg-origin-border bg-[linear-gradient(rgb(0_0_0/0.62),rgb(0_0_0/0))]"
             : "border-border bg-background"
         }`}
       >

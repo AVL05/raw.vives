@@ -20,7 +20,7 @@ export const homeChapterOrder = [
 ] as const satisfies readonly HomeChapterCategory[];
 
 export const homeCuration = {
-  heroPhotoId: 3,
+  heroPhotoId: 53,
   featuredPhotoId: 46,
   expansivePhotoId: 52,
   chapterPhotoIds: {

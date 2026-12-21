@@ -81,14 +81,15 @@ for (const id of [1, 35, 37]) {
   });
 }
 
-test("hero fallback updates the caption, destination and alt together", async ({ page }) => {
-  await page.route("**/photos/optimized/*/3.webp", (route) => route.abort());
+test("hero keeps the page usable and says so when the photograph cannot load", async ({ page }) => {
+  await page.route("**/photos/optimized/*/53.webp", (route) => route.abort());
   await page.goto("/en");
   const hero = page.locator("#hero");
-  await expect(hero).toHaveAttribute("data-image-state", "fallback");
-  await expect(hero.locator('figure a[href="/en/photo/46"]')).toBeVisible();
-  await expect(hero.locator("figcaption")).toContainText("The accordion and the abyss");
-  await expect(hero.locator("img")).not.toHaveAttribute("alt", /lightning/i);
+  await expect(hero).toHaveAttribute("data-stage", "failed");
+  await expect(hero.getByRole("status")).toContainText("could not be loaded");
+  await expect(hero.locator("h1")).toBeVisible();
+  await expect(hero.locator('a[href="/en/photo/53"]')).toBeVisible();
+  await expect(hero.getByRole("link", { name: "Explore the archive" })).toBeVisible();
 });
 
 test("the static archive remains visible when JavaScript is unavailable", async ({ browser }) => {
@@ -96,7 +97,7 @@ test("the static archive remains visible when JavaScript is unavailable", async 
   const page = await context.newPage();
   await page.goto("/es");
   await expect(page.locator("#hero h1")).toBeVisible();
-  await expect(page.locator("#hero img")).toBeVisible();
+  await expect(page.locator("[data-hero-entry-media] img")).toBeVisible();
   await page.locator('#hero a[href="/es/archive"]').click();
   await expect(page.locator("[data-archive-item]").first()).toBeVisible();
   await context.close();

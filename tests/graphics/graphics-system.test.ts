@@ -113,7 +113,7 @@ test("reserved graphics stays client-only and the public hero uses photography a
   assert.match(slot, /entryReady \? <HeroFramesScene/);
   assert.match(slot, /aria-hidden="true"/);
   assert.match(media, /<Image/);
-  assert.match(section, /<HeroMedia/);
+  assert.match(section, /<HeroPhotograph/);
   assert.doesNotMatch(section, /HeroWebglSlot|HeroFramesScene/);
   assert.doesNotMatch(localeLayout, /HeroFramesScene|photo-frame/);
 });

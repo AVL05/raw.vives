@@ -1,58 +1,29 @@
-import { photos } from "@/lib/gallery-data";
 import { homeCuration } from "@/lib/home/curation";
 import type { ImagesData, OptimizedImageData } from "@/types/photo";
-import { photoMotionTokens } from "@/lib/motion/photo-motion";
 
-export const heroImageConfig = {
-  primaryId: String(homeCuration.heroPhotoId),
-  fallbackId: "46",
-  objectPosition: "50% 50%",
-  // Curated, reversible crop for narrow screens only: a square detail centred
-  // on the lightning. Wider screens always show the complete 2.17:1 frame.
-  mobileDetail: { ratio: 1, objectPosition: "46% 55%" },
+// Cinematic Signature (E1): the hero is one stable photograph. Its ID comes
+// from the home curation, so the hero never selects photography on its own.
+export const heroConfig = {
+  photoId: String(homeCuration.heroPhotoId),
 } as const;
 
-export type HeroArchiveFacts = {
-  count: number;
-  dateRange: string;
-};
+export function getHeroImage(imagesData: ImagesData): OptimizedImageData {
+  const image = imagesData.images.find((entry) => entry.id === heroConfig.photoId);
 
-export function getHeroImages(imagesData: ImagesData): {
-  primary: OptimizedImageData;
-  fallback: OptimizedImageData;
-} {
-  const primary = imagesData.images.find((image) => image.id === heroImageConfig.primaryId);
-  const fallback = imagesData.images.find((image) => image.id === heroImageConfig.fallbackId);
-
-  if (!primary || !fallback) {
+  if (!image) {
     throw new Error("Hero image configuration does not match images-data.json");
   }
 
-  return { primary, fallback };
+  return image;
 }
 
-export function getHeroArchiveFacts(): HeroArchiveFacts {
-  const years = photos.map((photo) => Number(photo.year)).filter(Number.isFinite);
-  const start = Math.min(...years);
-  const end = Math.max(...years);
-
-  return {
-    count: photos.length,
-    dateRange: start === end ? String(start) : `${start}–${end}`,
-  };
-}
-
-export function getHeroMotionProfile({
-  reducedMotion,
-  isTouchDevice,
-}: {
-  reducedMotion: boolean;
-  isTouchDevice: boolean;
-}) {
-  return {
-    entryDuration: reducedMotion ? 0 : isTouchDevice ? photoMotionTokens.hero.touchDuration : photoMotionTokens.hero.duration,
-    entryDistance: reducedMotion ? 0 : isTouchDevice ? photoMotionTokens.hero.touchDistance : photoMotionTokens.hero.distance,
-    mediaScale: reducedMotion ? 1 : isTouchDevice ? photoMotionTokens.hero.touchScale : photoMotionTokens.hero.scale,
-    scrollMotionEnabled: !reducedMotion && !isTouchDevice,
-  } as const;
+/**
+ * The photograph is laid out as a "cover" box (see `.rv-sig__layer` in
+ * globals.css): as wide as the viewport, or as tall as it, whichever makes the
+ * box larger. The `sizes` hint mirrors that, so the browser requests the
+ * variant that matches the real box and never a narrower one.
+ */
+export function getHeroImageSizes(image: OptimizedImageData) {
+  const ratio = image.width / image.height;
+  return `max(100vw, ${(ratio * 100).toFixed(2)}vh)`;
 }
