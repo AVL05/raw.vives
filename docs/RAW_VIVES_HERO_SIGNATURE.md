@@ -30,6 +30,7 @@ letras. El prototipo aprobado vive fuera del repositorio (Fase 03A.2, `e1.html`)
 | `components/hero/hero-media.tsx` | Las dos capas de la fotografía y el filtro SVG |
 | `components/hero/hero-content.tsx` | Wordmark (`h1`) y pie (posicionamiento, cartela, enlaces) |
 | `components/hero/use-hero-stage.ts` | Carga de la foto, detección del filtro SVG, `data-stage` / `data-occlusion` |
+| `components/hero/hero-early-reveal.tsx` | Script en línea que fija esos mismos atributos al decodificarse la foto, antes de hidratar |
 | `components/hero/use-hero-motion.ts` | Scroll (ScrollTrigger) y deriva del puntero, solo variables CSS |
 | `lib/hero/signature.ts` | Función pura del progreso de scroll → valores del fotograma |
 | `lib/hero/config.ts` | Fotografía del hero y `sizes` |
@@ -41,7 +42,9 @@ La fotografía es una caja con la proporción de la imagen que cubre el viewport
 (`--rv-sig-bw`, `--rv-sig-bh`, unidades `cq*` del contenedor `.rv-sig__pin`). El
 wordmark se ancla a las coordenadas de esa caja (`--rv-sig-wt`), no a las del
 viewport, por lo que mantiene su relación con la cordillera en cualquier
-proporción de pantalla. En ≤ 820 px el foco horizontal pasa al 72 % y el wordmark
+proporción de pantalla. Sin unidades `cq*` (motores anteriores a 2023) un bloque
+`@supports not (width: 1cqw)` redefine la misma geometría con `vw`/`vh`; los
+navegadores compatibles nunca lo aplican. En ≤ 820 px el foco horizontal pasa al 72 % y el wordmark
 se apila en dos líneas.
 
 ### Estados
@@ -51,10 +54,20 @@ estático y se ve desde el primer pintado; el wordmark y el pie se incorporan
 cuando se ha decodificado (`ready`), nunca antes ni en lugar de ella.
 Un _failsafe_ de 4 s evita quedarse en `loading`.
 
+La revelación no espera a la hidratación: `hero-early-reveal.tsx` (script en línea,
+renderizado por el servidor tras `HomeClient`) hace la misma comprobación en cuanto
+la foto está decodificada y escribe `data-stage` / `data-occlusion`; el hook sigue
+ejecutándose tras hidratar y llega al mismo estado. Si el script no corre
+(navegación cliente, scripts bloqueados) el hook gobierna solo. Ambos deben
+mantenerse equivalentes (hay una prueba que ejecuta el script contra un DOM simulado).
+
 `data-occlusion`: `pending` → `on` | `off`. La copia filtrada solo se muestra si el
 motor aplica de verdad el filtro SVG (`CSS.supports` + `getComputedStyle().filter`).
-Si no, la copia queda oculta (si no, taparía el wordmark con una foto opaca) y las
-letras se funden con la cordillera mediante una máscara de degradado.
+Si no, la copia queda fuera del renderizado con `display: none` (si no, taparía el
+wordmark con una foto opaca) y las letras se funden con la cordillera mediante una
+máscara de degradado. Importa que sea `display: none` y no `visibility: hidden`:
+Chromium sigue aplicando el filtro a un elemento oculto y la matriz de color
+convierte su entrada transparente en negro opaco, lo que apagaba todo el hero.
 
 ## Movimiento
 
