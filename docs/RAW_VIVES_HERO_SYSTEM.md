@@ -1,5 +1,8 @@
 # Sistema de hero cinematográfico de RAW.VIVES
 
+> **Documento histórico.** El hero actual es «Cinematic Signature» (fotografía 53); véase `docs/RAW_VIVES_HERO_SIGNATURE.md`. Lo que sigue describe el hero de proyección anterior.
+
+
 Este documento describe la implementación de Fase 4. El alcance termina en el
 hero fotográfico de la home: no incorpora la narrativa, secciones fijadas ni
 storytelling de Fase 5.

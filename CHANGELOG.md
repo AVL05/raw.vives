@@ -18,6 +18,7 @@ Todos los cambios relevantes de raw.vives se documentan aquí. El proyecto sigue
 
 ### Changed
 
+- Hero de la home sustituido por «Cinematic Signature»: fotografía 53 a sangre con el wordmark integrado detrás de la cordillera (ver `docs/RAW_VIVES_HERO_SIGNATURE.md`). La portada pasa de la fotografía 3 a la 53 y la navegación de la home es transparente sobre el hero hasta que se hace scroll.
 - Dominio canónico migrado a `rawvives.aleviclop.dev`, manteniendo una redirección permanente desde el hostname anterior.
 - Runtime actualizado a Node 24.18.0 LTS y pnpm 11.20.0.
 - Deployment migrado de Workers Static Assets a Cloudflare Pages.
