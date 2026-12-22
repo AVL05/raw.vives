@@ -455,8 +455,14 @@ async function expectValidArrival(page: Page) {
   }).toPass({ timeout: 15000 });
   // The veil of the night follows the scroll with a delay: it is not compared.
   const veil = await page.addStyleTag({ content: ".rv-shade { visibility: hidden !important; }" });
+  // A new width can choose another file, and Chromium leaves the <img> blank
+  // until it is decoded, with or without the layer: wait for the photograph.
+  let alone = await sharp(await withoutLayer(page)).stats();
+  await expect(async () => {
+    alone = await sharp(await withoutLayer(page)).stats();
+    expect(alone.channels[0]!.stdev).toBeGreaterThan(5);
+  }).toPass({ timeout: 5000 });
   const shown = await sharp(await photograph(page, "nocturne").screenshot()).stats();
-  const alone = await sharp(await withoutLayer(page)).stats();
   await veil.evaluate((node) => (node as Element).remove());
   // The lens blurs; it does not change how light the picture is. Black would.
   for (const channel of [0, 1, 2]) expect(Math.abs(shown.channels[channel]!.mean - alone.channels[channel]!.mean)).toBeLessThan(3);
