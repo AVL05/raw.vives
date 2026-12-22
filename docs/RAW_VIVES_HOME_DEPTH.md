@@ -87,6 +87,7 @@ La base es siempre DOM y CSS. La capa no aparece, o desaparece, en estos casos:
 | Shader que no compila, textura que falla o sale vacía | `data-depth="off"` |
 | Contexto perdido | Se ve el `<img>`; se recupera al restaurarse, hasta dos veces |
 | Fotograma con error GL o excepción, también al mismo tamaño | La capa se oculta en la misma tarea y queda en `data-depth="off"` |
+| La foto cambia de variante mientras se decodifica (girar el teléfono) | Se pide una vez más; si vuelve a fallar, `data-depth="off"` |
 | Salir de la home | Se liberan texturas, programas y contextos |
 
 Sin la capa, la home es la de la 03B.3.

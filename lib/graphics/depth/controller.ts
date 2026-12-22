@@ -280,8 +280,10 @@ export function attachDepth(root: HTMLElement, narrow: boolean) {
     if (scene.textures || scene.layer?.lost || scene.element.dataset.depth === "off") return;
     scene.loading = true;
     try {
-      // Once loaded, the page knows which variant it chose.
-      await scene.image.decode();
+      // Once loaded, the page knows which variant it chose. Turning the phone can
+      // make it choose another one, which rejects the decoding under way: ask
+      // once more, for the new one. A broken photograph is rejected again.
+      await scene.image.decode().catch(() => scene.image.decode());
       // The same file from the HTTP cache, as a blob: decoded off the main
       // thread. Taken from the <img> it is decoded again on that thread, and
       // asking for a resize here does the same in Chromium (tasks of 55–85 ms

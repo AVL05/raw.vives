@@ -431,6 +431,31 @@ test("a context that dies in the middle of a frame is hidden at once and recover
   expect(errors).toEqual([]);
 });
 
+// What Chromium does when a turn of the phone changes the variant of an image
+// that is being decoded.
+for (const [name, rejections, state] of [["once", 1, "ready"], ["always", Infinity, "off"]] as const) {
+  test(`a photograph whose decoding is rejected ${name} leaves the layer ${state}`, async ({ page }) => {
+    const errors = collectErrors(page);
+    await allowSoftwareRendering(page);
+    await page.addInitScript((limit) => {
+      const original = HTMLImageElement.prototype.decode;
+      let rejected = 0;
+      HTMLImageElement.prototype.decode = function decode() {
+        if (!this.closest('[data-composition="nocturne"]') || rejected >= (limit ?? Infinity)) return original.call(this);
+        rejected += 1;
+        return Promise.reject(new DOMException("The source image cannot be decoded.", "EncodingError"));
+      };
+    }, Number.isFinite(rejections) ? rejections : null);
+    await open(page, "nocturne");
+    await expect(scene(page, "nocturne")).toHaveAttribute("data-depth", state);
+    await arrive(page, "nocturne", 0.4);
+    if (state === "ready") await expect.poll(() => opacity(page)).toBe(1);
+    else await expect(layer(page, "nocturne")).toHaveCount(0);
+    await expect(scene(page, "nocturne").locator("img")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+}
+
 test("a shader that fails releases the programs and the context", async ({ page }) => {
   await allowSoftwareRendering(page);
   await account(page);
