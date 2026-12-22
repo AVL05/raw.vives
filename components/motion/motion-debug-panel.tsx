@@ -348,7 +348,6 @@ export function MotionDebugPanel() {
             <dl className="mt-3 grid grid-cols-2 gap-2 font-mono text-[9px] text-[var(--color-text-muted)]">
               <div><dt>mobile intensity</dt><dd>{photoRuntime.mobileIntensity.toFixed(2)}</dd></div>
               <div><dt>reveal once</dt><dd>{String(photoRuntime.revealOnce)}</dd></div>
-              <div><dt>archive batch</dt><dd>{photoMotionConfig.archiveBatchSize}</dd></div>
               <div><dt>API</dt><dd>{String(typeof document.startViewTransition === "function")}</dd></div>
             </dl>
             <div className="mt-3 grid grid-cols-2 gap-2">

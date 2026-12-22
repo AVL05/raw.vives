@@ -169,7 +169,7 @@ los enlaces de transición no interceptan gestos de nueva pestaña.
 ## 26. Configuración
 
 `photoMotionConfig` permite `enabled`, `mobileIntensity`, `revealOnce`,
-`archiveBatchSize`, `viewTransitions`, `scrubs`, `debug` y
+`viewTransitions`, `scrubs`, `debug` y
 `reducedMotionMode`. Los parámetros internos de debug pueden desactivar motion,
 GSAP, ScrollTrigger o View Transitions sin dispersar flags por componentes.
 

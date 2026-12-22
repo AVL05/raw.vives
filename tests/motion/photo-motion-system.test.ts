@@ -28,7 +28,6 @@ test("photo reveal variants are deterministic by orientation and editorial role"
 });
 
 test("central configuration bounds the photography motion vocabulary", () => {
-  assert.equal(photoMotionConfig.archiveBatchSize, 6);
   assert.equal(photoMotionConfig.revealOnce, true);
   assert.equal(photoMotionConfig.reducedMotionMode, "static");
   assert.ok(photoMotionConfig.mobileIntensity > 0 && photoMotionConfig.mobileIntensity < 1);

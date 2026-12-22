@@ -12,7 +12,6 @@ export const photoMotionConfig = {
   enabled: true,
   mobileIntensity: 0.6,
   revealOnce: true,
-  archiveBatchSize: 6,
   viewTransitions: true,
   scrubs: true,
   debug: false,
