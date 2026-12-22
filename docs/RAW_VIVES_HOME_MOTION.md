@@ -45,14 +45,26 @@ con su firma. La escala solo recorta mientras la copia llega o se va
 | III·1 Sendero | El marco se abre por los cuatro lados mientras la cámara se retira |
 | III·2 Pasarela | Cortina vertical y avance hacia el punto de fuga del camino |
 | III·3 Cascada | Nada se desplaza: la copia sale de la oscuridad y vuelve a ella; nunca supera escala 1 |
-| III·4 Lago | El gran momento: copia enmarcada que rompe el marco hasta llenar la pantalla, con 70 svh sostenidos en ≥ 900 px (CSS `sticky`) |
-| III·5 Estrellas | El cielo gira lentamente al amanecer de la sombra |
+| III·4 Lago | El gran momento: copia enmarcada que rompe el marco hasta llenar la pantalla, con 70 svh sostenidos en ≥ 900 px de ancho y más de 540 px de alto (CSS `sticky`) |
+| III·5 Estrellas | El cielo gira lentamente al amanecer de la sombra; la cámara crece desde `94% 50%`, junto a la firma, que no sale del encuadre |
 | IV Oporto | Portada descubierta por cortinilla y tira de contactos que pasa |
 | IV Piedra atlántica | Fotogramas a distintas profundidades (en móvil, llegada escalonada) |
 | IV Pequeños encuentros | Copias que se posan sobre la mesa, ligeramente giradas |
 | V Archivo | La mesa de luz se enciende con un solo barrido; foco y puntero atenúan los demás fotogramas (solo CSS) |
 | VI Autor | Las dos mitades del nombre se encuentran; los créditos entran en orden |
 | VI Cierre | La fotografía 66 se ilumina una sola vez (sin parpadeo) y la cámara se retira |
+
+## Pantallas bajas
+
+Con 540 px de alto o menos (sobre todo un teléfono en horizontal) manda la altura,
+aunque el ancho pase de 900 px:
+
+- cada fotografía que se lee cabe entera bajo la navegación, sin el recorte
+  monumental ni el pie superpuesto (`app/home-acts.css`);
+- no hay tramo sostenido y la coreografía es la estrecha, con recorridos a la
+  mitad y sin la capa WebGL del lago (`cinemaMedia` en `lib/motion/cinema.ts`).
+
+El fondo del cierre se mantiene a sangre: es composición, no una copia que leer.
 
 ## Progressive enhancement
 

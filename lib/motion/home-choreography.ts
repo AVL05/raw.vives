@@ -187,12 +187,15 @@ function journeyScene(scene: HTMLElement, narrow: boolean) {
 
   if (composition === "nocturne") {
     // The sky turns, stands level and whole in the middle of the screen, and
-    // turns on. The scale always covers the corners of the rotation.
+    // turns on. The scale always covers the corners of the rotation. It grows
+    // from near the right edge, where the signature is printed, so the
+    // signature stays inside the frame all the way through.
+    const transformOrigin = "94% 50%";
     scrub(box, "top bottom", "bottom top")
       .fromTo(
         image,
-        { rotation: 1.8 * depth, scale: 1.18, transformOrigin: "62% 38%" },
-        { rotation: 0, scale: 1, transformOrigin: "62% 38%", duration: 0.48 },
+        { rotation: 1.8 * depth, scale: 1.18, transformOrigin },
+        { rotation: 0, scale: 1, transformOrigin, duration: 0.48 },
         0,
       )
       .to(image, { rotation: -1 * depth, scale: 1.08, duration: 0.42 }, 0.58);
