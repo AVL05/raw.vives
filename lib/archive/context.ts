@@ -8,6 +8,8 @@ export type ArchiveNavigationContext = {
   scrollY: number;
   state: ArchiveState;
   savedAt: number;
+  /** Opened from the light table instead of from its print. */
+  origin?: "sheet";
 };
 
 const MAX_CONTEXT_AGE = 1000 * 60 * 60 * 6;

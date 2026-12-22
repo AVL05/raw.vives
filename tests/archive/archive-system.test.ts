@@ -7,12 +7,12 @@ import {
   buildArchivePhotos,
   getArchiveCategoryCounts,
   getArchiveSeriesCounts,
-  getArchiveItemVariant,
   getArchiveYearCounts,
   getVisibleArchiveCount,
   normalizeArchiveText,
   selectArchivePhotos,
 } from "@/lib/archive/selectors";
+import { composeArchive } from "@/lib/archive/composition";
 import { archiveSeriesFilters } from "@/lib/archive/series";
 import { defaultArchiveState } from "@/lib/archive/types";
 import {
@@ -165,9 +165,32 @@ test("progressive loading and editorial variants are bounded and stable", () => 
   assert.equal(getVisibleArchiveCount(2, 30), 20);
   assert.equal(getVisibleArchiveCount(4, 30), 30);
   assert.equal(getVisibleArchiveCount(1, 3), 3);
+});
 
-  const firstPass = photos.slice(0, 12).map(getArchiveItemVariant);
-  const secondPass = photos.slice(0, 12).map(getArchiveItemVariant);
-  assert.deepEqual(firstPass, secondPass);
-  assert.equal(firstPass[0], "featured");
+test("the composition keeps the order, fits any selection and never rearranges what is loaded", () => {
+  const selections = [
+    photos,
+    selectArchivePhotos(photos, { ...defaultArchiveState, sort: "newest" }),
+    ...categories.map((category) => selectArchivePhotos(photos, { ...defaultArchiveState, category })),
+    [...photos, ...photos, ...photos],
+    photos.slice(0, 1),
+    [],
+  ];
+  for (const selection of selections) {
+    const spreads = composeArchive(selection);
+    assert.deepEqual(spreads.flatMap(({ items }) => items.map(({ photo }) => photo.id)), selection.map(({ id }) => id));
+    for (const { variant, items } of spreads) {
+      for (const { placement } of items) assert.ok(placement.start >= 1 && placement.start + placement.span <= 13);
+      if (variant === "lead") assert.ok(items[0]!.photo.width >= 1800);
+      if (variant === "duo") assert.ok(items[0]!.placement.start + items[0]!.placement.span <= items[1]!.placement.start);
+    }
+    // Two spreads of the same kind that weigh the most never touch.
+    assert.ok(spreads.every(({ variant }, index) => variant !== "lead" || spreads[index - 1]?.variant !== "lead"));
+
+    for (const page of [1, 2, 3]) {
+      const loaded = composeArchive(selection.slice(0, getVisibleArchiveCount(page, selection.length)));
+      assert.deepEqual(loaded, spreads.slice(0, loaded.length));
+    }
+  }
+  assert.ok(new Set(composeArchive(photos).map(({ variant }) => variant)).size === 4);
 });

@@ -36,7 +36,7 @@ export function ArchiveFilters({
     <div className="space-y-8">
       <fieldset>
         <legend className="rv-label mb-4">{dictionary.categoriesLabel}</legend>
-        <div className="grid border-t border-border sm:grid-cols-2 lg:block">
+        <div className="grid grid-cols-2 gap-x-6 border-t border-border">
           {categories.map((category) => (
             <button
               key={category}

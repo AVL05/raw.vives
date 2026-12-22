@@ -96,21 +96,20 @@ export function ArchiveMobileFilters({
   if (!open) return null;
 
   return (
-    <div
-      ref={panelRef}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="archive-mobile-filter-title"
-      className="fixed inset-0 z-[var(--z-overlay)] overflow-y-auto bg-background px-[var(--layout-gutter)] pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] lg:hidden"
-    >
-      <div className="mx-auto flex min-h-full max-w-xl flex-col">
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-background/95 py-3 backdrop-blur-md">
-          <div>
-            <p className="rv-kicker">raw.vives</p>
-            <h2 id="archive-mobile-filter-title" className="mt-2 font-serif text-3xl">
-              {dictionary.filtersLabel}
-            </h2>
-          </div>
+    <div className="rv-drawer">
+      <div aria-hidden="true" className="rv-drawer__scrim" onClick={onClose} />
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="archive-mobile-filter-title"
+        className="rv-drawer__panel"
+        data-lenis-prevent
+      >
+        <header className="rv-drawer__head">
+          <h2 id="archive-mobile-filter-title" className="font-serif text-2xl">
+            {dictionary.filtersLabel}
+          </h2>
           <button
             type="button"
             onClick={onClose}
@@ -123,7 +122,7 @@ export function ArchiveMobileFilters({
           </button>
         </header>
 
-        <div className="flex-1 py-8">
+        <div className="rv-drawer__body">
           <ArchiveFilters
             dictionary={dictionary}
             state={state}
@@ -156,11 +155,11 @@ export function ArchiveMobileFilters({
           </div>
         </div>
 
-        <footer className="sticky bottom-0 grid grid-cols-2 gap-3 border-t border-border bg-background/95 py-4 backdrop-blur-md">
-          <button type="button" onClick={onClear} data-press-feedback className="min-h-12 border border-border px-4 text-xs font-semibold uppercase tracking-[0.14em]">
+        <footer className="rv-drawer__foot">
+          <button type="button" onClick={onClear} data-press-feedback className="min-h-12 border border-border px-3 text-sm font-semibold">
             {dictionary.clearFilters}
           </button>
-          <button type="button" onClick={onClose} data-press-feedback className="min-h-12 bg-accent px-4 text-xs font-semibold uppercase tracking-[0.14em] text-accent-foreground">
+          <button type="button" onClick={onClose} data-press-feedback className="min-h-12 bg-accent px-3 text-sm font-semibold text-accent-foreground">
             {dictionary.showResults.replace("{count}", String(resultCount))}
           </button>
         </footer>

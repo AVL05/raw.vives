@@ -1,0 +1,781 @@
+/* ==========================================================================
+   Beyond the Frame · The Archive (Fase 04A). A light table with the whole
+   collection, and below it the prints, composed in spreads by
+   lib/archive/composition.ts. Below 768 px the prints have their own
+   composition; below 1024 px the filters move to a dock at the bottom.
+   ========================================================================== */
+
+@layer components {
+  .rv-archive {
+    --bar-h: 3.5rem;
+    padding-block: clamp(1.25rem, 3vw, 2.5rem) clamp(3rem, 7vw, 6rem);
+    background: var(--color-background-secondary);
+    /* clip, not hidden: the bar and the dock are sticky */
+    overflow: clip;
+  }
+
+  .rv-archive__head {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+  }
+
+  .rv-archive__title {
+    margin: 1.35rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 8.2vw, 8.5rem);
+    font-weight: 400;
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+  }
+
+  .rv-archive__lead {
+    max-width: 38ch;
+    margin: 0;
+    color: var(--color-text-secondary);
+    line-height: 1.65;
+  }
+
+  @media (min-width: 900px) {
+    .rv-archive__head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
+      align-items: end;
+      column-gap: 3rem;
+    }
+  }
+
+  /* --- Tools ------------------------------------------------------------- */
+  .rv-tools {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .rv-tools__search {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    color: var(--color-text-muted);
+  }
+
+  .rv-tools__search > svg {
+    position: absolute;
+    left: 0;
+    pointer-events: none;
+  }
+
+  .rv-tools__search input {
+    width: 100%;
+    min-height: 3.25rem;
+    padding-inline: 1.75rem 2.75rem;
+    background: transparent;
+    color: var(--color-text);
+    font-size: 1rem;
+    text-overflow: ellipsis;
+  }
+
+  .rv-tools__search input::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  .rv-tools__search input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .rv-tools__search button {
+    position: absolute;
+    right: 0;
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+  }
+
+  .rv-tools__choices {
+    display: none;
+  }
+
+  .rv-tools__choice {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.875rem;
+  }
+
+  .rv-tools__choice::after {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    margin: -0.2rem 0.25rem 0 -1.35rem;
+    border: solid var(--color-text-secondary);
+    border-width: 0 1px 1px 0;
+    pointer-events: none;
+    transform: rotate(45deg);
+  }
+
+  .rv-tools__choice label {
+    color: var(--color-text-muted);
+  }
+
+  .rv-tools__choice select {
+    max-width: 13rem;
+    min-height: 2.75rem;
+    padding-right: 1.5rem;
+    appearance: none;
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+
+  .rv-tools__choice option {
+    background: var(--color-surface-elevated);
+    color: var(--color-text);
+  }
+
+  .rv-tools__choice option:disabled {
+    color: var(--color-text-muted);
+  }
+
+  @media (min-width: 1024px) {
+    .rv-tools {
+      display: grid;
+      grid-template-columns: minmax(14rem, 1fr) auto;
+      align-items: center;
+      gap: 2.5rem;
+    }
+
+    .rv-tools__choices {
+      display: flex;
+      gap: 1.75rem;
+    }
+  }
+
+  /* --- Categories, fixed under the header -------------------------------- */
+  .rv-catbar {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .rv-catbar {
+      position: sticky;
+      top: var(--layout-nav-height);
+      z-index: 20;
+      display: flex;
+      min-height: var(--bar-h);
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      /* covers the prints up to the edges of the window */
+      margin-inline: calc(50% - 50vw);
+      padding-inline: calc(50vw - 50%);
+      border-block: 1px solid var(--color-border);
+      background: var(--color-background-secondary);
+    }
+  }
+
+  .rv-catbar__list {
+    display: flex;
+    gap: clamp(0.9rem, 1.7vw, 1.75rem);
+  }
+
+  .rv-catbar__item {
+    position: relative;
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+
+  .rv-catbar__item span {
+    color: var(--color-text-muted);
+    font-family: var(--font-technical);
+    font-size: 0.75rem;
+  }
+
+  .rv-catbar__item::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0.4rem;
+    height: 1px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-slow) var(--ease-enter);
+  }
+
+  .rv-catbar__item:hover,
+  .rv-catbar__item[aria-pressed="true"] {
+    color: var(--color-text);
+  }
+
+  .rv-catbar__item[aria-pressed="true"]::after {
+    transform: none;
+  }
+
+  .rv-catbar__state {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 1.5rem;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* --- The light table --------------------------------------------------- */
+  .rv-table {
+    --frame-h: 4.125rem;
+    --frame-gap: 0.375rem;
+    margin-inline: calc(var(--layout-gutter) * -1);
+    padding-block: 0.75rem 0;
+    border-block: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  /* Touch: two rows that slide sideways, frames of at least 44 px. */
+  .rv-table__slide {
+    padding-inline: var(--layout-gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--layout-gutter);
+    scrollbar-width: none;
+  }
+
+  .rv-table__slide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Half of the lit frames per row, plus room for the one that does not fit. */
+  .rv-table__frames {
+    display: flex;
+    width: calc(var(--ratios) / 2 * var(--frame-h) + var(--lit) / 2 * var(--frame-gap) + 5rem);
+    min-width: 100%;
+    flex-flow: row wrap;
+    gap: var(--frame-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rv-table__frame {
+    height: var(--frame-h);
+    aspect-ratio: var(--r);
+    flex: none;
+    transition: opacity 700ms var(--ease-standard);
+  }
+
+  .rv-table__frame a,
+  .rv-table__frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .rv-table__frame a {
+    outline-offset: 2px;
+  }
+
+  .rv-table__frame img {
+    object-fit: contain;
+    transition: filter var(--duration-normal) var(--ease-standard);
+  }
+
+  /* The light under this frame is off. */
+  .rv-table__frame[data-lit="false"] {
+    opacity: 0.13;
+  }
+
+  .rv-table__frame[data-lit="false"] a {
+    pointer-events: none;
+  }
+
+  .rv-table__readout {
+    display: flex;
+    min-height: 2.5rem;
+    align-items: center;
+    gap: 1rem;
+    margin: 0;
+    padding-inline: var(--layout-gutter);
+    color: var(--color-text-muted);
+    font-family: var(--font-technical);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .rv-table__title {
+    color: var(--color-text);
+    font-family: var(--font-reading);
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 767px) {
+    /* Off frames leave the strip: the lit ones would be out of sight. */
+    .rv-table__frame[data-lit="false"] {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .rv-table {
+      --frame-h: clamp(3.75rem, 5.6vw, 6.25rem);
+      margin-inline: 0;
+      margin-top: 1.5rem;
+      border-inline: 1px solid var(--color-border);
+      padding: clamp(0.75rem, 1.2vw, 1.25rem) clamp(0.75rem, 1.2vw, 1.25rem) 0;
+    }
+
+    .rv-table__slide {
+      padding: 0;
+      overflow: visible;
+    }
+
+    .rv-table__frames {
+      width: auto;
+    }
+
+    .rv-table__frame {
+      height: auto;
+      flex: var(--r) 1 calc(var(--r) * var(--frame-h));
+    }
+
+    .rv-table__frames::after {
+      content: "";
+      flex: 20 1 0;
+    }
+
+    .rv-table__readout {
+      padding-inline: 0;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .rv-table__frames:hover img {
+      filter: brightness(0.5);
+    }
+
+    .rv-table__frames a:hover img {
+      filter: none;
+    }
+  }
+
+  /* --- The prints: spreads ------------------------------------------------ */
+  .rv-prints {
+    display: grid;
+    gap: clamp(3rem, 8.5vw, 8.5rem);
+    padding-top: clamp(2.5rem, 7vw, 6.5rem);
+    outline: none;
+    scroll-margin-top: calc(var(--layout-nav-height) + 1rem);
+  }
+
+  .rv-print {
+    min-width: 0;
+    /* never larger than its source */
+    max-width: var(--w);
+    scroll-margin-block: calc(var(--layout-nav-height) + 1.5rem) 5.5rem;
+  }
+
+  .rv-print__link {
+    display: block;
+    outline-offset: 6px;
+  }
+
+  .rv-print figure {
+    margin: 0;
+  }
+
+  .rv-print__media {
+    position: relative;
+    display: grid;
+    aspect-ratio: var(--r);
+    place-items: center;
+    background: var(--color-surface);
+    overflow: clip;
+  }
+
+  .rv-print__media img {
+    object-fit: cover;
+  }
+
+  .rv-print__caption {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.2rem 0.85rem;
+    margin-top: 0.85rem;
+  }
+
+  .rv-print__place {
+    padding-top: 0.2rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-technical);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+
+  .rv-print__title {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  .rv-print__meta {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 2;
+    gap: 0 0.5rem;
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  .rv-print__link:hover .rv-print__place,
+  .rv-print__link:focus-visible .rv-print__place {
+    color: var(--color-accent-strong);
+  }
+
+  .rv-print__link:hover .rv-print__title,
+  .rv-print__link:focus-visible .rv-print__title {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+
+  /* The dominant photograph and the one that stands alone speak louder. */
+  :is([data-spread="lead"], [data-spread="solo"]) .rv-print__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.6vw, 2.5rem);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  :is([data-spread="lead"], [data-spread="solo"]) .rv-print__place {
+    padding-top: 0.5rem;
+  }
+
+  /* Phones: the lead leaves the margins, pairs of tall or square photographs
+     share the width at two heights, a second landscape steps in. */
+  @media (max-width: 767px) {
+    [data-spread="lead"] .rv-print__link {
+      margin-inline: calc(var(--layout-gutter) * -1);
+    }
+
+    [data-spread="lead"] .rv-print__caption {
+      padding-inline: var(--layout-gutter);
+    }
+
+    [data-spread="duo"] {
+      display: grid;
+      gap: 2.5rem;
+    }
+
+    [data-spread="duo"]:not([data-paired]) .rv-print[data-drop] {
+      width: 80%;
+    }
+
+    [data-spread="duo"]:not([data-paired]) .rv-print[data-drop]:last-child {
+      justify-self: end;
+    }
+
+    [data-paired] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 0.75rem;
+    }
+
+    [data-paired] .rv-print[data-drop] {
+      margin-top: 3.5rem;
+    }
+
+    [data-spread="strip"] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.75rem 0.75rem;
+    }
+
+    [data-spread="strip"] .rv-print {
+      flex: var(--r) 1 calc(var(--r) * 8.5rem);
+    }
+
+    :is([data-paired], [data-spread="strip"]) .rv-print__caption {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.1rem;
+      margin-top: 0.6rem;
+    }
+
+    :is([data-paired], [data-spread="strip"]) .rv-print__meta {
+      grid-column: 1;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .rv-spread {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: clamp(0.75rem, 2vw, 2rem);
+    }
+
+    .rv-print {
+      grid-column: var(--start) / span var(--span);
+      grid-row: 1;
+    }
+
+    /* A photograph always fits in the window. */
+    .rv-print__link {
+      width: min(100%, calc(var(--r) * 82svh));
+    }
+
+    .rv-print[data-side="end"] .rv-print__link {
+      margin-left: auto;
+    }
+
+    [data-spread="duo"] .rv-print[data-drop] {
+      padding-top: clamp(4rem, 11vw, 11rem);
+    }
+
+    [data-spread="lead"] .rv-print {
+      width: min(100%, calc(var(--r) * 82svh));
+      max-width: none;
+      justify-self: start;
+    }
+
+    [data-spread="lead"] .rv-print[data-drop] {
+      justify-self: end;
+    }
+
+    [data-spread="strip"] {
+      display: flex;
+      gap: clamp(0.75rem, 1.4vw, 1.25rem);
+    }
+
+    [data-spread="strip"]:nth-child(even) {
+      justify-content: flex-end;
+    }
+
+    [data-spread="strip"] .rv-print {
+      max-width: min(var(--w), calc(var(--r) * 24rem));
+      flex: var(--r) 1 0;
+    }
+
+    [data-spread="strip"] .rv-print__link {
+      width: 100%;
+    }
+
+    /* Alone: the caption leaves the foot and takes the empty side. */
+    [data-spread="solo"] .rv-print__link {
+      position: relative;
+    }
+
+    [data-spread="solo"] .rv-print__caption {
+      position: absolute;
+      bottom: 0;
+      left: calc(100% + clamp(1.25rem, 3vw, 3rem));
+      width: clamp(11rem, 24vw, 22rem);
+      margin: 0;
+    }
+
+    [data-spread="solo"] .rv-print[data-side="end"] .rv-print__caption {
+      right: calc(100% + clamp(1.25rem, 3vw, 3rem));
+      left: auto;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .rv-print {
+      scroll-margin-top: calc(var(--layout-nav-height) + var(--bar-h) + 1.5rem);
+    }
+
+    .rv-prints {
+      scroll-margin-top: calc(var(--layout-nav-height) + var(--bar-h) - 1rem);
+    }
+  }
+
+  /* --- Loading more ------------------------------------------------------- */
+  .rv-more {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    margin-top: clamp(3.5rem, 8vw, 7rem);
+  }
+
+  .rv-more__track {
+    width: min(100%, 20rem);
+    height: 1px;
+    background: var(--color-border-strong);
+  }
+
+  .rv-more__track span {
+    display: block;
+    height: 100%;
+    background: var(--color-accent);
+    transform: scaleX(var(--shown));
+    transform-origin: left;
+  }
+
+  /* --- Dock and drawer (below 1024 px) ------------------------------------ */
+  .rv-dock {
+    position: sticky;
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    z-index: 20;
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    align-items: center;
+    margin: 2.5rem 0 0 auto;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-surface-elevated);
+  }
+
+  .rv-dock__count {
+    padding-inline: 1rem;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .rv-dock__clear {
+    display: grid;
+    width: 2.75rem;
+    height: 3rem;
+    place-items: center;
+    color: var(--color-text-secondary);
+  }
+
+  .rv-dock__open {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    gap: 0.6rem;
+    padding-inline: 1.1rem;
+    border-left: 1px solid var(--color-border-strong);
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .rv-dock__open span {
+    color: var(--color-accent-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rv-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    display: grid;
+    align-items: end;
+  }
+
+  .rv-drawer__scrim {
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / 0.72);
+  }
+
+  .rv-drawer__panel {
+    position: relative;
+    display: flex;
+    max-height: 88svh;
+    flex-direction: column;
+    border-top: 1px solid var(--color-border-strong);
+    background: var(--color-background);
+  }
+
+  .rv-drawer__head,
+  .rv-drawer__foot {
+    flex: none;
+    padding: 0.75rem var(--layout-gutter);
+    background: var(--color-background);
+  }
+
+  .rv-drawer__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .rv-drawer__body {
+    min-height: 0;
+    padding: 1.5rem var(--layout-gutter) 2rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .rv-drawer__foot {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-border);
+  }
+
+  @media (min-width: 1024px) {
+    .rv-dock,
+    .rv-drawer {
+      display: none;
+    }
+  }
+
+  /* --- Movement ------------------------------------------------------------
+     Progressive: only where the browser ties an animation to the scroll by
+     itself. Every photograph is whole and at rest by the time it is centred. */
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .rv-drawer__panel {
+      animation: rv-drawer-in var(--duration-slow) var(--ease-enter);
+    }
+
+    .rv-drawer__scrim {
+      animation: rv-fade-in var(--duration-normal) linear;
+    }
+
+    @supports (animation-timeline: view()) {
+      [data-spread="lead"] .rv-print__media img {
+        animation: rv-print-settle linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+
+      [data-spread="duo"] .rv-print[data-drop] figure {
+        animation: rv-print-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 40%;
+      }
+    }
+  }
+
+  @keyframes rv-drawer-in {
+    from { transform: translateY(100%); }
+  }
+
+  @keyframes rv-fade-in {
+    from { opacity: 0; }
+  }
+
+  @keyframes rv-print-settle {
+    from { transform: scale(1.09); }
+  }
+
+  @keyframes rv-print-rise {
+    from { transform: translateY(3.5rem); }
+  }
+
+  @media (forced-colors: active) {
+    .rv-table__frame[data-lit="false"] {
+      display: none;
+    }
+
+    .rv-catbar__item[aria-pressed="true"] {
+      text-decoration: underline;
+    }
+  }
+}

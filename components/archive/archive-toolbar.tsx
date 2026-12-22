@@ -1,92 +1,108 @@
-import type { ArchiveSort } from "@/lib/archive/types";
+import type { ArchiveSeriesOption } from "@/components/archive/archive-filters";
+import type { ArchiveSort, ArchiveState } from "@/lib/archive/types";
 import type { GalleryDictionary } from "@/types/dictionary";
-import { Search, SlidersHorizontal, X } from "lucide-react";
-import { getCursorTargetAttributes } from "@/lib/interactions/cursor-target";
+import { Search, X } from "lucide-react";
+import type { ReactNode } from "react";
 
-export function ArchiveToolbar({
-  dictionary,
-  query,
-  sort,
-  activeFilterCount,
-  onQueryChange,
-  onSortChange,
-  onOpenFilters,
+function Choice({
+  id,
+  label,
+  value,
+  onChange,
+  children,
 }: {
-  dictionary: GalleryDictionary;
-  query: string;
-  sort: ArchiveSort;
-  activeFilterCount: number;
-  onQueryChange: (value: string) => void;
-  onSortChange: (value: ArchiveSort) => void;
-  onOpenFilters: () => void;
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  children: ReactNode;
 }) {
   return (
-    <div className="grid gap-4 border-y border-border py-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-      <div>
-        <label htmlFor="archive-search" className="rv-label mb-2 block">
-          {dictionary.searchLabel}
-        </label>
-        <div className="relative">
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--color-text-muted)]"
-          />
-          <input
-            id="archive-search"
-            type="search"
-            value={query}
-            maxLength={120}
-            autoComplete="off"
-            onChange={(event) => onQueryChange(event.target.value)}
-            placeholder={dictionary.searchPlaceholder}
-            className="rv-field pl-10 pr-11"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => onQueryChange("")}
-              data-press-feedback
-              className="absolute right-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center text-[var(--color-text-muted)] hover:text-foreground"
-              aria-label={dictionary.clearSearch}
-            >
-              <X aria-hidden="true" className="size-4" />
-            </button>
-          )}
-        </div>
+    <div className="rv-tools__choice">
+      <label htmlFor={id}>{label}</label>
+      <select id={id} value={value} onChange={(event) => onChange(event.target.value)}>
+        {children}
+      </select>
+    </div>
+  );
+}
+
+// Search at every width; year, series and order from 1024 px. Below that they
+// live in the drawer the dock opens.
+export function ArchiveToolbar({
+  dictionary,
+  state,
+  query,
+  years,
+  yearCounts,
+  seriesOptions,
+  seriesCounts,
+  onQueryChange,
+  onYearChange,
+  onSeriesChange,
+  onSortChange,
+}: {
+  dictionary: GalleryDictionary;
+  state: ArchiveState;
+  query: string;
+  years: readonly string[];
+  yearCounts: Record<string, number>;
+  seriesOptions: readonly ArchiveSeriesOption[];
+  seriesCounts: Record<string, number>;
+  onQueryChange: (value: string) => void;
+  onYearChange: (year: string) => void;
+  onSeriesChange: (series: string) => void;
+  onSortChange: (value: ArchiveSort) => void;
+}) {
+  return (
+    <div className="rv-tools">
+      <div className="rv-tools__search">
+        <label htmlFor="archive-search" className="sr-only">{dictionary.searchLabel}</label>
+        <Search aria-hidden="true" className="size-4" />
+        <input
+          id="archive-search"
+          type="search"
+          value={query}
+          maxLength={120}
+          autoComplete="off"
+          onChange={(event) => onQueryChange(event.target.value)}
+          placeholder={dictionary.searchPlaceholder}
+        />
+        {query && (
+          <button type="button" onClick={() => onQueryChange("")} data-press-feedback aria-label={dictionary.clearSearch}>
+            <X aria-hidden="true" className="size-4" />
+          </button>
+        )}
       </div>
 
-      <div className="flex items-end gap-3">
-        <button
-          type="button"
-          onClick={onOpenFilters}
-          aria-haspopup="dialog"
-          data-press-feedback
-          {...getCursorTargetAttributes({ type: "open" })}
-          className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 border border-border px-4 text-xs font-semibold uppercase tracking-[0.14em] transition-colors hover:border-[var(--color-border-strong)] lg:hidden"
+      <div className="rv-tools__choices">
+        <Choice id="archive-year" label={dictionary.yearLabel} value={state.year} onChange={onYearChange}>
+          <option value="all">{dictionary.allYears}</option>
+          {years.map((year) => (
+            <option key={year} value={year} disabled={!yearCounts[year] && state.year !== year}>
+              {year} ({yearCounts[year] || 0})
+            </option>
+          ))}
+        </Choice>
+        <Choice id="archive-series" label={dictionary.seriesLabel} value={state.series} onChange={onSeriesChange}>
+          {seriesOptions.map(({ value, label }) => (
+            <option key={value} value={value} disabled={!seriesCounts[value] && state.series !== value}>
+              {value === "all" ? label : `${label} (${seriesCounts[value] || 0})`}
+            </option>
+          ))}
+        </Choice>
+        <Choice
+          id="archive-sort"
+          label={dictionary.sortLabel}
+          value={state.sort}
+          onChange={(value) => onSortChange(value as ArchiveSort)}
         >
-          <SlidersHorizontal aria-hidden="true" className="size-4" />
-          {dictionary.filtersLabel}
-          {activeFilterCount > 0 && (
-            <span className="font-mono text-accent">{activeFilterCount}</span>
-          )}
-        </button>
-        <div className="hidden min-w-56 md:block">
-          <label htmlFor="archive-sort" className="rv-label mb-2 block">
-            {dictionary.sortLabel}
-          </label>
-          <select
-            id="archive-sort"
-            value={sort}
-            onChange={(event) => onSortChange(event.target.value as ArchiveSort)}
-            className="rv-field"
-          >
-            <option value="curated">{dictionary.sort.curated}</option>
-            <option value="newest">{dictionary.sort.newest}</option>
-            <option value="oldest">{dictionary.sort.oldest}</option>
-            <option value="title-asc">{dictionary.sort.titleAsc}</option>
-            <option value="title-desc">{dictionary.sort.titleDesc}</option>
-          </select>
-        </div>
+          <option value="curated">{dictionary.sort.curated}</option>
+          <option value="newest">{dictionary.sort.newest}</option>
+          <option value="oldest">{dictionary.sort.oldest}</option>
+          <option value="title-asc">{dictionary.sort.titleAsc}</option>
+          <option value="title-desc">{dictionary.sort.titleDesc}</option>
+        </Choice>
       </div>
     </div>
   );

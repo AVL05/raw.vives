@@ -1,4 +1,5 @@
 import type { GalleryDictionary } from "@/types/dictionary";
+import type { CSSProperties } from "react";
 
 export function ArchivePagination({
   dictionary,
@@ -15,15 +16,16 @@ export function ArchivePagination({
   if (remaining === 0) return null;
 
   return (
-    <div className="mt-14 border-y border-border py-8 text-center sm:mt-20 sm:py-10">
-      <p className="rv-meta mb-5">
+    <div className="rv-more">
+      <p className="rv-meta">
         {visible} / {total} · {remaining} {dictionary.remaining}
       </p>
+      <div aria-hidden="true" className="rv-more__track" style={{ "--shown": visible / total } as CSSProperties}><span /></div>
       <button
         type="button"
         onClick={onLoadMore}
         data-press-feedback
-        className="min-h-12 border border-[var(--color-border-strong)] px-7 text-xs font-semibold uppercase tracking-[0.16em] transition-colors hover:border-accent hover:bg-[var(--color-hover)] hover:text-accent"
+        className="min-h-12 border border-[var(--color-border-strong)] px-7 text-sm font-semibold transition-colors hover:border-accent hover:bg-[var(--color-hover)]"
       >
         {dictionary.loadMore}
       </button>

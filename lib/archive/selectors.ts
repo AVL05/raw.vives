@@ -1,8 +1,9 @@
 import { photos as basePhotos } from "@/lib/gallery-data";
-import type {
-  ArchiveItemVariant,
-  ArchivePhoto,
-  ArchiveState,
+import {
+  ARCHIVE_DEFAULT_PAGE_SIZE,
+  ARCHIVE_PAGE_SIZE,
+  type ArchivePhoto,
+  type ArchiveState,
 } from "@/lib/archive/types";
 import type { GalleryFilter, ImagesData } from "@/types/photo";
 import type { Locale } from "@/types/dictionary";
@@ -119,18 +120,7 @@ export function getArchiveSeriesCounts(
   ) as Record<string, number>;
 }
 
-export function getArchiveItemVariant(
-  photo: ArchivePhoto,
-  index: number,
-): ArchiveItemVariant {
-  const position = index % 6;
-  if (position === 0) return "featured";
-  if (position === 5 && photo.width >= photo.height) return "panorama";
-  if (position === 2 || position === 3 || position === 4) return "sequence";
-  return "standard";
-}
-
 export function getVisibleArchiveCount(page: number, total: number) {
   if (total === 0) return 0;
-  return Math.min(total, 12 + Math.max(0, page - 1) * 8);
+  return Math.min(total, ARCHIVE_DEFAULT_PAGE_SIZE + Math.max(0, page - 1) * ARCHIVE_PAGE_SIZE);
 }

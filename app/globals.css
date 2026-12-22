@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./home-acts.css";
 @import "./home-motion.css";
+@import "./archive.css";
 
 @view-transition {
   navigation: auto;
@@ -534,29 +535,6 @@
 
   .rv-field[aria-invalid="true"] {
     border-color: var(--color-error);
-  }
-
-  /* Light table: the archive as a justified contact sheet. Every frame keeps
-     its full proportions; rows share one image height (see .rv-strip). */
-  .archive-grid {
-    --strip-h: clamp(11rem, 19vw, 18.5rem);
-    row-gap: clamp(1.75rem, 3vw, 2.5rem);
-    column-gap: clamp(0.75rem, 1.4vw, 1.25rem);
-  }
-
-  .archive-item {
-    min-width: 0;
-    scroll-margin-top: calc(var(--layout-nav-height) + 2rem);
-  }
-
-  .archive-item__media {
-    width: 100%;
-  }
-
-  @media (max-width: 29.99rem) {
-    .archive-grid {
-      --strip-h: 12rem;
-    }
   }
 }
 

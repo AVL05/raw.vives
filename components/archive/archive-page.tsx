@@ -1,17 +1,19 @@
 "use client";
 
 import { ArchiveEmptyState } from "@/components/archive/archive-empty-state";
-import { ArchiveFilters } from "@/components/archive/archive-filters";
+import { ArchiveCategoryBar } from "@/components/archive/archive-category-bar";
+import { ArchiveDock } from "@/components/archive/archive-dock";
 import { ArchiveGrid } from "@/components/archive/archive-grid";
 import { ArchiveHeader } from "@/components/archive/archive-header";
 import { ArchiveMobileFilters } from "@/components/archive/archive-mobile-filters";
 import { ArchivePagination } from "@/components/archive/archive-pagination";
-import { ArchiveResultsSummary } from "@/components/archive/archive-results-summary";
+import { ArchiveSheet } from "@/components/archive/archive-sheet";
 import { ArchiveToolbar } from "@/components/archive/archive-toolbar";
 import { useMotion } from "@/components/motion/motion-provider";
 import { Container } from "@/components/ui/layout";
 import { useArchiveState } from "@/hooks/use-archive-state";
 import {
+  buildArchivePhotos,
   getArchiveCategoryCounts,
   getArchiveSeriesCounts,
   getArchiveYearCounts,
@@ -19,9 +21,9 @@ import {
   selectArchivePhotos,
 } from "@/lib/archive/selectors";
 import { archiveSeriesFilters } from "@/lib/archive/series";
+import { ARCHIVE_DEFAULT_PAGE_SIZE, ARCHIVE_PAGE_SIZE } from "@/lib/archive/types";
 import { getArchiveContextKey, readArchiveContext } from "@/lib/archive/context";
 import { guardHashScroll } from "@/lib/archive/hash-scroll-guard";
-import { buildArchivePhotos } from "@/lib/archive/selectors";
 import { categories } from "@/lib/gallery-data";
 import { getLocalizedSeries, getPublishedSeries } from "@/lib/series/selectors";
 import type { GalleryDictionary, Locale } from "@/types/dictionary";
@@ -93,13 +95,12 @@ export function ArchivePage({
     [photos, state],
   );
   const visibleCount = getVisibleArchiveCount(state.page, filteredPhotos.length);
-  const visiblePhotos = filteredPhotos.slice(0, visibleCount);
-  const maxPage = Math.max(
-    1,
-    filteredPhotos.length <= 12
-      ? 1
-      : 1 + Math.ceil((filteredPhotos.length - 12) / 8),
+  const visiblePhotos = useMemo(
+    () => filteredPhotos.slice(0, visibleCount),
+    [filteredPhotos, visibleCount],
   );
+  const maxPage = 1 + Math.ceil(Math.max(0, filteredPhotos.length - ARCHIVE_DEFAULT_PAGE_SIZE) / ARCHIVE_PAGE_SIZE);
+  const collectionKey = `${state.category}|${state.year}|${state.series}|${state.query}|${state.sort}`;
   const activeFilterCount =
     Number(state.category !== "Todo") +
     Number(state.year !== "all") +
@@ -107,8 +108,40 @@ export function ArchivePage({
     Number(state.sort !== "curated");
   const startYear = [...years].sort()[0] || "—";
   const endYear = [...years].sort().at(-1) || "—";
-  const activeSeriesLabel = seriesOptions.find((option) => option.value === state.series)?.label;
+  const hasFilters = activeFilterCount > 0 || Boolean(state.query);
   const closeMobileFilters = useCallback(() => setMobileFiltersOpen(false), []);
+
+  // Choosing a filter far down the page would leave the visitor in the middle
+  // of another selection: go back up to where the new one starts.
+  const tableRef = useRef<HTMLDivElement>(null);
+  const settleRef = useRef(false);
+  const settling = <Args extends unknown[]>(change: (...args: Args) => void) => (...args: Args) => {
+    settleRef.current = true;
+    change(...args);
+  };
+
+  useEffect(() => {
+    if (mobileFiltersOpen || !settleRef.current || !tableRef.current) return;
+    settleRef.current = false;
+    const top = Math.round(tableRef.current.getBoundingClientRect().top + window.scrollY - 80);
+    if (window.scrollY > top) scrollTo(top, { immediate: true });
+  }, [collectionKey, mobileFiltersOpen, scrollTo]);
+
+  // The button that loaded the batch may be gone: carry on from its first print.
+  const loadedFromRef = useRef<number | null>(null);
+  const loadMore = () => {
+    loadedFromRef.current = filteredPhotos[visibleCount]?.id ?? null;
+    setPage(Math.min(maxPage, state.page + 1));
+  };
+
+  useEffect(() => {
+    if (loadedFromRef.current === null) return;
+    document
+      .getElementById(`archive-photo-${loadedFromRef.current}`)
+      ?.querySelector<HTMLElement>("a")
+      ?.focus({ preventScroll: true });
+    loadedFromRef.current = null;
+  }, [visiblePhotos]);
 
   useEffect(() => setSearchValue(state.query), [state.query]);
 
@@ -134,7 +167,8 @@ export function ArchivePage({
     if (!context) return;
     const currentHref = `${window.location.pathname}${window.location.search}#${sectionId}`;
     if (context.archiveHref !== currentHref) return;
-    if (!visiblePhotos.some((photo) => photo.id === context.photoId)) return;
+    const fromSheet = context.origin === "sheet";
+    if (!(fromSheet ? filteredPhotos : visiblePhotos).some((photo) => photo.id === context.photoId)) return;
 
     restoredRef.current = true;
     // Next's router can still run a late `scrollIntoView()` on this section
@@ -146,8 +180,9 @@ export function ArchivePage({
     const frame = window.requestAnimationFrame(() => {
       scrollTo(context.scrollY, { immediate: true });
       document
-        .getElementById(`archive-photo-${context.photoId}`)
-        ?.querySelector<HTMLElement>("a")
+        .querySelector<HTMLElement>(
+          fromSheet ? `[data-sheet-photo="${context.photoId}"]` : `#archive-photo-${context.photoId} a`,
+        )
         ?.focus({ preventScroll: true });
       try {
         window.sessionStorage.removeItem(getArchiveContextKey(locale));
@@ -156,16 +191,18 @@ export function ArchivePage({
       }
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [hydrated, locale, scrollTo, sectionId, visiblePhotos]);
+  }, [filteredPhotos, hydrated, locale, scrollTo, sectionId, visiblePhotos]);
 
   useEffect(() => () => releaseHashGuardRef.current?.(), []);
+
+  const resultLabel = `${filteredPhotos.length} ${filteredPhotos.length === 1 ? dictionary.photoSingular : dictionary.photoPlural}`;
 
   return (
     <section
       ref={rootRef}
       id={sectionId}
       aria-labelledby="archive-title"
-      className="rv-section overflow-hidden bg-[var(--color-background-secondary)] py-8 lg:py-12"
+      className="rv-archive"
     >
       <Container>
         <a
@@ -178,87 +215,73 @@ export function ArchivePage({
           dictionary={dictionary}
           startYear={startYear}
           endYear={endYear}
-          categoryCount={categories.length - 1}
+          total={photos.length}
           as={titleAs}
         />
-        <noscript>
-          <div className="mt-10 border-y border-border py-8">
-            <p className="rv-label mb-5">{dictionary.photoPlural}</p>
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {photos.map((photo) => (
-                <li key={photo.id}>
-                  <a
-                    href={`/${locale}/photo/${photo.id}`}
-                    className="rv-editorial-link"
-                  >
-                    {photo.title} · {photo.year}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </noscript>
+        <ArchiveToolbar
+          dictionary={dictionary}
+          state={state}
+          query={searchValue}
+          years={years}
+          yearCounts={yearCounts}
+          seriesOptions={seriesOptions}
+          seriesCounts={seriesCounts}
+          onQueryChange={setSearchValue}
+          onYearChange={settling(setYear)}
+          onSeriesChange={settling(setSeries)}
+          onSortChange={settling(setSort)}
+        />
+        <p className="sr-only" aria-live="polite" aria-atomic="true">{resultLabel}</p>
+        <div ref={tableRef} />
+        <ArchiveCategoryBar
+          dictionary={dictionary}
+          active={state.category}
+          categories={categories}
+          counts={categoryCounts}
+          resultLabel={resultLabel}
+          hasFilters={hasFilters}
+          onChange={settling(setCategory)}
+          onClear={settling(clear)}
+        />
+        <ArchiveSheet
+          photos={photos}
+          matches={filteredPhotos}
+          state={state}
+          locale={locale}
+          dictionary={dictionary}
+          hydrated={hydrated}
+          sectionHash={`#${sectionId}`}
+        />
 
-        <div className="mt-8 lg:mt-10">
-          <ArchiveToolbar
-            dictionary={dictionary}
-            query={searchValue}
-            sort={state.sort}
-            activeFilterCount={activeFilterCount}
-            onQueryChange={setSearchValue}
-            onSortChange={setSort}
-            onOpenFilters={() => setMobileFiltersOpen(true)}
-          />
-
-          <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-16">
-            <aside className="hidden border-r border-border pr-8 pt-8 lg:block" aria-label={dictionary.filtersLabel}>
-              <ArchiveFilters
-                dictionary={dictionary}
-                state={state}
-                categories={categories}
-                categoryCounts={categoryCounts}
-                years={years}
-                yearCounts={yearCounts}
-                seriesOptions={seriesOptions}
-                seriesCounts={seriesCounts}
-                onCategoryChange={setCategory}
-                onYearChange={setYear}
-                onSeriesChange={setSeries}
-              />
-            </aside>
-
-            <div>
-              <h2 className="sr-only">{dictionary.resultsHeading}</h2>
-              <ArchiveResultsSummary
-                dictionary={dictionary}
-                state={state}
-                count={filteredPhotos.length}
-                seriesLabel={activeSeriesLabel}
-                onClear={clear}
-              />
-              {filteredPhotos.length === 0 ? (
-                <ArchiveEmptyState dictionary={dictionary} onClear={clear} />
-              ) : (
-                <>
-                  <ArchiveGrid
-                    photos={visiblePhotos}
-                    locale={locale}
-                    state={state}
-                    dictionary={dictionary}
-                    collectionKey={`${state.category}|${state.year}|${state.series}|${state.query}|${state.sort}`}
-                    sectionHash={`#${sectionId}`}
-                  />
-                  <ArchivePagination
-                    dictionary={dictionary}
-                    visible={visiblePhotos.length}
-                    total={filteredPhotos.length}
-                    onLoadMore={() => setPage(Math.min(maxPage, state.page + 1))}
-                  />
-                </>
-              )}
-            </div>
-          </div>
-        </div>
+        <h2 className="sr-only">{dictionary.resultsHeading}</h2>
+        {filteredPhotos.length === 0 ? (
+          <ArchiveEmptyState dictionary={dictionary} onClear={settling(clear)} />
+        ) : (
+          <>
+            <ArchiveGrid
+              photos={visiblePhotos}
+              locale={locale}
+              state={state}
+              dictionary={dictionary}
+              collectionKey={collectionKey}
+              sectionHash={`#${sectionId}`}
+            />
+            <ArchivePagination
+              dictionary={dictionary}
+              visible={visiblePhotos.length}
+              total={filteredPhotos.length}
+              onLoadMore={loadMore}
+            />
+          </>
+        )}
+        <ArchiveDock
+          dictionary={dictionary}
+          resultLabel={resultLabel}
+          activeFilterCount={activeFilterCount}
+          hasFilters={hasFilters}
+          onOpenFilters={() => setMobileFiltersOpen(true)}
+          onClear={settling(clear)}
+        />
 
         <footer className="mt-20 grid gap-8 border-t border-border pt-8 md:grid-cols-12 md:items-end lg:mt-28">
           <div className="md:col-span-8">
@@ -288,11 +311,11 @@ export function ArchivePage({
         seriesCounts={seriesCounts}
         resultCount={filteredPhotos.length}
         onClose={closeMobileFilters}
-        onClear={clear}
-        onCategoryChange={setCategory}
-        onYearChange={setYear}
-        onSeriesChange={setSeries}
-        onSortChange={setSort}
+        onClear={settling(clear)}
+        onCategoryChange={settling(setCategory)}
+        onYearChange={settling(setYear)}
+        onSeriesChange={settling(setSeries)}
+        onSortChange={settling(setSort)}
       />
     </section>
   );
