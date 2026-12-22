@@ -30,6 +30,12 @@ Cada pieza (cabecera, escena, capítulo, acto) se monta cuando está a menos de
 - **Ritmo**: impacto (hero, lago), contemplación (cascada), inmersión (pasarela,
   noche), descanso (contacto y preguntas, sin animación).
 
+## Regla de imagen
+
+Las cámaras descansan en escala 1 donde la fotografía se lee: allí se ve entera,
+con su firma. La escala solo recorta mientras la copia llega o se va
+(`DESIGN.md`, regla de imagen).
+
 ## Coreografía
 
 | Acto | Movimiento |

@@ -68,12 +68,14 @@ function identity(act: HTMLElement, depth: number) {
     timeline.fromTo(all(act, ".rv-id__text > *"), rise(26 * depth), { ...settled, stagger: cinemaStagger.lines });
   });
 
+  // Every camera rests at scale 1 where the photograph is read, so it is seen
+  // whole there; scale only crops while it arrives or leaves.
   const plate = one(act, ".rv-id__plate");
   const image = plate && one(plate, "img");
   if (plate && image) {
     scrub(plate, "top bottom", "bottom top")
-      .fromTo(plate, { y: 110 * depth }, { y: -70 * depth }, 0)
-      .fromTo(image, { scale: 1.16 }, { scale: 1 }, 0);
+      .fromTo(plate, { y: 110 * depth }, { y: -70 * depth, duration: 1 }, 0)
+      .fromTo(image, { scale: 1.16 }, { scale: 1, duration: 0.45 }, 0);
   }
 }
 
@@ -144,11 +146,13 @@ function journeyScene(scene: HTMLElement, narrow: boolean) {
   if (composition === "vertical") {
     const curtain = scrub(box, "top 94%", "top 34%");
     open(curtain, ["top", "bottom"], 1);
-    // A walk forward along the boardwalk, towards its vanishing point.
+    // A walk forward along the boardwalk, towards its vanishing point, once the
+    // whole frame has been seen.
     scrub(box, "top bottom", "bottom top").fromTo(
       image,
-      { scale: 1.02, transformOrigin: "46% 62%" },
-      { scale: narrow ? 1.14 : 1.24, transformOrigin: "46% 62%" },
+      { scale: 1, transformOrigin: "46% 62%" },
+      { scale: narrow ? 1.12 : 1.2, transformOrigin: "46% 62%", duration: 0.44 },
+      0.56,
     );
     drift(130, -110);
     leave();
@@ -172,7 +176,7 @@ function journeyScene(scene: HTMLElement, narrow: boolean) {
       ? scrub(scene, "top 75%", "bottom bottom")
       : scrub(box, "top 92%", "center 46%");
     open(breakOut, ["top", "bottom", "left", "right"], 0.72);
-    breakOut.fromTo(image, { scale: wide ? 1.28 : 1.2 }, { scale: 1.04, duration: 1 }, 0);
+    breakOut.fromTo(image, { scale: wide ? 1.28 : 1.2 }, { scale: 1, duration: 1 }, 0);
     if (wide) {
       breakOut.fromTo(caption, { opacity: 0, y: 48 }, { opacity: 1, y: 0, duration: 0.22 }, 0.66);
     } else {
@@ -182,12 +186,16 @@ function journeyScene(scene: HTMLElement, narrow: boolean) {
   }
 
   if (composition === "nocturne") {
-    // The sky turns. The scale always covers the corners of the rotation.
-    scrub(box, "top bottom", "bottom top").fromTo(
-      image,
-      { rotation: 1.8 * depth, scale: 1.18, transformOrigin: "62% 38%" },
-      { rotation: -1 * depth, scale: 1.07, transformOrigin: "62% 38%" },
-    );
+    // The sky turns, stands level and whole in the middle of the screen, and
+    // turns on. The scale always covers the corners of the rotation.
+    scrub(box, "top bottom", "bottom top")
+      .fromTo(
+        image,
+        { rotation: 1.8 * depth, scale: 1.18, transformOrigin: "62% 38%" },
+        { rotation: 0, scale: 1, transformOrigin: "62% 38%", duration: 0.48 },
+        0,
+      )
+      .to(image, { rotation: -1 * depth, scale: 1.08, duration: 0.42 }, 0.58);
     if (shade) scrub(box, "top bottom", "center 55%").fromTo(shade, { opacity: 0.82 }, { opacity: 0 });
   }
 }

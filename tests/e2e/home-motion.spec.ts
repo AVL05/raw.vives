@@ -39,3 +39,31 @@ for (const locale of ["es", "en"]) {
     expect(await page.evaluate(() => (window as unknown as { shifted: number }).shifted)).toBeLessThan(0.01);
   });
 }
+
+// Camera moves may crop while a photograph arrives or leaves, never where it is read.
+test("every photograph of the journey is whole where it is read", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/es");
+  await expect(page.locator("#main-content[data-cine]")).toHaveCount(1);
+
+  const scenes = page.locator(".rv-scene");
+  await expect(scenes).toHaveCount(5);
+  for (let index = 0; index < 5; index += 1) {
+    const scene = scenes.nth(index);
+    // The held scene is read at the end of its run, the others when centred.
+    const read = () => scene.evaluate((element) => {
+      const held = element.getAttribute("data-composition") === "monumental";
+      const box = (held ? element : element.querySelector(".rv-act-photo")!).getBoundingClientRect();
+      scrollTo(0, scrollY + (held ? box.bottom - innerHeight : box.top + box.height / 2 - innerHeight / 2));
+    });
+    await read();
+    await page.waitForTimeout(400);
+    await read();
+    await expect
+      .poll(() => scene.locator(".rv-act-photo img").evaluate((image) => {
+        const matrix = new DOMMatrixReadOnly(getComputedStyle(image).transform);
+        return Math.max(Math.abs(Math.hypot(matrix.a, matrix.b) - 1), Math.abs(matrix.b));
+      }), { message: `scene ${index + 1} is at scale 1 and level` })
+      .toBeLessThan(0.005);
+  }
+});
