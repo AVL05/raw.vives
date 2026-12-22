@@ -25,12 +25,14 @@ export const cinemaStagger = {
 // Range conditions so fractional widths (browser zoom) never fall in a gap.
 const motionAllowed = "(prefers-reduced-motion: no-preference) and (forced-colors: none)";
 
+// A phone held sideways can be wider than 900px; it still has no room for the
+// held frame or the wide moves, so height decides too.
 export const cinemaMedia = {
-  wide: `(width >= 900px) and ${motionAllowed}`,
-  narrow: `(width < 900px) and ${motionAllowed}`,
+  wide: `(width >= 900px) and (height > 540px) and ${motionAllowed}`,
+  narrow: `((width < 900px) or (height <= 540px)) and ${motionAllowed}`,
 } as const;
 
-/** Narrow screens travel half as far: less screen, shorter moves. */
+/** Narrow and short screens travel half as far: less screen, shorter moves. */
 export const cinemaDepth = (narrow: boolean) => (narrow ? 0.5 : 1);
 
 /** Something already painted on screen is never pulled back to a start state. */

@@ -112,9 +112,10 @@
     --matte-y: 24%;
   }
 
-  /* The one held frame of the journey: a short run of 70svh on wide screens,
-     reserved from the first paint so nothing shifts when the script arrives. */
-  @media (width >= 900px) and (prefers-reduced-motion: no-preference) and (forced-colors: none) and (scripting: enabled) {
+  /* The one held frame of the journey: a short run of 70svh on wide screens
+     tall enough to hold it, reserved from the first paint so nothing shifts when
+     the script arrives. */
+  @media (width >= 900px) and (height > 540px) and (prefers-reduced-motion: no-preference) and (forced-colors: none) and (scripting: enabled) {
     .rv-scene[data-composition="monumental"] {
       min-height: 170svh;
       padding-block: 0;

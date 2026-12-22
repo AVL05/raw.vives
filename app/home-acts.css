@@ -385,6 +385,49 @@
     }
   }
 
+  /* Short screens, a phone held sideways above all: each photograph that is
+     read fits under the navigation, whole. No crop, no held frame. */
+  @media (height <= 540px) {
+    .rv-scene,
+    .rv-id__plate,
+    .rv-chap__frame {
+      --short-height: calc(100svh - var(--layout-nav-height) - 1rem);
+    }
+
+    .rv-scene[data-composition] .rv-scene__link {
+      justify-self: center;
+      width: min(100%, var(--native), calc(var(--short-height) * var(--ratio)));
+      margin-inline: auto;
+    }
+
+    /* The vertical plane keeps its place on the right. */
+    .rv-scene[data-composition="vertical"] .rv-scene__link {
+      justify-self: end;
+      margin-inline: auto 0;
+    }
+
+    .rv-scene[data-composition="monumental"] .rv-act-photo {
+      height: auto;
+      aspect-ratio: var(--ratio);
+    }
+
+    .rv-scene[data-composition="monumental"] .rv-scene__cap {
+      position: static;
+      padding: 1rem var(--layout-gutter) 0;
+      background: none;
+    }
+
+    .rv-id__plate figure {
+      width: min(100%, var(--native), calc(var(--short-height) * var(--ratio)));
+      margin-inline: auto;
+    }
+
+    .rv-chap__frame .rv-act-photo {
+      max-width: min(var(--native), calc(var(--short-height) * var(--ratio)));
+      margin-inline: auto;
+    }
+  }
+
   /* ------------------------------------------------------------------------
      IV · The Chapters
      ------------------------------------------------------------------------ */

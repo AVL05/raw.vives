@@ -16,10 +16,16 @@ test("the choreography never runs with reduced motion or forced colours", () => 
 });
 
 test("narrow and wide conditions leave no fractional gap", () => {
-  assert.match(cinemaMedia.wide, /width >= 900px/);
-  assert.match(cinemaMedia.narrow, /width < 900px/);
+  assert.match(cinemaMedia.wide, /width >= 900px\) and \(height > 540px/);
+  assert.match(cinemaMedia.narrow, /\(\(width < 900px\) or \(height <= 540px\)\)/);
   assert.equal(cinemaDepth(false), 1);
   assert.equal(cinemaDepth(true), 0.5);
+});
+
+test("short screens show each photograph whole and hold nothing", () => {
+  const acts = read("app/home-acts.css");
+  assert.match(acts, /@media \(height <= 540px\)/);
+  assert.match(acts, /--short-height: calc\(100svh - var\(--layout-nav-height\)/);
 });
 
 test("content already on screen is never pulled back to a start state", () => {
@@ -39,7 +45,7 @@ test("motion surfaces stay invisible without the script", () => {
 test("the only held frame is reserved by CSS and gated by preference and scripting", () => {
   assert.match(
     css,
-    /@media \(width >= 900px\) and \(prefers-reduced-motion: no-preference\) and \(forced-colors: none\) and \(scripting: enabled\)/,
+    /@media \(width >= 900px\) and \(height > 540px\) and \(prefers-reduced-motion: no-preference\) and \(forced-colors: none\) and \(scripting: enabled\)/,
   );
   assert.equal(css.match(/position: sticky/g)?.length, 1);
   assert.doesNotMatch(choreography, /pin:\s*true|preventDefault|scrollTo\(|wheel/);

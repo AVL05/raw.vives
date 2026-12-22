@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/layout";
 import type { HomeActsData } from "@/lib/home/acts";
 import type { ArchiveSummary } from "@/lib/home/selectors";
 import type { AboutDictionary, GalleryDictionary, HomeDictionary, Locale } from "@/types/dictionary";
+import type { CSSProperties } from "react";
 
 // Act II · The Identity. A typographic pause after the hero: the authorial
 // statement set at monumental scale with a small crop of a photograph standing
@@ -66,7 +67,7 @@ export function HomeIdentity({
           </div>
 
           <div className="rv-id__plate">
-            <figure data-act-depth="plate">
+            <figure data-act-depth="plate" style={{ "--ratio": portrait.width / portrait.height, "--native": `${portrait.width}px` } as CSSProperties}>
               <HomePhotoLink
                 locale={locale}
                 photoId={portrait.id}
