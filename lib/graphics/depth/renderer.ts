@@ -171,6 +171,8 @@ export function createDepthRenderer(canvas: HTMLCanvasElement): DepthRenderer | 
     depth: false,
     stencil: false,
     powerPreference: "low-power",
+    // Drawn only when something changes: the last frame has to stay put.
+    preserveDrawingBuffer: true,
     // A software rasteriser would cost more than the effect is worth.
     failIfMajorPerformanceCaveat: true,
   });

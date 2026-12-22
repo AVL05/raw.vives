@@ -22,9 +22,13 @@ const collectErrors = (page: Page) => {
 
 const scene = (page: Page, composition: "monumental" | "nocturne") => page.locator(`.rv-scene[data-composition="${composition}"]`);
 const canvas = (page: Page) => page.locator("canvas.rv-depth");
+const layer = (page: Page, composition: "monumental" | "nocturne") => scene(page, composition).locator("canvas.rv-depth");
 
 /** Scrolls so a scene is `progress` of the way from arriving to being read. */
 async function arrive(page: Page, composition: "monumental" | "nocturne", progress: number) {
+  // The layer only takes over a photograph it has first seen off screen, so the
+  // previous position needs a couple of frames before moving on.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   await scene(page, composition).evaluate((element, [kind, amount]) => {
     const box = element.querySelector(".rv-act-photo")!.getBoundingClientRect();
     const whole = element.getBoundingClientRect();
@@ -51,7 +55,21 @@ async function ready(page: Page, composition: "monumental" | "nocturne") {
   await expect(scene(page, composition)).toHaveAttribute("data-depth", "ready");
 }
 
-const opacity = (page: Page) => canvas(page).evaluate((element) => Number((element as HTMLElement).style.opacity));
+/** The most opaque layer on the page: at most one scene is ever arriving. */
+const opacity = (page: Page) => canvas(page).evaluateAll((elements) => Math.max(0, ...elements.map((element) => Number((element as HTMLElement).style.opacity))));
+
+test("each scene keeps its own canvas in place as the journey goes by", async ({ page }) => {
+  await allowSoftwareRendering(page);
+  await open(page, "monumental");
+  for (const composition of ["monumental", "nocturne", "monumental"] as const) {
+    await scene(page, composition).evaluate((element) => scrollTo(0, element.getBoundingClientRect().top + scrollY - innerHeight * 1.2));
+    await ready(page, composition);
+    await arrive(page, composition, 0.6);
+    await expect.poll(() => layer(page, composition).evaluate((element) => (element as HTMLElement).style.opacity)).toBe("1");
+    await expect(layer(page, composition)).toHaveCount(1);
+  }
+  expect(await canvas(page).count()).toBeLessThanOrEqual(2);
+});
 
 for (const composition of ["monumental", "nocturne"] as const) {
   test(`the lens works while ${composition} arrives, retraces on the way back and leaves no trace`, async ({ page }) => {
@@ -62,8 +80,8 @@ for (const composition of ["monumental", "nocturne"] as const) {
 
     await arrive(page, composition, 0.6);
     await expect.poll(() => opacity(page)).toBe(1);
-    await expect(canvas(page)).toHaveCount(1);
-    await expect(scene(page, composition).locator("canvas.rv-depth")).toHaveCount(1);
+    await expect(layer(page, composition)).toHaveCount(1);
+    await expect.poll(() => layer(page, composition).evaluate((element) => (element as HTMLElement).style.opacity)).toBe("1");
 
     await arrive(page, composition, 1);
     await expect.poll(() => opacity(page)).toBe(0);
@@ -76,7 +94,7 @@ for (const composition of ["monumental", "nocturne"] as const) {
     await page.waitForTimeout(1600);
     const box = scene(page, composition).locator(".rv-act-photo");
     const withLayer = await box.screenshot();
-    await canvas(page).evaluate((element) => element.remove());
+    await layer(page, composition).evaluate((element) => element.remove());
     expect(Buffer.compare(withLayer, await box.screenshot())).toBe(0);
     expect(errors).toEqual([]);
   });
@@ -132,7 +150,7 @@ test("a lost context shows the photograph and recovers", async ({ page }) => {
   await arrive(page, "monumental", 0.6);
   await expect.poll(() => opacity(page)).toBe(1);
 
-  await canvas(page).evaluate((element) => {
+  await layer(page, "monumental").evaluate((element) => {
     const extension = (element as HTMLCanvasElement).getContext("webgl2")!.getExtension("WEBGL_lose_context")!;
     (window as unknown as { restore: () => void }).restore = () => extension.restoreContext();
     extension.loseContext();
@@ -155,7 +173,7 @@ test("leaving the home releases the context and coming back starts again", async
   await ready(page, "monumental");
   await arrive(page, "monumental", 0.6);
   await expect.poll(() => opacity(page)).toBe(1);
-  await canvas(page).evaluate((element) => { (window as unknown as { left: HTMLCanvasElement }).left = element as HTMLCanvasElement; });
+  await layer(page, "monumental").evaluate((element) => { (window as unknown as { left: HTMLCanvasElement }).left = element as HTMLCanvasElement; });
 
   await page.getByRole("navigation").getByRole("link", { name: "Archivo" }).first().click();
   await expect(page).toHaveURL(/\/es\/archive/);
