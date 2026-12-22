@@ -38,9 +38,11 @@ lib/graphics/depth/controller.ts   ciclo de vida, progreso, tamaño y fallos
 - Se dibuja bajo demanda: únicamente cuando cambia el estado óptico, el tamaño o
   la cámara. Parada, fuera de pantalla o en lectura: cero llamadas de dibujo.
 - El canvas copia el `transform` que la coreografía aplica al `<img>`.
-- Se dibuja a 1,5× en todas las pantallas (tope 2,4 M de píxeles). A 1× el canvas
-  quedaba visiblemente más blando que el `<img>`: conservaba el 74 % del detalle
-  fino de las trazas en Chromium y el 59 % en WebKit. A 1,5×, Chromium iguala al `<img>`.
+- El canvas sigue la densidad de la pantalla, con un mínimo de 1,5×, un máximo de
+  3× y un tope de 2,4 M de píxeles. A 1× el canvas quedaba visiblemente más blando
+  que el `<img>` (conservaba el 74 % del detalle fino de las trazas en Chromium y el
+  59 % en WebKit). A 1,5× fijo, un teléfono de densidad 2,6–3 conservaba solo el
+  25–37 %. La proporción se fija por escena; no hay cambios de calidad en marcha.
 - La capa nunca toma una fotografía que ya se está viendo: espera a haberla visto
   fuera de pantalla o con el efecto a cero.
 

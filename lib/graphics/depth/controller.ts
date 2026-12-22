@@ -14,11 +14,13 @@ import { createDepthRenderer, type DepthRenderer, type SceneTextures } from "./r
 // one scene is ever arriving, so only one of them draws.
 
 /**
- * Used on every screen, density 1 included: a canvas at 1:1 comes out visibly
- * softer than the <img> under it (a quarter of the fine detail of the star
- * trails lost) because the camera transform resamples it.
+ * The canvas follows the density of the screen, never below 1.5 and never above
+ * 3. A canvas at 1:1 comes out visibly softer than the <img> under it, because
+ * the camera transform resamples it; and at a fixed 1.5 a phone of density 2.6
+ * to 3 kept only a quarter to a third of the fine detail of the star trails.
  */
-const pixelRatio = 1.5;
+const minRatio = 1.5;
+const maxRatio = 3;
 const maxPixels = 2_400_000;
 /** Scenes within this distance keep their textures. */
 const nearMargin = "150% 0px";
@@ -201,7 +203,9 @@ export function attachDepth(root: HTMLElement, narrow: boolean) {
 
   function show(scene: Scene, layer: Layer, size: Measure, optics: ReturnType<typeof opticsAt>, presence: number) {
     const { canvas } = layer;
-    const ratio = Math.min(pixelRatio, Math.sqrt(maxPixels / (size.width * size.height)));
+    // Device density, so a phone does not get a canvas softer than its <img>.
+    const density = Math.min(maxRatio, Math.max(minRatio, window.devicePixelRatio || 1));
+    const ratio = Math.min(density, Math.sqrt(maxPixels / (size.width * size.height)));
     const width = Math.max(1, Math.round(size.width * ratio));
     const height = Math.max(1, Math.round(size.height * ratio));
     // The choreography moves the <img>; the canvas over it moves the same way.
