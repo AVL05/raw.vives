@@ -77,6 +77,12 @@ convierte su entrada transparente en negro opaco, lo que apagaba todo el hero.
 - Scroll (JS, solo variables CSS): dolly +10 %, el wordmark se hunde hasta 46 svh,
   el pie se desvanece (y deja de ser enfocable) y un velo lleva a la página.
 - Puntero fino: deriva horizontal de ±9 px del wordmark.
+- Pantalla horizontal de 540 px de alto o menos: el wordmark se hunde 1,45 veces
+  más, para que no queden piezas sueltas en el cielo a mitad del recorrido.
+- Puntero táctil (`pointer: coarse`): el pie de la fotografía termina en el color
+  de la página. Al ocultarse la barra del navegador, la pantalla supera los
+  `100svh` del escenario y la franja que aparece debajo no tiene borde visible. No
+  se usa `lvh` ni `dvh`: cambiarían el encuadre o darían saltos al hacer scroll.
 - Reduced motion: sin pista de scroll (`100svh`), sin animaciones, sin JS de scroll.
 - Sin JavaScript: `@media (scripting: none)` muestra wordmark y pie; la foto ya está.
 - `forced-colors`: se oculta la copia filtrada.

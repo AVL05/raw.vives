@@ -987,6 +987,15 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
     pointer-events: none;
   }
 
+  /* Touch browsers hide their toolbar while scrolling, and the screen grows past
+     the 100svh stage. The foot of the photograph ends in the page colour, so the
+     strip that appears under it has no visible edge. The framing does not move. */
+  @media (pointer: coarse) {
+    .rv-sig__scrim {
+      background: linear-gradient(rgb(8 8 8 / 0%), rgb(8 8 8 / 55%) 72%, var(--color-background));
+    }
+  }
+
   .rv-sig__veil {
     position: absolute;
     z-index: 4;
@@ -1091,6 +1100,15 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
 
     .rv-sig__actions {
       align-items: flex-start;
+    }
+  }
+
+  /* A phone held sideways: the word travels a share of a much shorter screen
+     and would stop with loose pieces in the sky. It sinks farther, so it is gone
+     behind the range by the same point of the run. */
+  @media (height <= 540px) and (orientation: landscape) {
+    .rv-sig__word {
+      translate: var(--rv-sig-wx, 0px) calc(var(--rv-sig-wy, 0px) * 1.45);
     }
   }
 
