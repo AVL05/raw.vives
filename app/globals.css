@@ -427,6 +427,41 @@
     text-decoration-color: var(--color-accent);
   }
 
+  /*
+   * Scrim of the home header. The E1 sky is light behind the navigation, so the
+   * shade is dense down to the foot of the text (0.6 keeps the ivory above
+   * 4.5:1 even over white) and then fades into the photograph. It leaves only
+   * once the solid background has arrived, and returns at once.
+   */
+  .rv-header-home::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -3.5rem;
+    z-index: -1;
+    pointer-events: none;
+    /* The stops ease the fall: a single straight ramp leaves a visible edge. */
+    background: linear-gradient(
+      rgb(0 0 0 / 0.66),
+      rgb(0 0 0 / 0.6) 3.5rem,
+      rgb(0 0 0 / 0.42) 5rem,
+      rgb(0 0 0 / 0.22) 6.25rem,
+      rgb(0 0 0 / 0.07) 7.5rem,
+      rgb(0 0 0 / 0)
+    );
+    opacity: 0;
+    transition: opacity 300ms ease 300ms;
+  }
+
+  .rv-header-home[data-over-photograph]::before {
+    opacity: 1;
+    transition: none;
+  }
+
+  /* Turning solid, the text greys no faster than the background arrives. */
+  .rv-header-home:not([data-over-photograph]) a {
+    --tw-duration: 300ms;
+  }
+
   .rv-scroll-cue {
     position: relative;
     display: block;

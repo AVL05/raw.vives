@@ -23,6 +23,7 @@ function LocaleSwitch({
   alternateLocaleLabel,
   variant,
   onNavigate,
+  overPhotograph = false,
 }: {
   currentLocale: Locale;
   alternateLocale: Locale;
@@ -30,6 +31,8 @@ function LocaleSwitch({
   alternateLocaleLabel: string;
   variant: "header" | "menu";
   onNavigate?: () => void;
+  /** Transparent header: muted greys cannot be read over a light sky. */
+  overPhotograph?: boolean;
 }) {
   if (variant === "menu") {
     return (
@@ -62,7 +65,9 @@ function LocaleSwitch({
     <div className="flex items-center border-l border-border pl-4">
       <span
         aria-current="page"
-        className="inline-flex size-11 items-center justify-center font-mono text-xs text-accent"
+        className={`inline-flex size-11 items-center justify-center font-mono text-xs ${
+          overPhotograph ? "text-foreground underline decoration-accent underline-offset-8" : "text-accent"
+        }`}
       >
         {currentLocale.toUpperCase()}
       </span>
@@ -72,7 +77,9 @@ function LocaleSwitch({
         hrefLang={alternateLocale}
         lang={alternateLocale}
         data-press-feedback
-        className="inline-flex size-11 items-center justify-center font-mono text-xs text-[var(--color-text-muted)] transition-colors hover:text-foreground"
+        className={`inline-flex size-11 items-center justify-center font-mono text-xs transition-colors ${
+          overPhotograph ? "text-foreground hover:underline underline-offset-8" : "text-[var(--color-text-muted)] hover:text-foreground"
+        }`}
         aria-label={alternateLocaleLabel}
       >
         {alternateLocale.toUpperCase()}
@@ -109,6 +116,11 @@ export function Navigation({
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
+  /** At the top of the home the header has no background of its own. */
+  const overPhotograph = isHome && !isScrolled;
+  const quietLink = overPhotograph
+    ? "text-foreground hover:underline underline-offset-8"
+    : "text-[var(--color-text-secondary)] hover:text-foreground";
   const scrollFrameRef = useRef<number | null>(null);
   const scrolledRef = useRef(false);
   const { prefersReducedMotion, lockScroll } = useMotion();
@@ -276,11 +288,10 @@ export function Navigation({
         inert={isMobileMenuMounted}
         className={`fixed inset-x-0 top-0 z-[var(--z-nav)] border-b transition-[background-color,border-color] duration-300 ${
           isHome
-            ? isScrolled
-              ? "border-border bg-[var(--color-projection)]"
-              : "border-transparent bg-transparent bg-origin-border bg-[linear-gradient(rgb(0_0_0/0.62),rgb(0_0_0/0))]"
+            ? `rv-header-home ${overPhotograph ? "border-transparent bg-transparent" : "border-border bg-[var(--color-projection)]"}`
             : "border-border bg-background"
         }`}
+        data-over-photograph={overPhotograph || undefined}
       >
         <Container className="flex h-[var(--layout-nav-height)] items-center justify-between gap-8">
           <Link
@@ -306,7 +317,7 @@ export function Navigation({
                   className={`inline-flex min-h-11 min-w-11 items-center justify-center text-[13px] transition-colors ${
                     active
                       ? "text-foreground underline decoration-accent underline-offset-8"
-                      : "text-[var(--color-text-secondary)] hover:text-foreground"
+                      : quietLink
                   }`}
                 >
                   {item.label}
@@ -316,7 +327,7 @@ export function Navigation({
             <Link
               href={`/${currentLocale}#contact`}
               data-press-feedback
-              className="inline-flex min-h-11 items-center text-[13px] text-[var(--color-text-secondary)] transition-colors hover:text-foreground"
+              className={`inline-flex min-h-11 items-center text-[13px] transition-colors ${quietLink}`}
             >
               {dictionary.contact}
             </Link>
@@ -326,6 +337,7 @@ export function Navigation({
               alternateHref={alternateHref}
               alternateLocaleLabel={alternateLocaleLabel}
               variant="header"
+              overPhotograph={overPhotograph}
             />
           </nav>
 
