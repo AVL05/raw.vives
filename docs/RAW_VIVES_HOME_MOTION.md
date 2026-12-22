@@ -55,6 +55,10 @@ Cada pieza (cabecera, escena, capítulo, acto) se monta cuando está a menos de
 - El tramo sostenido del lago lo reserva CSS desde el primer pintado
   (`scripting: enabled`), sin saltos al hidratar.
 - Lo que ya está pintado en pantalla nunca vuelve a un estado oculto.
+- Cada capítulo de serie es un enlace estirado desde su título. Ningún antecesor
+  de ese enlace puede recibir `transform` u `opacity`: el área clicable se
+  encogería o quedaría bajo las fotografías. Se anima el texto dentro del enlace
+  (`tests/e2e/home-motion.spec.ts`).
 
 ## Puntos de integración para WebGL (03B.4)
 

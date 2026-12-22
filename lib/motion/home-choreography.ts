@@ -202,7 +202,14 @@ function chapter(chapter: HTMLElement, depth: number) {
     if (!text) return;
     const lines = Array.from(text.children).filter((child) => child !== numeral);
     unmask(timeline, numeral, 0);
-    timeline.fromTo(lines, rise(24 * depth), { ...settled, stagger: cinemaStagger.lines }, 0.12);
+    lines.forEach((line, index) => {
+      const at = 0.12 + index * cinemaStagger.lines;
+      // The title holds the link stretched over the chapter, so only the words
+      // inside it move: a transform or opacity on an ancestor of the link would
+      // shrink it or sink it under the photographs while it arrives.
+      if (line.querySelector("a")) unmask(timeline, line, at);
+      else timeline.fromTo(line, rise(24 * depth), settled, at);
+    });
   });
 
   if (composition === "strip") {

@@ -109,7 +109,7 @@ function ChapterBody({ series, frames, composition, index, home, locale }: {
           {...getCursorTargetAttributes({ type: "explore", contrast: "dark" })}
           aria-label={`${series.title}, ${count} ${home.series.photographs}`}
         >
-          {series.title}
+          <span className="rv-mask"><span>{series.title}</span></span>
         </Link>
       </h3>
       <p className="rv-slate">
