@@ -1,0 +1,72 @@
+# raw.vives — Cinematic Motion de la home (Fase 03B.3)
+
+La composición aprobada en 03B.2 (`RAW_VIVES_HOME_NARRATIVE.md`) es completa sin
+movimiento. Esta capa solo la mueve: transforms, opacidad y, en un único recorte
+pequeño, `clip-path`. No hay WebGL, ni dependencias nuevas, ni captura del scroll.
+
+## Arquitectura
+
+| Pieza | Papel |
+| --- | --- |
+| `lib/motion/cinema.ts` | Lenguaje: curvas, duraciones, ritmos, profundidad por ancho y condiciones de media |
+| `lib/motion/home-choreography.ts` | Una función por acto o pieza; se adhiere a `data-act`, `data-cine` y clases de composición |
+| `components/home/home-motion.tsx` | Único cliente: `gsap.matchMedia`; no renderiza nada |
+| `app/home-motion.css` | Superficies que se mueven (sombras, cortinillas, máscaras de título, barrido de la mesa) y estados de puntero/foco |
+
+Los actos siguen siendo Server Components. No hay estado de React por fotograma ni
+bucles propios: ScrollTrigger y el ticker compartido con Lenis.
+
+Cada pieza (cabecera, escena, capítulo, acto) se monta cuando está a menos de
+1,2 pantallas (`IntersectionObserver`), para no crear todo al hidratar.
+
+## Lenguaje de movimiento
+
+- **Llegadas** (una sola vez): `expo.out`, 1,15 s; líneas de título que suben por una
+  máscara; escalonado de 0,09 s (líneas) y 0,14 s (copias).
+- **Cámara** (ligada al scroll, lineal): sigue el scroll en los dos sentidos.
+- **Luz**: `power2.inOut`; la oscuridad se usa para el foco y la noche.
+- **Profundidad**: en pantallas estrechas los recorridos se reducen a la mitad y se
+  quitan las paralajes de cartelas y del mosaico.
+- **Ritmo**: impacto (hero, lago), contemplación (cascada), inmersión (pasarela,
+  noche), descanso (contacto y preguntas, sin animación).
+
+## Coreografía
+
+| Acto | Movimiento |
+| --- | --- |
+| I Llegada | Sin cambios. La transición ocurre sobre la cola del hero que se funde |
+| II Identidad | La frase se lee con la luz: primera mitad, el detalle que se abre dentro, segunda mitad. La placa viaja en un plano más cercano |
+| III·1 Sendero | El marco se abre por los cuatro lados mientras la cámara se retira |
+| III·2 Pasarela | Cortina vertical y avance hacia el punto de fuga del camino |
+| III·3 Cascada | Nada se desplaza: la copia sale de la oscuridad y vuelve a ella; nunca supera escala 1 |
+| III·4 Lago | El gran momento: copia enmarcada que rompe el marco hasta llenar la pantalla, con 70 svh sostenidos en ≥ 900 px (CSS `sticky`) |
+| III·5 Estrellas | El cielo gira lentamente al amanecer de la sombra |
+| IV Oporto | Portada descubierta por cortinilla y tira de contactos que pasa |
+| IV Piedra atlántica | Fotogramas a distintas profundidades (en móvil, llegada escalonada) |
+| IV Pequeños encuentros | Copias que se posan sobre la mesa, ligeramente giradas |
+| V Archivo | La mesa de luz se enciende con un solo barrido; foco y puntero atenúan los demás fotogramas (solo CSS) |
+| VI Autor | Las dos mitades del nombre se encuentran; los créditos entran en orden |
+| VI Cierre | La fotografía 66 se ilumina una sola vez (sin parpadeo) y la cámara se retira |
+
+## Progressive enhancement
+
+- Sin JavaScript, con `prefers-reduced-motion` o `forced-colors`, la home es la
+  composición de 03B.2: sin sombras, cortinillas, tramo sostenido ni barrido.
+- El tramo sostenido del lago lo reserva CSS desde el primer pintado
+  (`scripting: enabled`), sin saltos al hidratar.
+- Lo que ya está pintado en pantalla nunca vuelve a un estado oculto.
+
+## Puntos de integración para WebGL (03B.4)
+
+- Progreso de cada escena: `ScrollTrigger.getById(journeySceneId(n)).progress`
+  (no escribe en el DOM por fotograma).
+- `data-scene-state="active" | "idle"` en cada escena.
+- `data-photo-plane`, `--ratio` y `--native` en cada caja; el `<img>` es la
+  degradación.
+- `data-journey-focus` nombra la composición de cada escena.
+
+## Filtro SVG del hero
+
+Medido en GPU Intel UHD (D3D11): con el hero fuera de pantalla, mantener o quitar
+la copia filtrada no cambia el tiempo de fotograma ni el raster. Chromium ya lo
+descarta; no se ha añadido suspensión.

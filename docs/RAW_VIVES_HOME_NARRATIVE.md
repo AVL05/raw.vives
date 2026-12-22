@@ -7,8 +7,9 @@ archivo fotográfico personal de Alex Vicente: la fotografía es una afición y 
 presentación invita a mirar y compartir, sin ofrecer encargos profesionales ni
 prometer tiempos de respuesta. `PRODUCT.md` y `DESIGN.md` son la autoridad.
 
-Esta fase compone la narrativa completa en DOM y CSS. No hay choreografía nueva,
-shaders ni WebGL: eso queda para 03B.3 y 03B.4 (ver «Puntos de conexión»).
+La narrativa completa se compone en DOM y CSS y funciona sin movimiento. La
+coreografía (03B.3) está en `RAW_VIVES_HOME_MOTION.md`; shaders y WebGL quedan
+para 03B.4.
 
 ## Orden público
 
@@ -101,14 +102,13 @@ funcionales (no reducciones). El refinamiento específico de móvil queda para 0
 devuelve el foco a la fotografía de la que se vino. La etiqueta del enlace de
 vuelta sigue siendo «Volver a la selección» para el recorrido.
 
-## Puntos de conexión para 03B.3 / 03B.4
+## Puntos de conexión
 
-- Cada acto: `data-act` y `data-act-index` (el hero: `arrival`, 1). Variables
-  `--act-in`, `--act-out`, `--act-progress` reservadas para un orquestador.
+- Cada acto: `data-act` y `data-act-index` (el hero: `arrival`, 1).
 - Recorrido: `data-journey-scene`, `data-journey-focus`, `--scene`, `--scenes`.
-- Fotografías: `data-photo-plane` con `--ratio` y `--native` en cada caja; es el
-  punto donde un plano WebGL de foco/profundidad sustituiría al `<img>`
-  conservando el DOM como degradación (`data-act-depth="plate"` en la identidad).
+- Fotografías: `data-photo-plane` con `--ratio` y `--native` en cada caja
+  (`data-act-depth="plate"` en la identidad).
+- La integración de movimiento y WebGL se describe en `RAW_VIVES_HOME_MOTION.md`.
 - Ninguna elección de fotografía vive en el componente: se cambia en `acts.ts`.
 
 ## Rendimiento y accesibilidad
