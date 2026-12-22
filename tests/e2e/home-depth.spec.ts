@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
 
 // The graphics layer of The Journey: it may only ever add to the photograph
 // that is already on the page, and must leave it untouched where it is read.
@@ -71,6 +72,43 @@ test("each scene keeps its own canvas in place as the journey goes by", async ({
   expect(await canvas(page).count()).toBeLessThanOrEqual(2);
 });
 
+// Two captures of an unchanged page are not byte-identical where the GPU
+// rasterises it: with or without this layer (WebGL off included), single levels
+// move on under 1 % of the pixels. These bounds hold that noise and nothing
+// that can be seen: a change of two levels anywhere, or of one level over a
+// wide area, fails. The last test of this file proves it. Both captures must
+// come from the same page load: separate loads can settle on rasters two levels
+// apart, again with or without the layer.
+const noiseStep = 1;
+const noiseShare = 0.02;
+
+/** Largest change of any channel and share of the pixels that changed. */
+async function difference(first: Buffer, second: Buffer) {
+  const [a, b] = await Promise.all([first, second].map((png) => sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true })));
+  if (a!.info.width !== b!.info.width || a!.info.height !== b!.info.height) return { step: 255, share: 1 };
+  let step = 0;
+  let changed = 0;
+  for (let index = 0; index < a!.data.length; index += 3) {
+    const pixel = Math.max(
+      Math.abs(a!.data[index]! - b!.data[index]!),
+      Math.abs(a!.data[index + 1]! - b!.data[index + 1]!),
+      Math.abs(a!.data[index + 2]! - b!.data[index + 2]!),
+    );
+    if (pixel > 0) changed += 1;
+    if (pixel > step) step = pixel;
+  }
+  return { step, share: changed / (a!.info.width * a!.info.height) };
+}
+
+const photograph = (page: Page, composition: "monumental" | "nocturne") => scene(page, composition).locator(".rv-act-photo");
+
+/** Comes through the arrival and stops where the photograph is read. */
+async function read(page: Page, composition: "monumental" | "nocturne") {
+  await arrive(page, composition, 1);
+  await expect.poll(() => opacity(page)).toBe(0);
+  await page.waitForTimeout(1600);
+}
+
 for (const composition of ["monumental", "nocturne"] as const) {
   test(`the lens works while ${composition} arrives, retraces on the way back and leaves no trace`, async ({ page }) => {
     const errors = collectErrors(page);
@@ -89,13 +127,14 @@ for (const composition of ["monumental", "nocturne"] as const) {
     await expect.poll(() => opacity(page)).toBe(1);
 
     // Read position: the pixels are those of the photograph alone.
-    await arrive(page, composition, 1);
-    await expect.poll(() => opacity(page)).toBe(0);
-    await page.waitForTimeout(1600);
-    const box = scene(page, composition).locator(".rv-act-photo");
+    await read(page, composition);
+    const box = photograph(page, composition);
     const withLayer = await box.screenshot();
     await layer(page, composition).evaluate((element) => element.remove());
-    expect(Buffer.compare(withLayer, await box.screenshot())).toBe(0);
+    const { step, share } = await difference(withLayer, await box.screenshot());
+    test.info().annotations.push({ type: "noise", description: `canvas removed: ${step} level, ${(share * 100).toFixed(3)} %` });
+    expect(step).toBeLessThanOrEqual(noiseStep);
+    expect(share).toBeLessThanOrEqual(noiseShare);
     expect(errors).toEqual([]);
   });
 }
@@ -317,3 +356,38 @@ for (const [name, media] of [["reduced motion", { reducedMotion: "reduce" }], ["
     await expect(scene(page, "monumental")).not.toHaveAttribute("data-depth", /.+/);
   });
 }
+
+// Negative control: the bounds of the comparison must not hide a real defect.
+const image = '.rv-scene[data-composition="nocturne"] .rv-act-photo img';
+const defects: Array<[string, string]> = [
+  ["a canvas that is never switched off", ".rv-depth { opacity: 1 !important; }"],
+  ["a missing photograph", `${image} { visibility: hidden !important; }`],
+  ["a 3 % darkening", `${image} { filter: brightness(0.97) !important; }`],
+  ["a shift of colour", `${image} { filter: saturate(0.9) !important; }`],
+  ["lost detail", `${image} { filter: blur(0.5px) !important; }`],
+  ["a tighter crop", `${image} { transform: scale(1.005) !important; }`],
+  ["a moved composition", `${image} { transform: translate(1px, 0) !important; }`],
+];
+
+test("the comparison at the read position sees a real defect", async ({ page }) => {
+  await allowSoftwareRendering(page);
+  await open(page, "nocturne");
+  await ready(page, "nocturne");
+  await arrive(page, "nocturne", 0.6);
+  await expect.poll(() => opacity(page)).toBe(1);
+  await read(page, "nocturne");
+  const box = photograph(page, "nocturne");
+  const clean = await box.screenshot();
+
+  for (const [name, css] of defects) {
+    const style = await page.addStyleTag({ content: css });
+    const { step, share } = await difference(clean, await box.screenshot());
+    await style.evaluate((node) => (node as Element).remove());
+    test.info().annotations.push({ type: "defect", description: `${name}: ${step} levels, ${(share * 100).toFixed(3)} %` });
+    expect(step > noiseStep || share > noiseShare, name).toBe(true);
+  }
+  // And undone, the picture is within the noise again.
+  const { step, share } = await difference(clean, await box.screenshot());
+  expect(step).toBeLessThanOrEqual(noiseStep);
+  expect(share).toBeLessThanOrEqual(noiseShare);
+});
