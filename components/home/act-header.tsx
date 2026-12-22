@@ -1,4 +1,3 @@
-import { Reveal } from "@/components/motion/reveal";
 import type { ReactNode } from "react";
 
 export const padAct = (value: number) => String(value).padStart(2, "0");
@@ -22,10 +21,10 @@ export function ActHeader({
   action?: ReactNode;
 }) {
   return (
-    <Reveal className="rv-act-head">
+    <div className="rv-act-head">
       <div>
         <p className="rv-slate">{padAct(index)} <span aria-hidden="true" className="rv-slate__rule" /> {label}</p>
-        <h2 id={headingId} className="rv-home-heading mt-5">{title}</h2>
+        <h2 id={headingId} className="rv-home-heading mt-5"><span className="rv-mask"><span>{title}</span></span></h2>
       </div>
       {description || action ? (
         <div className="rv-act-head__aside">
@@ -33,6 +32,6 @@ export function ActHeader({
           {action}
         </div>
       ) : null}
-    </Reveal>
+    </div>
   );
 }

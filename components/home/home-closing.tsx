@@ -1,5 +1,4 @@
 import { ActPhoto } from "@/components/home/act-photo";
-import { Reveal } from "@/components/motion/reveal";
 import { Container } from "@/components/ui/layout";
 import type { NarrativePhoto } from "@/lib/home/selectors";
 import { archivePageHref } from "@/lib/routes";
@@ -26,17 +25,19 @@ export function HomeClosing({
       data-act="closing"
       data-act-index="7"
     >
-      <ActPhoto photo={photo} sizes="100vw" position="50% 45%" className="rv-closing__photo" />
+      <ActPhoto photo={photo} sizes="100vw" position="50% 45%" className="rv-closing__photo">
+        <span aria-hidden="true" className="rv-shade" />
+      </ActPhoto>
       <div className="rv-closing__scrim" aria-hidden="true" />
       <Container className="rv-closing__body">
-        <Reveal>
-          <h2 id="closing-title" className="rv-closing__title">{home.closing.title}</h2>
+        <div>
+          <h2 id="closing-title" className="rv-closing__title"><span className="rv-mask"><span>{home.closing.title}</span></span></h2>
           <p className="rv-closing__lead">{home.closing.description}</p>
           <Link href={archivePageHref(locale)} className="rv-editorial-link">
             {home.closing.archiveCta}
             <ArrowRight aria-hidden="true" className="size-4" />
           </Link>
-        </Reveal>
+        </div>
       </Container>
     </section>
   );

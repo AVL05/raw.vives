@@ -1,7 +1,6 @@
 import { ActPhoto } from "@/components/home/act-photo";
 import { padAct } from "@/components/home/act-header";
 import { HomePhotoLink } from "@/components/home/home-photo-link";
-import { Reveal } from "@/components/motion/reveal";
 import { Container } from "@/components/ui/layout";
 import type { HomeActsData } from "@/lib/home/acts";
 import type { ArchiveSummary } from "@/lib/home/selectors";
@@ -42,19 +41,19 @@ export function HomeIdentity({
     >
       <Container>
         <div className="rv-id__grid">
-          <Reveal className="rv-id__kicker">
+          <div className="rv-id__kicker">
             <p className="rv-slate">{padAct(1)} <span aria-hidden="true" className="rv-slate__rule" /> {home.acts.identity.label}</p>
-          </Reveal>
+          </div>
 
           <h2 id="identity-title" className="rv-id__title">
-            {words.slice(0, cut).join(" ")}{" "}
+            <span data-cine="phrase">{words.slice(0, cut).join(" ")}</span>{" "}
             <span className="rv-id__inset" aria-hidden="true" data-photo-plane-inline={inset.id}>
               <ActPhoto photo={inset} decorative sizes="(max-width: 899px) 40vw, 18vw" position="50% 62%" className="rv-id__inset-photo" />
             </span>{" "}
-            {words.slice(cut).join(" ")}
+            <span data-cine="phrase">{words.slice(cut).join(" ")}</span>
           </h2>
 
-          <Reveal className="rv-id__text" delay={0.05}>
+          <div className="rv-id__text">
             <p className="rv-id__lead">{home.manifesto.lead}</p>
             <p className="rv-slate rv-id__facts">
               <span>Alex Vicente</span><span aria-hidden="true" className="rv-slate__rule" /><span>{about.location}</span>
@@ -64,9 +63,9 @@ export function HomeIdentity({
               <span>{seriesCount} {home.series.reel.toLowerCase()}</span><span aria-hidden="true" className="rv-slate__rule" />
               <span>{summary.startYear}–{summary.endYear}</span>
             </p>
-          </Reveal>
+          </div>
 
-          <Reveal className="rv-id__plate" delay={0.1}>
+          <div className="rv-id__plate">
             <figure data-act-depth="plate">
               <HomePhotoLink
                 locale={locale}
@@ -81,7 +80,7 @@ export function HomeIdentity({
                 <span>{portrait.title}</span><span aria-hidden="true" className="rv-slate__rule" /><span>{portrait.year}</span>
               </figcaption>
             </figure>
-          </Reveal>
+          </div>
         </div>
       </Container>
     </section>

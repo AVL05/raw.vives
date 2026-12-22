@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./home-acts.css";
+@import "./home-motion.css";
 
 @view-transition {
   navigation: auto;

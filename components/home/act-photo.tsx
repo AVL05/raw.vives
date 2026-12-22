@@ -1,7 +1,7 @@
 import type { NarrativePhoto } from "@/lib/home/selectors";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 // One photograph of the home, server-rendered. The box reserves the photograph's
 // own ratio (no layout shift) and `--native` caps it at its source width, so a
@@ -16,6 +16,7 @@ export function ActPhoto({
   position,
   className,
   style,
+  children,
 }: {
   photo: NarrativePhoto;
   sizes: string;
@@ -27,6 +28,8 @@ export function ActPhoto({
   position?: string;
   className?: string;
   style?: CSSProperties;
+  /** Decorative surfaces drawn over the image (mattes, shade). */
+  children?: ReactNode;
 }) {
   return (
     <div
@@ -51,6 +54,7 @@ export function ActPhoto({
         blurDataURL={photo.blurDataURL}
         style={{ objectFit: fit, objectPosition: position }}
       />
+      {children}
     </div>
   );
 }

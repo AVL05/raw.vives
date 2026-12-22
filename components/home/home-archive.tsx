@@ -1,7 +1,6 @@
 import { ActHeader, padAct } from "@/components/home/act-header";
 import { ActPhoto } from "@/components/home/act-photo";
 import { HomePhotoLink } from "@/components/home/home-photo-link";
-import { Reveal } from "@/components/motion/reveal";
 import { Container } from "@/components/ui/layout";
 import { defaultArchiveState } from "@/lib/archive/types";
 import { serializeArchiveState } from "@/lib/archive/url";
@@ -51,7 +50,7 @@ export function HomeArchive({
           description={home.manifesto.archiveNote}
         />
 
-        <Reveal className="rv-arch__bar">
+        <div className="rv-arch__bar">
           <p className="rv-slate">
             <span>{count}</span><span aria-hidden="true" className="rv-slate__rule" /><span>{summary.startYear}–{summary.endYear}</span>
           </p>
@@ -67,10 +66,11 @@ export function HomeArchive({
               </Link>
             ))}
           </nav>
-        </Reveal>
+        </div>
 
         <p className="rv-sheet-readout rv-arch__caption" aria-hidden="true">{gallery.contactSheet}</p>
 
+        <div className="rv-arch__stage">
         <ol className="rv-strip rv-strip--sheet rv-arch__table">
           {data.photos.map((photo, index) => (
             <li key={photo.id} className="rv-strip__item" style={{ "--r": photo.width / photo.height, "--w": `${photo.width}px` } as CSSProperties}>
@@ -88,13 +88,15 @@ export function HomeArchive({
             </li>
           ))}
         </ol>
+        <span aria-hidden="true" className="rv-arch__light" />
+        </div>
 
-        <Reveal className="rv-arch__cta">
+        <div className="rv-arch__cta">
           <Link href={archivePageHref(locale)} className="rv-editorial-link">
             {home.archive.cta}
             <ArrowRight aria-hidden="true" className="size-4" />
           </Link>
-        </Reveal>
+        </div>
       </Container>
     </section>
   );

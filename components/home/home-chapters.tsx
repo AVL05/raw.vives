@@ -98,7 +98,7 @@ function ChapterBody({ series, frames, composition, index, home, locale }: {
 
   const text = (
     <div className="rv-chap__text">
-      <span aria-hidden="true" className="rv-chap__numeral">{seriesNumerals[index] ?? index + 1}</span>
+      <span aria-hidden="true" className="rv-chap__numeral"><span className="rv-mask"><span>{seriesNumerals[index] ?? index + 1}</span></span></span>
       <h3 className="rv-chap__title">
         <Link
           href={getSeriesHref(locale, series.slug)}
@@ -122,10 +122,12 @@ function ChapterBody({ series, frames, composition, index, home, locale }: {
     </div>
   );
 
-  const frame = (photo: NarrativePhoto | undefined, slot: string, sizes: string) =>
+  const frame = (photo: NarrativePhoto | undefined, slot: string, sizes: string, wipe = false) =>
     photo ? (
       <div key={photo.id} className={`rv-chap__frame rv-chap__frame--${slot}`} style={ratio(photo)}>
-        <ActPhoto photo={photo} decorative sizes={sizes} />
+        <ActPhoto photo={photo} decorative sizes={sizes}>
+          {wipe ? <span aria-hidden="true" className="rv-matte rv-matte--wipe" /> : null}
+        </ActPhoto>
       </div>
     ) : null;
 
@@ -156,7 +158,7 @@ function ChapterBody({ series, frames, composition, index, home, locale }: {
     <>
       {text}
       <div className="rv-chap__stage">
-        {frame(cover, "cover", "(max-width: 899px) 92vw, 58vw")}
+        {frame(cover, "cover", "(max-width: 899px) 92vw, 58vw", true)}
         <div className="rv-chap__row">
           {rest.slice(0, 4).map((photo) => (
             <div key={photo.id} className="rv-chap__thumb" style={ratio(photo)}>

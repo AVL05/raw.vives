@@ -1,7 +1,6 @@
 import { ActHeader, padAct } from "@/components/home/act-header";
 import { ActPhoto } from "@/components/home/act-photo";
 import { HomePhotoLink } from "@/components/home/home-photo-link";
-import { Reveal } from "@/components/motion/reveal";
 import { Container } from "@/components/ui/layout";
 import type { HomeActsData, JourneyComposition } from "@/lib/home/acts";
 import type { GalleryDictionary, HomeDictionary, Locale } from "@/types/dictionary";
@@ -15,6 +14,13 @@ const sceneMedia: Record<JourneyComposition, { sizes: string; position?: string 
   intimate: { sizes: "(max-width: 899px) 78vw, 512px" },
   monumental: { sizes: "100vw", position: "72% 55%" },
   nocturne: { sizes: "(max-width: 899px) 100vw, 88vw" },
+};
+
+// The sides each composition opens from (see lib/motion/home-choreography.ts).
+const mattes: Partial<Record<JourneyComposition, string[]>> = {
+  framed: ["top", "bottom", "left", "right"],
+  vertical: ["top", "bottom"],
+  monumental: ["top", "bottom", "left", "right"],
 };
 
 // Act III · The Journey. Five scenes in the approved prototype's order. Each
@@ -83,9 +89,12 @@ export function HomeJourney({
                     position={media.position}
                     className="rv-scene__plane"
                     priority={false}
-                  />
+                  >
+                    <span aria-hidden="true" className="rv-shade" />
+                    {mattes[composition]?.map((side) => <span key={side} aria-hidden="true" className={`rv-matte rv-matte--${side}`} />)}
+                  </ActPhoto>
                 </HomePhotoLink>
-                <Reveal as="div" className="rv-scene__cap">
+                <div className="rv-scene__cap">
                   <p className="rv-slate">
                     <b>{sceneLabel(index + 1)}</b>
                     <span aria-hidden="true" className="rv-slate__rule" />
@@ -93,14 +102,14 @@ export function HomeJourney({
                     <span aria-hidden="true" className="rv-slate__rule" />
                     <span>{photo.year}</span>
                   </p>
-                  <h3 className="rv-scene__title">{photo.title}</h3>
+                  <h3 className="rv-scene__title"><span className="rv-mask"><span>{photo.title}</span></span></h3>
                   <p className="rv-scene__note">{photo.description}</p>
                   {composition === "intimate" ? (
                     <p className="rv-slate rv-scene__native">
                       {home.acts.journey.nativeNote.replace("{width}", String(photo.width)).replace("{height}", String(photo.height))}
                     </p>
                   ) : null}
-                </Reveal>
+                </div>
               </article>
             </li>
           );

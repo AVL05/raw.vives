@@ -8,6 +8,7 @@ import { Footer } from '@/components/footer'
 import { Hero } from '@/components/hero'
 import { HeroEarlyReveal } from '@/components/hero/hero-early-reveal'
 import { HomeActs } from '@/components/home/home-acts'
+import { HomeMotion } from '@/components/home/home-motion'
 import { HomeReturnRestore } from '@/components/home/home-return-restore'
 import { Navigation } from '@/components/navigation'
 
@@ -60,6 +61,7 @@ export default async function Page({ params }: { params: Promise<{ locale: Local
         <Footer currentLocale={locale} dictionary={dictionary.nav} />
       </div>
       <HomeReturnRestore locale={locale} />
+      <HomeMotion />
       <HeroEarlyReveal />
     </>
   )

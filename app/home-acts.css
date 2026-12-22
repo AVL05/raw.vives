@@ -1,14 +1,13 @@
 /* ==========================================================================
    Beyond the Frame · acts II to VI of the home (lib/home/acts.ts).
 
-   DOM and CSS only: no scroll choreography lives here. Every act root carries
-   data-act / data-act-index, and the photograph boxes carry data-photo-plane;
-   the custom properties below are the contract the motion (03B.3) and depth
-   (03B.4) phases write to, so they can attach without touching the markup.
+   Composition only: scroll choreography lives in lib/motion (home-motion.css
+   holds its surfaces). Every act root carries data-act / data-act-index and the
+   photograph boxes carry data-photo-plane, the hooks motion and the depth layer
+   (03B.4) attach to without touching the markup.
 
-     --act-in / --act-out / --act-progress   0 to 1, written by a future driver
-     --scene / --scenes                      position of a journey scene
-     --ratio / --native                      photograph ratio and source width
+     --scene / --scenes     position of a journey scene
+     --ratio / --native     photograph ratio and source width
 
    Compositions start from the narrow layout and widen at 900px. A narrow
    screen gets its own arrangement (offsets, pairs, crops), not a shrunken copy
@@ -17,9 +16,6 @@
 
 @layer components {
   .rv-act {
-    --act-in: 0;
-    --act-out: 0;
-    --act-progress: 0;
     position: relative;
     background: var(--color-background);
     scroll-margin-top: var(--layout-nav-height);
@@ -65,7 +61,7 @@
   }
 
   .rv-act-photo img {
-    transition: transform 700ms var(--ease-enter), filter 300ms var(--ease-standard);
+    transition: scale 700ms var(--ease-enter), filter 300ms var(--ease-standard);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -183,7 +179,7 @@
 
   .rv-id__plate-link:hover img,
   .rv-id__plate-link:focus-visible img {
-    transform: scale(1.02);
+    scale: 1.02;
   }
 
   @media (min-width: 900px) {
@@ -237,7 +233,7 @@
 
   .rv-scene__link:hover img,
   .rv-scene__link:focus-visible img {
-    transform: scale(1.015);
+    scale: 1.015;
   }
 
   .rv-scene__cap {
@@ -502,7 +498,7 @@
   }
 
   .rv-chap:hover .rv-act-photo img {
-    transform: scale(1.02);
+    scale: 1.02;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -511,7 +507,7 @@
     .rv-scene__link:focus-visible img,
     .rv-id__plate-link:hover img,
     .rv-id__plate-link:focus-visible img {
-      transform: none;
+      scale: 1;
     }
   }
 

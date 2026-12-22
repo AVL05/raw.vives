@@ -1,6 +1,5 @@
 import { ActHeader } from "@/components/home/act-header";
 import { AboutBio } from "@/components/about/about-bio";
-import { Reveal } from "@/components/motion/reveal";
 import { Container } from "@/components/ui/layout";
 import type { ArchiveSummary } from "@/lib/home/selectors";
 import type { AboutDictionary, HomeDictionary, Locale } from "@/types/dictionary";
@@ -38,13 +37,15 @@ export function HomeAuthor({
         <ActHeader index={5} label={home.acts.author.label} title={about.title} headingId="author-title" />
 
         <div className="rv-author__grid">
-          <Reveal className="rv-author__name">
-            <p aria-hidden="true" className="rv-author__display">Alex<br />Vicente</p>
-          </Reveal>
-          <Reveal className="rv-author__bio" delay={0.06}>
+          <div className="rv-author__name">
+            <p aria-hidden="true" className="rv-author__display">
+              <span data-cine="name">Alex</span> <span data-cine="name">Vicente</span>
+            </p>
+          </div>
+          <div className="rv-author__bio">
             <AboutBio about={about} locale={locale} />
-          </Reveal>
-          <Reveal className="rv-author__credits" delay={0.1}>
+          </div>
+          <div className="rv-author__credits">
             <p className="rv-slate">{home.credits.label}</p>
             <dl className="rv-credits__roll">
               {credits.map(([role, value]) => (
@@ -54,7 +55,7 @@ export function HomeAuthor({
                 </div>
               ))}
             </dl>
-          </Reveal>
+          </div>
         </div>
       </Container>
     </section>
