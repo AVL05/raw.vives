@@ -129,7 +129,10 @@ export type DrawParameters = {
 export type DepthRenderer = {
   upload: (image: TexImageSource, depth: TexImageSource) => Promise<SceneTextures | null>;
   release: (textures: SceneTextures) => void;
-  draw: (textures: SceneTextures, parameters: DrawParameters) => void;
+  /** Sizes the canvas and its render targets. False: nothing can be drawn at this size. */
+  resize: (width: number, height: number) => boolean;
+  /** False when the canvas does not hold a valid frame and must not be shown. */
+  draw: (textures: SceneTextures, parameters: DrawParameters) => boolean;
   dispose: () => void;
 };
 
@@ -152,7 +155,10 @@ function link(gl: WebGL2RenderingContext, fragment: string): WebGLProgram | null
   const shaders = [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const;
   for (const [type, source] of shaders) {
     const shader = gl.createShader(type);
-    if (!shader) return null;
+    if (!shader) {
+      gl.deleteProgram(program);
+      return null;
+    }
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
     gl.attachShader(program, shader);
@@ -165,10 +171,14 @@ function link(gl: WebGL2RenderingContext, fragment: string): WebGLProgram | null
 async function compile(gl: WebGL2RenderingContext, fragments: readonly (readonly [string, string[]])[]): Promise<Program[] | null> {
   const parallel = gl.getExtension("KHR_parallel_shader_compile");
   const handles = fragments.map(([fragment]) => link(gl, fragment));
-  if (handles.some((handle) => !handle)) return null;
-  if (parallel && !(await until(gl, () => handles.every((handle) => gl.getProgramParameter(handle!, parallel.COMPLETION_STATUS_KHR))))) return null;
+  const discard = () => {
+    for (const handle of handles) gl.deleteProgram(handle);
+    return null;
+  };
+  if (handles.some((handle) => !handle)) return discard();
+  if (parallel && !(await until(gl, () => handles.every((handle) => gl.getProgramParameter(handle!, parallel.COMPLETION_STATUS_KHR))))) return discard();
   // A shader that does not compile shows up here, as a failed link.
-  if (!handles.every((handle) => gl.getProgramParameter(handle!, gl.LINK_STATUS))) return null;
+  if (!handles.every((handle) => gl.getProgramParameter(handle!, gl.LINK_STATUS))) return discard();
   return fragments.map(([, names], index) => ({
     handle: handles[index]!,
     uniforms: Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(handles[index]!, name)])),
@@ -205,12 +215,18 @@ export async function createDepthRenderer(canvas: HTMLCanvasElement): Promise<De
     [gather, ["u_source", "u_radius"]],
     [compose, [...sharedUniforms, "u_blurred", "u_radius"]],
   ]);
-  if (!programs) return null;
+  if (!programs) {
+    // Nothing will use this context: hand it back now.
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return null;
+  }
   const [first, second, third] = programs;
 
   let targets: Target[] = [];
   let halfWidth = 0;
   let halfHeight = 0;
+  /** The next frame is the first at this size: ask the GPU whether it worked. */
+  let unverified = false;
   const vertexArray = gl.createVertexArray();
 
   const dropTargets = () => {
@@ -222,19 +238,28 @@ export async function createDepthRenderer(canvas: HTMLCanvasElement): Promise<De
     halfWidth = halfHeight = 0;
   };
 
+  /** False when a target cannot be rendered to; then none is left allocated. */
   const sizeTargets = (width: number, height: number) => {
-    if (width === halfWidth && height === halfHeight) return;
+    if (width === halfWidth && height === halfHeight) return true;
     dropTargets();
-    halfWidth = width;
-    halfHeight = height;
-    targets = [0, 1].map(() => {
+    for (let index = 0; index < 2; index++) {
       const handle = texture(gl, gl.LINEAR);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       const framebuffer = gl.createFramebuffer();
+      targets.push({ texture: handle, framebuffer });
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, handle, 0);
-      return { texture: handle, framebuffer };
-    });
+      const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      if (status !== gl.FRAMEBUFFER_COMPLETE) {
+        dropTargets();
+        return false;
+      }
+    }
+    halfWidth = width;
+    halfHeight = height;
+    unverified = true;
+    return true;
   };
 
   const bind = (unit: number, handle: WebGLTexture) => {
@@ -282,10 +307,19 @@ export async function createDepthRenderer(canvas: HTMLCanvasElement): Promise<De
       gl.deleteTexture(textures.image);
       gl.deleteTexture(textures.depth);
     },
+    resize(width, height) {
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+      // A browser short of memory hands out a smaller buffer, which would crop.
+      if (gl.drawingBufferWidth !== width || gl.drawingBufferHeight !== height) return false;
+      return sizeTargets(Math.max(1, width >> 1), Math.max(1, height >> 1));
+    },
     draw(textures, p) {
       const { width, height } = canvas;
-      sizeTargets(Math.max(1, width >> 1), Math.max(1, height >> 1));
       const [source, blurred] = targets;
+      if (!source || !blurred) return false;
       gl.bindVertexArray(vertexArray);
 
       gl.viewport(0, 0, halfWidth, halfHeight);
@@ -307,6 +341,11 @@ export async function createDepthRenderer(canvas: HTMLCanvasElement): Promise<De
       gl.uniform1i(third.uniforms.u_blurred!, 2);
       gl.uniform1f(third.uniforms.u_radius!, p.radius);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      // Once per size: the question makes the page wait for the GPU process.
+      if (!unverified) return true;
+      unverified = false;
+      return gl.getError() === gl.NO_ERROR;
     },
     dispose() {
       dropTargets();

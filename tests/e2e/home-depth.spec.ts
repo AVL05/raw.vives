@@ -142,6 +142,116 @@ for (const [name, sabotage] of failures) {
   });
 }
 
+type Ledger = { created: Record<string, number>; deleted: Record<string, number>; bitmaps: number; closed: number; shown: number; contexts: WebGL2RenderingContext[]; breakTargets?: boolean };
+
+/**
+ * Counts what the layer allocates and frees, and records the highest opacity any
+ * of its canvases ever had: a canvas that was shown for one frame still counts.
+ */
+const account = (page: Page) => page.addInitScript(() => {
+  const ledger: Ledger = { created: {}, deleted: {}, bitmaps: 0, closed: 0, shown: 0, contexts: [] };
+  (window as unknown as { ledger: Ledger }).ledger = ledger;
+  const prototype = WebGL2RenderingContext.prototype as unknown as Record<string, (...args: unknown[]) => unknown>;
+  for (const kind of ["Program", "Shader", "Texture", "Framebuffer", "VertexArray"]) {
+    for (const [verb, book] of [["create", ledger.created], ["delete", ledger.deleted]] as const) {
+      const original = prototype[`${verb}${kind}`]!;
+      prototype[`${verb}${kind}`] = function (this: WebGL2RenderingContext, ...args: unknown[]) {
+        book[kind] = (book[kind] ?? 0) + 1;
+        if (!ledger.contexts.includes(this)) ledger.contexts.push(this);
+        return original.apply(this, args);
+      };
+    }
+  }
+  const decode = window.createImageBitmap.bind(window);
+  window.createImageBitmap = (async (...args: Parameters<typeof decode>) => {
+    const bitmap = await decode(...args);
+    ledger.bitmaps += 1;
+    const close = bitmap.close.bind(bitmap);
+    bitmap.close = () => { ledger.closed += 1; close(); };
+    return bitmap;
+  }) as typeof window.createImageBitmap;
+  new MutationObserver((records) => {
+    for (const { target } of records) {
+      if (target instanceof HTMLCanvasElement && target.classList.contains("rv-depth")) ledger.shown = Math.max(ledger.shown, Number(target.style.opacity));
+    }
+  }).observe(document, { subtree: true, attributes: true, attributeFilter: ["style"] });
+});
+
+/** The render targets get no colour attachment: the framebuffers stay incomplete. */
+const incompleteTargets = (page: Page, when: "always" | "on demand") => page.addInitScript((mode) => {
+  const original = WebGL2RenderingContext.prototype.framebufferTexture2D;
+  WebGL2RenderingContext.prototype.framebufferTexture2D = function framebufferTexture2D(target, attachment, kind, texture, level) {
+    const broken = mode === "always" || (window as unknown as { ledger: Ledger }).ledger.breakTargets;
+    original.call(this, target, attachment, kind, broken ? null : texture, level);
+  };
+}, when);
+
+const ledger = (page: Page) => page.evaluate(() => {
+  const { created, deleted, bitmaps, closed, shown, contexts } = (window as unknown as { ledger: Ledger }).ledger;
+  return { created, deleted, bitmaps, closed, shown, contexts: contexts.length, lost: contexts.filter((context) => context.isContextLost()).length };
+});
+
+/** Everything the failed preparation created has been handed back. */
+function expectReleased(books: Awaited<ReturnType<typeof ledger>>) {
+  for (const kind of ["Program", "Texture", "Framebuffer"]) expect(books.deleted[kind] ?? 0, kind).toBeGreaterThanOrEqual(books.created[kind] ?? 0);
+  expect(books.closed).toBe(books.bitmaps);
+  expect(books.lost).toBe(books.contexts);
+}
+
+test("incomplete framebuffers never put a canvas over the photograph", async ({ page }) => {
+  const errors = collectErrors(page);
+  await allowSoftwareRendering(page);
+  await account(page);
+  await incompleteTargets(page, "always");
+  await open(page, "nocturne");
+  await expect(scene(page, "nocturne")).toHaveAttribute("data-depth", "off");
+  await arrive(page, "nocturne", 0.4);
+  await page.waitForTimeout(400);
+  await expect(layer(page, "nocturne")).toHaveCount(0);
+  await expect(scene(page, "nocturne").locator("img")).toBeVisible();
+  const books = await ledger(page);
+  expect(books.shown).toBe(0);
+  expectReleased(books);
+  expect(errors).toEqual([]);
+});
+
+test("a failure while drawing hands the scene back to the photograph, for good", async ({ page }) => {
+  const errors = collectErrors(page);
+  await allowSoftwareRendering(page);
+  await account(page);
+  await incompleteTargets(page, "on demand");
+  await open(page, "nocturne");
+  await ready(page, "nocturne");
+  await arrive(page, "nocturne", 0.4);
+  await expect.poll(() => opacity(page)).toBe(1);
+
+  // A new size needs new targets, and these come out incomplete.
+  await page.evaluate(() => { (window as unknown as { ledger: Ledger }).ledger.breakTargets = true; });
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await expect(scene(page, "nocturne")).toHaveAttribute("data-depth", "off");
+  await expect(layer(page, "nocturne")).toHaveCount(0);
+
+  const before = await ledger(page);
+  for (const progress of [1, 0.4, 0.7]) await arrive(page, "nocturne", progress);
+  await page.waitForTimeout(400);
+  const after = await ledger(page);
+  // No second attempt: nothing new is allocated.
+  expect(after.created.Program).toBe(before.created.Program);
+  expect(after.created.Framebuffer).toBe(before.created.Framebuffer);
+  await expect(layer(page, "nocturne")).toHaveCount(0);
+  await expect(scene(page, "nocturne").locator("img")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("a shader that fails releases the programs and the context", async ({ page }) => {
+  await allowSoftwareRendering(page);
+  await account(page);
+  await page.addInitScript(failures[1]![1]);
+  await open(page, "monumental");
+  await expect(scene(page, "monumental")).toHaveAttribute("data-depth", "off");
+  expectReleased(await ledger(page));
+});
+
 test("a lost context shows the photograph and recovers", async ({ page }) => {
   const errors = collectErrors(page);
   await allowSoftwareRendering(page);

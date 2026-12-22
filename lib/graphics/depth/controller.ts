@@ -62,6 +62,14 @@ function findScenes(root: HTMLElement, narrow: boolean): Scene[] {
   });
 }
 
+/** Canvas size for a box of this CSS size. */
+function canvasSize(width: number, height: number) {
+  // Device density, so a phone does not get a canvas softer than its <img>.
+  const density = Math.min(maxRatio, Math.max(minRatio, window.devicePixelRatio || 1));
+  const ratio = Math.min(density, Math.sqrt(maxPixels / (width * height)));
+  return [Math.max(1, Math.round(width * ratio)), Math.max(1, Math.round(height * ratio))] as const;
+}
+
 /** Hands the context back at once instead of waiting for garbage collection. */
 function free(canvas: HTMLCanvasElement, renderer: DepthRenderer) {
   renderer.dispose();
@@ -106,6 +114,19 @@ export function attachDepth(root: HTMLElement, narrow: boolean) {
   const giveUp = (scene: Scene) => {
     destroy(scene);
     mark(scene, "off");
+    if (!scenes.some((candidate) => candidate.textures)) stop();
+  };
+
+  /**
+   * The graphics could not produce a valid frame. The canvas goes invisible in
+   * the same task, so that frame is never painted, and the scene stays with its
+   * photograph. A lost context is not such a failure: it may be restored.
+   */
+  const fail = (scene: Scene) => {
+    const layer = scene.layer;
+    if (!layer) return;
+    hide(layer);
+    if (!layer.canvas.getContext("webgl2")?.isContextLost()) giveUp(scene);
   };
 
   function createLayer(scene: Scene): Layer {
@@ -203,27 +224,21 @@ export function attachDepth(root: HTMLElement, narrow: boolean) {
 
   function show(scene: Scene, layer: Layer, size: Measure, optics: ReturnType<typeof opticsAt>, presence: number) {
     const { canvas } = layer;
-    // Device density, so a phone does not get a canvas softer than its <img>.
-    const density = Math.min(maxRatio, Math.max(minRatio, window.devicePixelRatio || 1));
-    const ratio = Math.min(density, Math.sqrt(maxPixels / (size.width * size.height)));
-    const width = Math.max(1, Math.round(size.width * ratio));
-    const height = Math.max(1, Math.round(size.height * ratio));
+    const renderer = layer.renderer!;
+    const [width, height] = canvasSize(size.width, size.height);
     // The choreography moves the <img>; the canvas over it moves the same way.
     const { transform, transformOrigin } = scene.image.style;
     const key = `${width}x${height}|${optics.focus.toFixed(3)}|${optics.aperture.toFixed(3)}|${optics.dolly.toFixed(3)}|${transform}`;
     if (key === layer.drawn) return;
 
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-    }
+    if (!renderer.resize(width, height)) return fail(scene);
     canvas.style.transform = transform;
     canvas.style.transformOrigin = transformOrigin;
 
     const imageRatio = Number(scene.box.dataset.photoWidth) / Number(scene.box.dataset.photoHeight);
     const cover = getCoverTransform(width, height, imageRatio, 1);
     const [x, y] = scene.image.style.objectPosition.split(" ");
-    layer.renderer!.draw(scene.textures!, {
+    const drawn = renderer.draw(scene.textures!, {
       coverScale: [cover.scaleX, cover.scaleY],
       coverOffset: [(1 - cover.scaleX) * position(x), (1 - cover.scaleY) * position(y)],
       centre: scene.spec.centre,
@@ -233,6 +248,7 @@ export function attachDepth(root: HTMLElement, narrow: boolean) {
       dolly: optics.dolly * scene.spec.dolly,
       radius: scene.spec.blur * (width / cover.scaleX),
     });
+    if (!drawn) return fail(scene);
     layer.drawn = key;
     canvas.style.opacity = String(presence);
   }
@@ -267,32 +283,35 @@ export function attachDepth(root: HTMLElement, narrow: boolean) {
       // either way). The mipmaps scale it on the GPU instead.
       const file = await fetch(scene.image.currentSrc, { cache: "force-cache" });
       const bitmap = await createImageBitmap(await file.blob());
-      const map = drawDepthMap(scene.spec, Number(scene.box.dataset.photoWidth) / Number(scene.box.dataset.photoHeight));
-      if (disposed || !scene.near || scene.layer?.lost || !map) return bitmap.close();
-      const layer = (scene.layer ??= createLayer(scene));
-      const { losses } = layer;
-      /** The page moved on, or the context died, while the GPU was working. */
-      const stale = () => scene.layer !== layer || layer.losses !== losses;
-      const renderer = layer.renderer ?? (await createDepthRenderer(layer.canvas));
-      if (stale()) {
-        // Nobody else knows about this renderer yet: free it here.
-        if (renderer && scene.layer !== layer) free(layer.canvas, renderer);
-        return bitmap.close();
-      }
-      if (!renderer) {
+      try {
+        const map = drawDepthMap(scene.spec, Number(scene.box.dataset.photoWidth) / Number(scene.box.dataset.photoHeight));
+        if (disposed || !scene.near || scene.layer?.lost || !map) return;
+        const layer = (scene.layer ??= createLayer(scene));
+        const { losses } = layer;
+        /** The page moved on, or the context died, while the GPU was working. */
+        const stale = () => scene.layer !== layer || layer.losses !== losses;
+        const renderer = layer.renderer ?? (await createDepthRenderer(layer.canvas));
+        if (stale()) {
+          // Nobody else knows about this renderer yet: free it here.
+          if (renderer && scene.layer !== layer) free(layer.canvas, renderer);
+          return;
+        }
+        if (!renderer) return giveUp(scene);
+        layer.renderer = renderer;
+        const textures = await renderer.upload(bitmap, map);
+        if (stale()) return;
+        if (!textures) return fail(scene);
+        if (!scene.near) return renderer.release(textures);
+        scene.textures = textures;
+        // Built and checked while the canvas is still invisible: "ready" means
+        // there is somewhere valid to draw.
+        if (!renderer.resize(...canvasSize(scene.box.clientWidth, scene.box.clientHeight))) return fail(scene);
+        scene.armed = false;
+        mark(scene, "ready");
+        start();
+      } finally {
         bitmap.close();
-        return giveUp(scene);
       }
-      layer.renderer = renderer;
-      const textures = await renderer.upload(bitmap, map);
-      bitmap.close();
-      if (stale()) return;
-      if (!textures) return giveUp(scene);
-      if (!scene.near) return renderer.release(textures);
-      scene.textures = textures;
-      scene.armed = false;
-      mark(scene, "ready");
-      start();
     } catch {
       giveUp(scene);
     } finally {
