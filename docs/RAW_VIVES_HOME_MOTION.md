@@ -66,7 +66,9 @@ con su firma. La escala solo recorta mientras la copia llega o se va
   encogería o quedaría bajo las fotografías. Se anima el texto dentro del enlace
   (`tests/e2e/home-motion.spec.ts`).
 
-## Puntos de integración para WebGL (03B.4)
+## Puntos de integración para WebGL
+
+Los usa la capa de la 03B.4: ver `RAW_VIVES_HOME_DEPTH.md`.
 
 - Progreso de cada escena: `ScrollTrigger.getById(journeySceneId(n)).progress`
   (no escribe en el DOM por fotograma).
