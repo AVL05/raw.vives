@@ -118,9 +118,9 @@ const failures: Array<[string, () => void]> = [
     } as typeof original;
   }],
   ["a shader does not compile", () => {
-    const original = WebGL2RenderingContext.prototype.getShaderParameter;
-    WebGL2RenderingContext.prototype.getShaderParameter = function getShaderParameter(shader, name) {
-      return name === this.COMPILE_STATUS ? false : original.call(this, shader, name);
+    const original = WebGL2RenderingContext.prototype.shaderSource;
+    WebGL2RenderingContext.prototype.shaderSource = function shaderSource(shader, source) {
+      original.call(this, shader, `${source}\n#error broken on purpose`);
     };
   }],
   ["a texture cannot be prepared", () => {

@@ -127,13 +127,27 @@ export type DrawParameters = {
 };
 
 export type DepthRenderer = {
-  upload: (image: TexImageSource, depth: TexImageSource) => SceneTextures | null;
+  upload: (image: TexImageSource, depth: TexImageSource) => Promise<SceneTextures | null>;
   release: (textures: SceneTextures) => void;
   draw: (textures: SceneTextures, parameters: DrawParameters) => void;
   dispose: () => void;
 };
 
-function compile(gl: WebGL2RenderingContext, fragment: string, names: string[]): Program | null {
+/**
+ * Waits for the GPU without blocking the page: asking a question it cannot
+ * answer yet stalls the main thread. False if the context dies first.
+ */
+async function until(gl: WebGL2RenderingContext, done: () => boolean) {
+  for (let attempt = 0; attempt < 600; attempt++) {
+    if (gl.isContextLost()) return false;
+    if (done()) return true;
+    await new Promise((resolve) => setTimeout(resolve, 16));
+  }
+  return false;
+}
+
+/** Starts compiling and linking; nothing is asked about the result yet. */
+function link(gl: WebGL2RenderingContext, fragment: string): WebGLProgram | null {
   const program = gl.createProgram();
   const shaders = [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const;
   for (const [type, source] of shaders) {
@@ -141,16 +155,24 @@ function compile(gl: WebGL2RenderingContext, fragment: string, names: string[]):
     if (!shader) return null;
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      gl.deleteShader(shader);
-      return null;
-    }
     gl.attachShader(program, shader);
     gl.deleteShader(shader);
   }
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-  return { handle: program, uniforms: Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(program, name)])) };
+  return program;
+}
+
+async function compile(gl: WebGL2RenderingContext, fragments: readonly (readonly [string, string[]])[]): Promise<Program[] | null> {
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  const handles = fragments.map(([fragment]) => link(gl, fragment));
+  if (handles.some((handle) => !handle)) return null;
+  if (parallel && !(await until(gl, () => handles.every((handle) => gl.getProgramParameter(handle!, parallel.COMPLETION_STATUS_KHR))))) return null;
+  // A shader that does not compile shows up here, as a failed link.
+  if (!handles.every((handle) => gl.getProgramParameter(handle!, gl.LINK_STATUS))) return null;
+  return fragments.map(([, names], index) => ({
+    handle: handles[index]!,
+    uniforms: Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(handles[index]!, name)])),
+  }));
 }
 
 function texture(gl: WebGL2RenderingContext, minify: number) {
@@ -164,7 +186,7 @@ function texture(gl: WebGL2RenderingContext, minify: number) {
 }
 
 /** Null when this browser cannot draw it well: the DOM photograph remains. */
-export function createDepthRenderer(canvas: HTMLCanvasElement): DepthRenderer | null {
+export async function createDepthRenderer(canvas: HTMLCanvasElement): Promise<DepthRenderer | null> {
   const gl = canvas.getContext("webgl2", {
     alpha: false,
     antialias: false,
@@ -178,13 +200,13 @@ export function createDepthRenderer(canvas: HTMLCanvasElement): DepthRenderer | 
   });
   if (!gl) return null;
 
-  const programs = {
-    prefilter: compile(gl, prefilter, sharedUniforms),
-    gather: compile(gl, gather, ["u_source", "u_radius"]),
-    compose: compile(gl, compose, [...sharedUniforms, "u_blurred", "u_radius"]),
-  };
-  const { prefilter: first, gather: second, compose: third } = programs;
-  if (!first || !second || !third) return null;
+  const programs = await compile(gl, [
+    [prefilter, sharedUniforms],
+    [gather, ["u_source", "u_radius"]],
+    [compose, [...sharedUniforms, "u_blurred", "u_radius"]],
+  ]);
+  if (!programs) return null;
+  const [first, second, third] = programs;
 
   let targets: Target[] = [];
   let halfWidth = 0;
@@ -237,15 +259,19 @@ export function createDepthRenderer(canvas: HTMLCanvasElement): DepthRenderer | 
   };
 
   return {
-    upload(image, depth) {
+    async upload(image, depth) {
       gl.activeTexture(gl.TEXTURE0);
       const photograph = texture(gl, gl.LINEAR_MIPMAP_LINEAR);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, image);
       gl.generateMipmap(gl.TEXTURE_2D);
       const map = texture(gl, gl.LINEAR);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, depth);
-      // Asked once per upload, never per frame: it stalls the pipeline.
-      if (gl.getError() !== gl.NO_ERROR) {
+      // Once the GPU is done, asking for errors costs nothing.
+      const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl.flush();
+      const done = fence !== null && (await until(gl, () => gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.SIGNALED));
+      gl.deleteSync(fence);
+      if (!done || gl.getError() !== gl.NO_ERROR) {
         gl.deleteTexture(photograph);
         gl.deleteTexture(map);
         return null;

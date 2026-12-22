@@ -13,7 +13,12 @@ import { createDepthRenderer, type DepthRenderer, type SceneTextures } from "./r
 // WebKit stops compositing a WebGL canvas that is moved to another box. Only
 // one scene is ever arriving, so only one of them draws.
 
-const maxPixelRatio = 1.5;
+/**
+ * Used on every screen, density 1 included: a canvas at 1:1 comes out visibly
+ * softer than the <img> under it (a quarter of the fine detail of the star
+ * trails lost) because the camera transform resamples it.
+ */
+const pixelRatio = 1.5;
 const maxPixels = 2_400_000;
 /** Scenes within this distance keep their textures. */
 const nearMargin = "150% 0px";
@@ -36,6 +41,8 @@ type Scene = {
   composition: "monumental" | "nocturne";
   near: boolean;
   loading: boolean;
+  /** Asked to load while it was already loading. */
+  again: boolean;
   layer: Layer | null;
   textures: SceneTextures | null;
   /** A canvas never takes over a photograph the visitor is already looking at. */
@@ -49,18 +56,14 @@ function findScenes(root: HTMLElement, narrow: boolean): Scene[] {
     const image = box?.querySelector("img");
     const composition = element?.dataset.composition;
     if (!box || !element || !image || (composition !== "monumental" && composition !== "nocturne")) return [];
-    return [{ spec, element, box, image, composition, near: false, loading: false, layer: null, textures: null, armed: false }];
+    return [{ spec, element, box, image, composition, near: false, loading: false, again: false, layer: null, textures: null, armed: false }];
   });
 }
 
-/** Photographs are opaque: a transparent bitmap means the decode failed. */
-function isBlank(bitmap: ImageBitmap) {
-  const probe = document.createElement("canvas");
-  probe.width = probe.height = 1;
-  const context = probe.getContext("2d", { willReadFrequently: true });
-  if (!context) return true;
-  context.drawImage(bitmap, 0, 0, 1, 1);
-  return context.getImageData(0, 0, 1, 1).data[3] === 0;
+/** Hands the context back at once instead of waiting for garbage collection. */
+function free(canvas: HTMLCanvasElement, renderer: DepthRenderer) {
+  renderer.dispose();
+  canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
 }
 
 const position = (value: string | undefined) => {
@@ -91,9 +94,7 @@ export function attachDepth(root: HTMLElement, narrow: boolean) {
     layer.detach();
     if (layer.renderer) {
       if (scene.textures) layer.renderer.release(scene.textures);
-      layer.renderer.dispose();
-      // Hand the context back at once instead of waiting for garbage collection.
-      layer.canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
+      free(layer.canvas, layer.renderer);
     }
     layer.canvas.remove();
     scene.layer = null;
@@ -200,7 +201,7 @@ export function attachDepth(root: HTMLElement, narrow: boolean) {
 
   function show(scene: Scene, layer: Layer, size: Measure, optics: ReturnType<typeof opticsAt>, presence: number) {
     const { canvas } = layer;
-    const ratio = Math.min(window.devicePixelRatio || 1, maxPixelRatio, Math.sqrt(maxPixels / (size.width * size.height)));
+    const ratio = Math.min(pixelRatio, Math.sqrt(maxPixels / (size.width * size.height)));
     const width = Math.max(1, Math.round(size.width * ratio));
     const height = Math.max(1, Math.round(size.height * ratio));
     // The choreography moves the <img>; the canvas over it moves the same way.
@@ -247,33 +248,44 @@ export function attachDepth(root: HTMLElement, narrow: boolean) {
   }
 
   async function load(scene: Scene) {
-    if (scene.textures || scene.loading || scene.layer?.lost || scene.element.dataset.depth === "off") return;
+    if (scene.loading) {
+      scene.again = true;
+      return;
+    }
+    if (scene.textures || scene.layer?.lost || scene.element.dataset.depth === "off") return;
     scene.loading = true;
     try {
-      // The photograph the page already shows: no second download. `complete`
-      // is not enough: WebKit hands out a blank bitmap until it is decoded.
+      // Once loaded, the page knows which variant it chose.
       await scene.image.decode();
-      const photoWidth = Number(scene.box.dataset.photoWidth);
-      const photoHeight = Number(scene.box.dataset.photoHeight);
-      const shown = Math.max(scene.box.clientWidth, scene.box.clientHeight * (photoWidth / photoHeight));
-      const width = Math.round(Math.min(photoWidth, shown * Math.min(window.devicePixelRatio || 1, maxPixelRatio)));
-      // Decoded and sized off the main thread.
-      const bitmap = await createImageBitmap(scene.image, {
-        resizeWidth: width,
-        resizeHeight: Math.round((width * photoHeight) / photoWidth),
-        resizeQuality: "high",
-      });
-      const map = drawDepthMap(scene.spec, photoWidth / photoHeight);
+      // The same file from the HTTP cache, as a blob: decoded off the main
+      // thread. Taken from the <img> it is decoded again on that thread, and
+      // asking for a resize here does the same in Chromium (tasks of 55–85 ms
+      // either way). The mipmaps scale it on the GPU instead.
+      const file = await fetch(scene.image.currentSrc, { cache: "force-cache" });
+      const bitmap = await createImageBitmap(await file.blob());
+      const map = drawDepthMap(scene.spec, Number(scene.box.dataset.photoWidth) / Number(scene.box.dataset.photoHeight));
       if (disposed || !scene.near || scene.layer?.lost || !map) return bitmap.close();
-      if (isBlank(bitmap)) {
+      const layer = (scene.layer ??= createLayer(scene));
+      const { losses } = layer;
+      /** The page moved on, or the context died, while the GPU was working. */
+      const stale = () => scene.layer !== layer || layer.losses !== losses;
+      const renderer = layer.renderer ?? (await createDepthRenderer(layer.canvas));
+      if (stale()) {
+        // Nobody else knows about this renderer yet: free it here.
+        if (renderer && scene.layer !== layer) free(layer.canvas, renderer);
+        return bitmap.close();
+      }
+      if (!renderer) {
         bitmap.close();
         return giveUp(scene);
       }
-      const layer = (scene.layer ??= createLayer(scene));
-      layer.renderer ??= createDepthRenderer(layer.canvas);
-      scene.textures = layer.renderer?.upload(bitmap, map) ?? null;
+      layer.renderer = renderer;
+      const textures = await renderer.upload(bitmap, map);
       bitmap.close();
-      if (!scene.textures) return giveUp(scene);
+      if (stale()) return;
+      if (!textures) return giveUp(scene);
+      if (!scene.near) return renderer.release(textures);
+      scene.textures = textures;
       scene.armed = false;
       mark(scene, "ready");
       start();
@@ -281,6 +293,10 @@ export function attachDepth(root: HTMLElement, narrow: boolean) {
       giveUp(scene);
     } finally {
       scene.loading = false;
+      if (scene.again) {
+        scene.again = false;
+        if (scene.near && !disposed) void load(scene);
+      }
     }
   }
 
