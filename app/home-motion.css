@@ -20,6 +20,17 @@
     display: block;
   }
 
+  /* The graphics layer (lib/graphics/depth): drawn over the photograph it
+     copies, under the shade and the mattes, and transparent at rest. */
+  .rv-depth {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+  }
+
   /* Darkness over a photograph: focus, night and exposure changes. */
   .rv-shade {
     position: absolute;
