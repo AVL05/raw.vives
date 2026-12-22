@@ -265,10 +265,16 @@ test("a failure while drawing hands the scene back to the photograph, for good",
   await arrive(page, "nocturne", 0.4);
   await expect.poll(() => opacity(page)).toBe(1);
 
-  // A new size needs new targets, and these come out incomplete.
+  // A new size needs new targets, and these come out incomplete. The new layout
+  // also leaves the scene past its arrival, where nothing is drawn and nothing
+  // can fail: whether a frame is drawn before ScrollTrigger notices is a race
+  // (Edge draws it, WebKit often does not). So come back to the arrival.
   await page.evaluate(() => { (window as unknown as { ledger: Ledger }).ledger.breakTargets = true; });
   await page.setViewportSize({ width: 1200, height: 900 });
-  await expect(scene(page, "nocturne")).toHaveAttribute("data-depth", "off");
+  await expect(async () => {
+    await arrive(page, "nocturne", 0.4);
+    await expect(scene(page, "nocturne")).toHaveAttribute("data-depth", "off", { timeout: 400 });
+  }).toPass({ timeout: 8000 });
   await expect(layer(page, "nocturne")).toHaveCount(0);
 
   const before = await ledger(page);
@@ -430,6 +436,74 @@ test("a context that dies in the middle of a frame is hidden at once and recover
   await expect.poll(() => opacity(page)).toBe(1);
   expect(errors).toEqual([]);
 });
+
+/** After any resize, the arrival still draws a valid picture of the right size. */
+async function expectValidArrival(page: Page) {
+  await expect(async () => {
+    // Just out of sight: from further away WebKit may not have fetched the lazy
+    // photograph yet, and the layer waits for it.
+    await scene(page, "nocturne").evaluate((element) => scrollTo(0, element.getBoundingClientRect().top + scrollY - innerHeight * 1.1));
+    await ready(page, "nocturne");
+    await arrive(page, "nocturne", 0.4);
+    await expect.poll(() => opacity(page), { timeout: 1000 }).toBe(1);
+    const { drawn, wanted } = await layer(page, "nocturne").evaluate((element) => {
+      const { clientWidth: width, clientHeight: height } = element.closest(".rv-act-photo")!;
+      const ratio = Math.min(3, Math.max(1.5, devicePixelRatio), Math.sqrt(2_400_000 / (width * height)));
+      return { drawn: [(element as HTMLCanvasElement).width, (element as HTMLCanvasElement).height], wanted: [Math.round(width * ratio), Math.round(height * ratio)] };
+    });
+    expect(drawn).toEqual(wanted);
+  }).toPass({ timeout: 15000 });
+  // The veil of the night follows the scroll with a delay: it is not compared.
+  const veil = await page.addStyleTag({ content: ".rv-shade { visibility: hidden !important; }" });
+  const shown = await sharp(await photograph(page, "nocturne").screenshot()).stats();
+  const alone = await sharp(await withoutLayer(page)).stats();
+  await veil.evaluate((node) => (node as Element).remove());
+  // The lens blurs; it does not change how light the picture is. Black would.
+  for (const channel of [0, 1, 2]) expect(Math.abs(shown.channels[channel]!.mean - alone.channels[channel]!.mean)).toBeLessThan(3);
+}
+
+for (const [name, from, to] of [
+  ["resizing the window", { width: 1440, height: 900 }, { width: 1200, height: 900 }],
+  ["turning the phone", { width: 390, height: 844 }, { width: 844, height: 390 }],
+] as const) {
+  test(`${name} at any moment of the nocturne leaves a valid picture`, async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors = collectErrors(page);
+    await allowSoftwareRendering(page);
+    await page.setViewportSize(from);
+    await open(page, "nocturne");
+    let turned = false;
+    const turn = () => {
+      turned = !turned;
+      return page.setViewportSize(turned ? to : from);
+    };
+
+    await test.step("while it is prepared", async () => { await turn(); await expectValidArrival(page); });
+    await test.step("at the first frame", async () => {
+      await scene(page, "nocturne").evaluate((element) => scrollTo(0, element.getBoundingClientRect().top + scrollY - innerHeight * 4));
+      await expect(scene(page, "nocturne")).not.toHaveAttribute("data-depth", /.+/);
+      await scene(page, "nocturne").evaluate((element) => scrollTo(0, element.getBoundingClientRect().top + scrollY - innerHeight * 2));
+      await ready(page, "nocturne");
+      await Promise.all([arrive(page, "nocturne", 0.4), turn()]);
+      await expectValidArrival(page);
+    });
+    await test.step("during the transition", async () => { await turn(); await expectValidArrival(page); });
+    await test.step("while it is read", async () => { await read(page, "nocturne"); await turn(); await expectValidArrival(page); });
+    await test.step("on the way out", async () => { await arrive(page, "nocturne", 2.5); await turn(); await expectValidArrival(page); });
+    await test.step("with the context lost and restored", async () => {
+      await layer(page, "nocturne").evaluate((element) => {
+        const extension = (element as HTMLCanvasElement).getContext("webgl2")!.getExtension("WEBGL_lose_context")!;
+        (window as unknown as { restore: () => void }).restore = () => extension.restoreContext();
+        extension.loseContext();
+      });
+      await expect.poll(() => opacity(page)).toBe(0);
+      await turn();
+      await page.evaluate(() => (window as unknown as { restore: () => void }).restore());
+      await expectValidArrival(page);
+    });
+    expect(errors).toEqual([]);
+  });
+}
 
 // What Chromium does when a turn of the phone changes the variant of an image
 // that is being decoded.
