@@ -76,6 +76,15 @@ test("manual locale links preserve route, query, hash and series context", () =>
   assert.equal(buildLocaleHref("/es/series/piedra-atlantica", "", "", "en"), "/en/series/piedra-atlantica");
 });
 
+test("a fragment the router cannot decode is not carried to the other locale", () => {
+  for (const hash of ["#%", "#%FF", "#%E0%A4%A", "#%C3%28", "#selected-work%"]) {
+    assert.equal(buildLocaleHref("/es", "?category=wildlife", hash, "en"), "/en?category=wildlife", hash);
+  }
+  for (const hash of ["", "#", "#selected-work", "#selected%2Dwork", "#a%20b", "#%C3%B1"]) {
+    assert.equal(buildLocaleHref("/es", "", hash, "en"), `/en${hash}`, hash);
+  }
+});
+
 test("manual selector persists the constrained functional cookie", () => {
   const cookie = readFileSync("lib/i18n/locale-cookie.client.ts", "utf8");
   const navigation = readFileSync("components/navigation.tsx", "utf8");

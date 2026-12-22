@@ -2,6 +2,7 @@
 
 import { readPhotoReturn } from "@/lib/archive/context";
 import { getPhotoHref } from "@/lib/photos";
+import { decodeHash } from "@/lib/url-hash";
 import type { Locale } from "@/types/dictionary";
 import { useEffect } from "react";
 
@@ -61,10 +62,11 @@ export function HomeReturnRestore({ locale }: { locale: Locale }) {
     document.addEventListener("click", remember, true);
     window.addEventListener("pageshow", revived);
 
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    // A malformed fragment names no act: the page is left as the browser put it.
+    const id = decodeHash(window.location.hash);
     const target = id ? document.getElementById(id) : null;
     const frame = window.requestAnimationFrame(() => {
-      if (target) alignOnAct(locale, id, target);
+      if (id && target) alignOnAct(locale, id, target);
       refocusDeparture();
     });
     return () => {
