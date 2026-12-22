@@ -4,6 +4,36 @@ Documento de referencia de la Fase 6. El archivo continúa en `/{locale}#gallery
 porque esa es la URL pública y el punto de integración preparado por la Fase 5.
 No se crea una ruta duplicada ni se rediseña la ficha individual.
 
+## 0. The Archive (Fase 04A)
+
+Presentación vigente. El modelo de estado, la URL y el retorno descritos más
+abajo se conservan; donde hable de barra lateral, cuadrícula o variantes
+`featured/standard/sequence/panorama`, manda esta sección.
+
+- **Mesa de luz** (`archive-sheet.tsx`): las fotografías de todo el catálogo, en
+  su orden, sobre la primera pantalla. Filtrar no las retira: apaga su luz (en
+  móvil, donde la tira se desliza, sí salen). Cada contacto abre su ficha. Es
+  una sola parada de tabulador con flechas, Inicio y Fin; sin JavaScript, cada
+  enlace es una parada.
+- **Copias** (`archive-grid.tsx`, `archive-item.tsx`): pliegos `lead`, `duo`,
+  `strip` y `solo` que decide `lib/archive/composition.ts` según proporción y
+  resolución. No cambia el orden, no recorta y no muestra ninguna fotografía por
+  encima de su tamaño. Cada tanda se compone aparte: cargar más no mueve nada.
+- **Número**: el lugar en el catálogo, el mismo en la mesa y en la copia. No
+  cambia al filtrar ni al ordenar.
+- **Controles**: desde 1024 px, búsqueda, año, serie y orden en una línea y las
+  categorías fijas bajo la cabecera. Por debajo, búsqueda arriba y una barra
+  inferior que abre los filtros en un cajón. Al filtrar desde más abajo, la
+  página vuelve al principio de la selección.
+- **Retorno**: `ArchiveNavigationContext.origin = "sheet"` devuelve el foco al
+  contacto, aunque su copia no esté cargada.
+- **Movimiento**: aparición de cada copia con un solo `IntersectionObserver`;
+  asentamiento de la dominante y subida de la rezagada con `view()` en CSS, solo
+  donde el navegador lo admite y sin movimiento reducido. Sin WebGL.
+
+Estilos en `app/archive.css`. Pruebas en `tests/archive/archive-system.test.ts`
+y `tests/e2e/archive-table.spec.ts`.
+
 ## 1. Objetivo
 
 Convertir la antigua galería en un índice fotográfico editorial, rápido,
@@ -41,8 +71,10 @@ components/archive/
   archive-header.tsx            cabecera y cifras reales
   archive-toolbar.tsx           búsqueda, orden y entrada móvil
   archive-filters.tsx           categorías, años y recuentos compartidos
-  archive-results-summary.tsx   resumen accesible
-  archive-grid.tsx              grid CSS editorial
+  archive-category-bar.tsx      categorías fijas (escritorio)
+  archive-dock.tsx              barra inferior (móvil y tableta)
+  archive-sheet.tsx             mesa de luz
+  archive-grid.tsx              pliegos de copias
   archive-item.tsx              figura, imagen, metadata y contexto
   archive-empty-state.tsx       estado sin coincidencias
   archive-pagination.tsx        carga progresiva por botón
@@ -54,7 +86,8 @@ hooks/
   use-location-snapshot.ts      locale y URL reactivos
 lib/archive/
   types.ts                      contratos y valores por defecto
-  selectors.ts                  datos, filtros, recuentos y variantes
+  selectors.ts                  datos, filtros y recuentos
+  composition.ts                composición editorial
   url.ts                        lectura, validación y serialización
   context.ts                    contexto temporal en sessionStorage
 ```
