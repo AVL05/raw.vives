@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+import { decodeHash } from "@/lib/url-hash";
 
 export function SeriesReturnFocus() {
   useEffect(() => {
-    if (!window.location.hash.startsWith("#series-photo-")) return;
-    document.querySelector<HTMLElement>(window.location.hash)?.focus({ preventScroll: true });
+    // Looked up by id: the fragment is visitor input, never a CSS selector.
+    const id = decodeHash(window.location.hash);
+    if (id?.startsWith("series-photo-")) document.getElementById(id)?.focus({ preventScroll: true });
   }, []);
   return null;
 }
