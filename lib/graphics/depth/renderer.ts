@@ -225,8 +225,6 @@ export async function createDepthRenderer(canvas: HTMLCanvasElement): Promise<De
   let targets: Target[] = [];
   let halfWidth = 0;
   let halfHeight = 0;
-  /** The next frame is the first at this size: ask the GPU whether it worked. */
-  let unverified = false;
   const vertexArray = gl.createVertexArray();
 
   const dropTargets = () => {
@@ -258,7 +256,6 @@ export async function createDepthRenderer(canvas: HTMLCanvasElement): Promise<De
     }
     halfWidth = width;
     halfHeight = height;
-    unverified = true;
     return true;
   };
 
@@ -342,10 +339,11 @@ export async function createDepthRenderer(canvas: HTMLCanvasElement): Promise<De
       gl.uniform1f(third.uniforms.u_radius!, p.radius);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-      // Once per size: the question makes the page wait for the GPU process.
-      if (!unverified) return true;
-      unverified = false;
-      return gl.getError() === gl.NO_ERROR;
+      // Every frame, because a target or a program can stop being valid between
+      // two frames of the same size. The question makes the page wait for the GPU
+      // process, once per frame drawn: nothing is asked while nothing changes.
+      // A lost context reports its error only once, so it is asked separately.
+      return gl.getError() === gl.NO_ERROR && !gl.isContextLost();
     },
     dispose() {
       dropTargets();

@@ -231,23 +231,28 @@ export function attachDepth(root: HTMLElement, narrow: boolean) {
     const key = `${width}x${height}|${optics.focus.toFixed(3)}|${optics.aperture.toFixed(3)}|${optics.dolly.toFixed(3)}|${transform}`;
     if (key === layer.drawn) return;
 
-    if (!renderer.resize(width, height)) return fail(scene);
     canvas.style.transform = transform;
     canvas.style.transformOrigin = transformOrigin;
 
     const imageRatio = Number(scene.box.dataset.photoWidth) / Number(scene.box.dataset.photoHeight);
     const cover = getCoverTransform(width, height, imageRatio, 1);
     const [x, y] = scene.image.style.objectPosition.split(" ");
-    const drawn = renderer.draw(scene.textures!, {
-      coverScale: [cover.scaleX, cover.scaleY],
-      coverOffset: [(1 - cover.scaleX) * position(x), (1 - cover.scaleY) * position(y)],
-      centre: scene.spec.centre,
-      signature: scene.spec.signature,
-      focus: optics.focus,
-      aperture: optics.aperture,
-      dolly: optics.dolly * scene.spec.dolly,
-      radius: scene.spec.blur * (width / cover.scaleX),
-    });
+    let drawn = false;
+    try {
+      drawn = renderer.resize(width, height) && renderer.draw(scene.textures!, {
+        coverScale: [cover.scaleX, cover.scaleY],
+        coverOffset: [(1 - cover.scaleX) * position(x), (1 - cover.scaleY) * position(y)],
+        centre: scene.spec.centre,
+        signature: scene.spec.signature,
+        focus: optics.focus,
+        aperture: optics.aperture,
+        dolly: optics.dolly * scene.spec.dolly,
+        radius: scene.spec.blur * (width / cover.scaleX),
+      });
+    } catch {
+      // A call that throws is a frame that was not drawn. Left to escape, it
+      // would skip the line below and be tried again on every tick.
+    }
     if (!drawn) return fail(scene);
     layer.drawn = key;
     canvas.style.opacity = String(presence);

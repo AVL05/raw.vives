@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { arrivalRange, depthScenes, opticsAt, presenceAt, progressAt } from "../../lib/graphics/depth/optics";
+import { createDepthRenderer, type SceneTextures } from "../../lib/graphics/depth/renderer";
 import { homeActs } from "../../lib/home/acts";
 
 const source = (path: string) => readFileSync(path, "utf8");
@@ -72,4 +73,55 @@ test("the graphics layer adds no engine, loop or colour treatment", () => {
   // The controller and its shaders arrive only when The Journey is near.
   assert.match(component, /import\("@\/lib\/graphics\/depth\/controller"\)/);
   assert.match(source("app/[locale]/page.tsx"), /<HomeDepth \/>/);
+});
+
+/** A context that accepts everything, records the calls and can be told to fail. */
+function fakeContext() {
+  const calls: string[] = [];
+  const state = { error: 0, lost: false };
+  const answers: Record<string, () => unknown> = {
+    getExtension: () => null,
+    getProgramParameter: () => true,
+    checkFramebufferStatus: () => "FRAMEBUFFER_COMPLETE",
+    getError: () => (state.error ? "INVALID_OPERATION" : "NO_ERROR"),
+    isContextLost: () => state.lost,
+  };
+  const canvas = { width: 300, height: 150, getContext: () => gl };
+  const gl: unknown = new Proxy({}, {
+    get: (_, name: string) => {
+      if (name === "drawingBufferWidth") return canvas.width;
+      if (name === "drawingBufferHeight") return canvas.height;
+      if (/^[A-Z0-9_]+$/.test(name)) return name;
+      return () => {
+        calls.push(name);
+        return answers[name] ? answers[name]() : {};
+      };
+    },
+  });
+  return { calls, state, canvas: canvas as unknown as HTMLCanvasElement };
+}
+
+test("every frame is checked once, with nothing slower than getError", async () => {
+  const { calls, state, canvas } = fakeContext();
+  const renderer = (await createDepthRenderer(canvas))!;
+  const textures = { image: {}, depth: {} } as SceneTextures;
+  const parameters = { coverScale: [1, 1], coverOffset: [0, 0], centre: [0.5, 0.5], signature: [0, 0, 1, 1], focus: 0, aperture: 1, dolly: 0, radius: 8 } as const;
+  assert.equal(renderer.resize(800, 450), true);
+
+  for (let frame = 0; frame < 3; frame += 1) {
+    calls.length = 0;
+    assert.equal(renderer.resize(800, 450), true);
+    assert.equal(renderer.draw(textures, parameters), true);
+    assert.equal(calls.filter((name) => name === "getError").length, 1);
+    // Neither readbacks and waits, nor anything allocated by an equal frame.
+    assert.deepEqual(calls.filter((name) => /^(readPixels|finish|flush|fenceSync|clientWaitSync|checkFramebufferStatus|create|tex)/.test(name)), []);
+  }
+
+  // The size has not changed since the last valid frame.
+  state.error = 1;
+  assert.equal(renderer.draw(textures, parameters), false);
+  // A dead context reports its error once and then answers NO_ERROR.
+  state.error = 0;
+  state.lost = true;
+  assert.equal(renderer.draw(textures, parameters), false);
 });

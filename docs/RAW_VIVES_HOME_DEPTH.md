@@ -86,9 +86,25 @@ La base es siempre DOM y CSS. La capa no aparece, o desaparece, en estos casos:
 | Rasterizador por software (`failIfMajorPerformanceCaveat`) | `data-depth="off"` |
 | Shader que no compila, textura que falla o sale vacía | `data-depth="off"` |
 | Contexto perdido | Se ve el `<img>`; se recupera al restaurarse, hasta dos veces |
+| Fotograma con error GL o excepción, también al mismo tamaño | La capa se oculta en la misma tarea y queda en `data-depth="off"` |
 | Salir de la home | Se liberan texturas, programas y contextos |
 
 Sin la capa, la home es la de la 03B.3.
+
+## Validez durante la ejecución
+
+`data-depth="ready"` significa que los recursos están preparados, no que haya un
+fotograma válido. Eso lo decide cada dibujo: `draw()` pregunta `getError()` y
+`isContextLost()` al terminar, y solo si ambos responden bien se fija la opacidad.
+Si no, `fail()` la pone a 0 en la misma tarea, antes de que el navegador componga.
+
+- Un fallo libera texturas, programas y contexto. No hay reintentos hasta que se
+  vuelva a montar la home. Un contexto perdido es distinto: espera a restaurarse.
+- `getError()` hace esperar al hilo principal por el proceso de GPU, una vez por
+  fotograma dibujado; en reposo, en lectura o fuera de pantalla, ninguna. Una
+  consulta asíncrona (`fenceSync`) respondería cuando el fotograma ya se ha visto.
+- No se detecta lo que WebGL no comunica: un driver que pinta mal sin declarar
+  error, o un fallo del compositor. Tampoco se lee ningún píxel para comprobarlo.
 
 ## Integridad fotográfica
 

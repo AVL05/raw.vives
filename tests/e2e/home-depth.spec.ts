@@ -16,7 +16,8 @@ const allowSoftwareRendering = (page: Page) => page.addInitScript(() => {
 
 const collectErrors = (page: Page) => {
   const errors: string[] = [];
-  page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
+  // WebKit reports the GL errors that the tests inject as console errors.
+  page.on("console", (message) => { if (message.type() === "error" && !message.text().startsWith("WebGL: INVALID_")) errors.push(message.text()); });
   page.on("pageerror", (error) => errors.push(error.message));
   return errors;
 };
@@ -279,6 +280,154 @@ test("a failure while drawing hands the scene back to the photograph, for good",
   expect(after.created.Framebuffer).toBe(before.created.Framebuffer);
   await expect(layer(page, "nocturne")).toHaveCount(0);
   await expect(scene(page, "nocturne").locator("img")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+type Fault = "attachment" | "program" | "exception" | "context";
+type Faults = { fault: Fault | null; broken: number; exposed: number; lose?: WEBGL_lose_context };
+
+/**
+ * Breaks the frames of the nocturne on demand, without touching any size, and
+ * counts the broken ones that were still on show when their task ended, which
+ * is what the browser would have painted.
+ */
+const faults = (page: Page) => page.addInitScript(() => {
+  const state: Faults = { fault: null, broken: 0, exposed: 0 };
+  (window as unknown as { faults: Faults }).faults = state;
+  const { bindFramebuffer, framebufferTexture2D, drawArrays, useProgram } = WebGL2RenderingContext.prototype;
+  const active = (gl: WebGL2RenderingContext) => (gl.canvas as HTMLCanvasElement).closest?.('[data-composition="nocturne"]') ? state.fault : null;
+  const witness = (canvas: HTMLCanvasElement) => {
+    state.broken += 1;
+    queueMicrotask(() => { if (canvas.isConnected && canvas.style.opacity !== "0") state.exposed += 1; });
+  };
+  WebGL2RenderingContext.prototype.bindFramebuffer = function (target, framebuffer) {
+    bindFramebuffer.call(this, target, framebuffer);
+    if (framebuffer && active(this) === "attachment") framebufferTexture2D.call(this, target, this.COLOR_ATTACHMENT0, this.TEXTURE_2D, null, 0);
+  };
+  WebGL2RenderingContext.prototype.drawArrays = function (...args) {
+    const fault = active(this);
+    if (fault) {
+      witness(this.canvas as HTMLCanvasElement);
+      if (fault === "exception") throw new Error("draw");
+      if (fault === "context" && !this.isContextLost()) {
+        state.lose = this.getExtension("WEBGL_lose_context")!;
+        state.lose.loseContext();
+      }
+      if (fault === "program") {
+        // The worst case: the last pass leaves the canvas black.
+        if (this.getParameter(this.FRAMEBUFFER_BINDING) === null) this.clear(this.COLOR_BUFFER_BIT);
+        useProgram.call(this, null);
+      }
+    }
+    drawArrays.apply(this, args);
+  };
+});
+
+const setFault = (page: Page, fault: Fault | null) => page.evaluate((next) => { (window as unknown as { faults: Faults }).faults.fault = next; }, fault);
+const seen = (page: Page) => page.evaluate(() => {
+  const { broken, exposed } = (window as unknown as { faults: Faults }).faults;
+  return { broken, exposed };
+});
+
+/** The photograph alone at this position, as a reference. */
+async function withoutLayer(page: Page) {
+  const style = await page.addStyleTag({ content: ".rv-depth { visibility: hidden !important; }" });
+  const picture = await photograph(page, "nocturne").screenshot();
+  await style.evaluate((node) => (node as Element).remove());
+  return picture;
+}
+
+for (const fault of ["attachment", "program", "exception"] as const) {
+  test(`a valid layer that breaks at the same size never covers the photograph (${fault})`, async ({ page }) => {
+    const errors = collectErrors(page);
+    await allowSoftwareRendering(page);
+    await account(page);
+    await faults(page);
+    await open(page, "nocturne");
+    await ready(page, "nocturne");
+    await arrive(page, "nocturne", 0.54);
+    await expect.poll(() => opacity(page)).toBe(1);
+    // Past the entrance of the caption and the settling of the camera.
+    await page.waitForTimeout(1600);
+    const reference = await withoutLayer(page);
+    const size = await layer(page, "nocturne").evaluate((element) => [(element as HTMLCanvasElement).width, (element as HTMLCanvasElement).height]);
+    await arrive(page, "nocturne", 0.4);
+    await expect.poll(() => opacity(page)).toBe(1);
+    expect(await layer(page, "nocturne").evaluate((element) => [(element as HTMLCanvasElement).width, (element as HTMLCanvasElement).height])).toEqual(size);
+    const before = await ledger(page);
+
+    await setFault(page, fault);
+    await arrive(page, "nocturne", 0.54);
+    await expect.poll(async () => (await seen(page)).broken).toBeGreaterThan(0);
+    await page.waitForTimeout(1600);
+
+    // What is seen is the photograph, and it was never anything else.
+    const { step, share } = await difference(reference, await photograph(page, "nocturne").screenshot());
+    test.info().annotations.push({ type: "fault", description: `${fault}: ${step} level, ${(share * 100).toFixed(3)} %` });
+    expect(step).toBeLessThanOrEqual(noiseStep);
+    // The page scrolls away and back between both captures, so more pixels may
+    // round to the next level than in a still page (2.4 % in 3 of 90 runs).
+    expect(share).toBeLessThanOrEqual(0.05);
+    const { broken, exposed } = await seen(page);
+    expect(exposed).toBe(0);
+    await expect(scene(page, "nocturne")).toHaveAttribute("data-depth", "off");
+    await expect(layer(page, "nocturne")).toHaveCount(0);
+
+    // One failure is the last: no retries, and scrolling goes on.
+    for (const progress of [1, 0.4, 0.7]) {
+      await arrive(page, "nocturne", progress);
+      await page.waitForTimeout(100);
+    }
+    expect((await seen(page)).broken).toBe(broken);
+    const after = await ledger(page);
+    expect(after.created).toEqual(before.created);
+
+    // The other scene is not affected, and leaving releases everything.
+    await scene(page, "monumental").evaluate((element) => scrollTo(0, element.getBoundingClientRect().top + scrollY - innerHeight * 1.2));
+    await ready(page, "monumental");
+    await arrive(page, "monumental", 0.6);
+    await expect.poll(() => layer(page, "monumental").evaluate((element) => (element as HTMLElement).style.opacity)).toBe("1");
+    await setFault(page, null);
+    for (let visit = 0; visit < 3; visit += 1) {
+      await page.getByRole("navigation").getByRole("link", { name: "Archivo" }).first().click();
+      await expect(page).toHaveURL(/\/es\/archive/);
+      await expect(canvas(page)).toHaveCount(0);
+      expectReleased(await ledger(page));
+      await page.goBack();
+      await expect(page).toHaveURL(/\/es(#.*)?$/);
+      await expect(page.locator("#main-content[data-cine]")).toHaveCount(1);
+      // A new visit starts from scratch, and the layer works again.
+      await scene(page, "nocturne").evaluate((element) => scrollTo(0, element.getBoundingClientRect().top + scrollY - innerHeight * 2));
+      await ready(page, "nocturne");
+      await arrive(page, "nocturne", 0.4);
+      await expect.poll(() => layer(page, "nocturne").evaluate((element) => (element as HTMLElement).style.opacity)).toBe("1");
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+test("a context that dies in the middle of a frame is hidden at once and recovers", async ({ page }) => {
+  const errors = collectErrors(page);
+  await allowSoftwareRendering(page);
+  await faults(page);
+  await open(page, "nocturne");
+  await ready(page, "nocturne");
+  await arrive(page, "nocturne", 0.4);
+  await expect.poll(() => opacity(page)).toBe(1);
+
+  await setFault(page, "context");
+  await arrive(page, "nocturne", 0.54);
+  await expect.poll(async () => (await seen(page)).broken).toBeGreaterThan(0);
+  await expect.poll(() => opacity(page)).toBe(0);
+  await expect(scene(page, "nocturne")).not.toHaveAttribute("data-depth", /.+/);
+  expect((await seen(page)).exposed).toBe(0);
+
+  await setFault(page, null);
+  await page.evaluate(() => (window as unknown as { faults: Faults }).faults.lose!.restoreContext());
+  await ready(page, "nocturne");
+  await scene(page, "nocturne").evaluate((element) => scrollTo(0, element.getBoundingClientRect().top + scrollY - innerHeight * 2));
+  await arrive(page, "nocturne", 0.4);
+  await expect.poll(() => opacity(page)).toBe(1);
   expect(errors).toEqual([]);
 });
 
