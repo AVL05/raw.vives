@@ -276,7 +276,7 @@ export function PhotoViewer({ dictionary, galleryDictionary, trail, behind }: {
         </div>
       </div>
 
-      <aside id="behind-the-frame" className="rv-room__behind" aria-labelledby="behind-title">
+      <aside id="behind-the-frame" className="rv-room__behind" aria-labelledby="behind-title" data-scroll-pane>
         {behind}
       </aside>
       <p className="sr-only" role="status">{projecting ? dictionary.projectionHelp : ""}</p>
