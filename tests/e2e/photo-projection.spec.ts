@@ -242,6 +242,34 @@ test("reduced motion changes photograph and mode without a transition", async ({
   await expect(page.locator("html")).not.toHaveAttribute("data-used", "true");
 });
 
+// The page scrolls smoothly from a script, which must leave the wheel alone over
+// a pane with more to show, and take it back when the pane fits.
+for (const { height, scrolls } of [{ height: 600, scrolls: "pane" }, { height: 700, scrolls: "pane" }, { height: 900, scrolls: "page" }]) {
+  test(`the wheel over behind the frame moves the ${scrolls} in a window ${height} high`, async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height });
+    await open(page, "/es/photo/53");
+    await button(page, "Tras el encuadre").click();
+    const panel = page.locator("#behind-the-frame");
+    await expect(panel.getByRole("heading")).toBeFocused();
+    await expect(page.locator("html")).toHaveClass(/lenis/);
+    // While the pane opens, the transition lies over the page and takes the pointer.
+    await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length)).toBe(0);
+    const moved = () => panel.evaluate((pane) => ({ pane: pane.scrollTop > 0, page: window.scrollY > 0 }));
+    const box = (await panel.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, 200);
+    await expect.poll(moved).toEqual({ pane: scrolls === "pane", page: scrolls === "page" });
+    if (scrolls === "page") return;
+
+    const hidden = () => panel.evaluate((pane) => pane.scrollHeight - pane.clientHeight - pane.scrollTop);
+    await page.mouse.wheel(0, 600);
+    await expect.poll(hidden).toBeLessThanOrEqual(1);
+    await page.mouse.move(200, 300);
+    await page.mouse.wheel(0, 200);
+    await expect.poll(moved).toEqual({ pane: true, page: true });
+  });
+}
+
 test("without JavaScript the photograph, its facts and its neighbours are on the page", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();

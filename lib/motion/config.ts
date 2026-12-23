@@ -44,6 +44,10 @@ export const lenisOptions = {
   touchMultiplier: 1,
   anchors: { offset: -80 },
   autoRaf: false,
+  // A pane that does not fit scrolls itself; one that fits leaves the wheel to
+  // the page. Asked on each wheel, so it follows the size of the window.
+  prevent: (node: HTMLElement) =>
+    node.hasAttribute("data-scroll-pane") && node.scrollHeight > node.clientHeight,
 } as const;
 
 export function shouldShowMotionMarkers() {
