@@ -74,7 +74,7 @@ components:
 
 **RAW.VIVES** es el archivo fotográfico personal de Alex Vicente, publicado en español e inglés. La fotografía es una práctica creativa y una mirada autoral, **no** una oferta de sesiones profesionales ni una agencia. El objetivo principal es **explorar las fotografías**; después comprender series, visitar fichas, descubrir al autor y contactar para colaboración o permisos de uso.
 
-- Marca exacta: `raw.vives`, escrita en minúsculas y con punto. Descriptor: `Visual Archive`. Autor: Alex Vicente. `aleviclop.dev` es identidad de desarrollo relacionada, no una sustitución de marca.
+- Marca exacta: `raw.vives`, escrita en minúsculas y con punto. Sistema de identidad en la sección 13. Descriptor: `Visual Archive`. Autor: Alex Vicente. `aleviclop.dev` es identidad de desarrollo relacionada, no una sustitución de marca.
 - Material principal: fotografías reales del archivo, con sus metadatos, encuadres, autoría y licencias. No reemplazarlas por imágenes generadas, stock, renders ni fotografías ajenas sin aprobación.
 - Estilo: **cine de autor + archivo proyectado + exposición contemporánea**, oscuro, táctil, silencioso, inmersivo y humano. Evitar imitación directa de otros estudios y el falso lujo a base de efectos.
 - La interfaz acompaña y enmarca, como la luz de un proyector y las cartelas de una exposición; **la obra manda**.
@@ -346,3 +346,31 @@ Estos intervalos son **orientativos**, no valores ya implementados. Reutilizar `
 Sin ScrollTrigger en el hero (contrato de test).
 
 **Cursor:** el puntero nativo ya no se oculta (§10). La capa contextual solo añade el disco con etiqueta junto a la flecha.
+
+## 13 — Identidad: «Cinematic Signature» (diciembre de 2026)
+
+> Dirección aprobada por Alex en la Fase 05A. El kit para usos fuera de la web vive aparte (Brand Kit v1.0) y no forma parte del repositorio.
+
+**Wordmark.** `raw.vives` en Prata, siempre como texto en las páginas. Dos ajustes:
+
+| Uso | Token | Dónde |
+| --- | --- | --- |
+| Desde 160 px de ancho | `--brand-tracking-display` (−0,055 em) | Apertura E1 y pie |
+| De 72 a 160 px | `--brand-tracking-text` (−0,008 em, con 0,012 em más a cada lado del punto) | Cabecera y menú, mediante `WordmarkText` |
+
+La variante en dos líneas (`raw.` / `vives`) se reserva para formatos verticales, como la home móvil, que conserva su ajuste aprobado de −0,06 em. Donde no se puede cargar Prata, como la imagen de Open Graph, se usa el trazado de `lib/brand.ts`.
+
+**Símbolo.** `r.` aparece solo donde el nombre no cabe: favicon, iconos de dispositivo y avatar. No se usa dentro de la interfaz.
+
+- `public/favicon.svg` contiene dos dibujos: el de 16 px, ajustado a la retícula, entra por debajo de 24 px.
+- `public/favicon.ico` incluye 16, 32 y 48 px. `public/icons/` contiene los PNG y un maskable propio, con el símbolo al 36 % del ancho para que quede dentro de la zona segura.
+- Colores: marfil `#f1f0eb` sobre `#080808`.
+
+**Espacio de protección.** La altura de la «a»: 14 % del ancho en horizontal y 25 % en vertical. La firma integrada en las fotografías nunca se tapa.
+
+**Punto cromático.** Recurso opcional para tarjetas de título sobre negro, fuera de la web:
+
+- el color sale de una luz representativa de la fotografía;
+- necesita al menos 4,5:1 sobre negro y que el punto se distinga a tamaño pequeño;
+- si no funciona, el punto queda en crema `#fbf3e4`;
+- nunca sobre fotografía o papel, ni en la apertura E1.

@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
 
+import { wordmarkDataUri, wordmarkRatio } from "@/lib/brand";
+
 export const dynamic = "force-static";
 
 export const alt = "raw.vives — Visual Archive by Alex Vicente";
@@ -31,16 +33,7 @@ export default async function Image() {
           alignItems: "center",
         }}
       >
-        <h1
-          style={{
-            fontSize: "104px",
-            fontWeight: "400",
-            margin: 0,
-            letterSpacing: "-5px",
-          }}
-        >
-          raw.vives
-        </h1>
+        <img src={wordmarkDataUri("#f1f0eb")} width={520} height={Math.round(520 / wordmarkRatio)} />
         <div
           style={{
             width: "80px",

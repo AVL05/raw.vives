@@ -6,6 +6,7 @@ import { motionDistance, motionDuration, motionEase, motionStagger } from "@/lib
 import { accessibleDistance, accessibleDuration, accessibleStagger } from "@/lib/motion/accessible";
 import { gsap, useGSAP } from "@/lib/motion/gsap";
 import type { Locale, NavDictionary } from "@/types/dictionary";
+import { WordmarkText } from "@/components/ui/wordmark-text";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocationSnapshot } from "@/hooks/use-location-snapshot";
@@ -304,9 +305,7 @@ export function Navigation({
             className="inline-flex min-h-11 shrink-0 items-center"
             aria-label={`raw.vives — ${archiveName}`}
           >
-            <span className="font-serif text-xl leading-none tracking-[-0.025em] text-foreground transition-colors hover:text-accent sm:text-2xl">
-              raw.vives
-            </span>
+            <WordmarkText className="text-xl text-foreground transition-colors hover:text-accent sm:text-2xl" />
           </Link>
 
           <nav aria-label={navigationLabel} className="hidden items-center gap-6 lg:flex">
@@ -377,9 +376,7 @@ export function Navigation({
       >
         <Container className="flex min-h-[100svh] flex-col pb-8 pt-4">
           <div className="flex h-16 items-center justify-between">
-            <span className="font-serif text-xl tracking-[-0.025em] text-foreground">
-              raw.vives
-            </span>
+            <WordmarkText className="text-xl text-foreground" />
             <Magnetic>
               <button
                 autoFocus

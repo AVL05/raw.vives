@@ -62,6 +62,8 @@
   /* Typography */
   --font-display: var(--font-prata), Georgia, serif;
   --font-reading: var(--font-manrope), Arial, sans-serif;
+  --brand-tracking-display: -0.055em;
+  --brand-tracking-text: -0.008em;
   --font-technical: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --type-display-xl: clamp(3.35rem, 11vw, 10.5rem);
   --type-display-lg: clamp(2.75rem, 7vw, 7.25rem);
@@ -941,7 +943,7 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
     font-family: var(--font-display);
     font-size: var(--rv-sig-fs);
     font-weight: 400;
-    letter-spacing: -0.055em;
+    letter-spacing: var(--brand-tracking-display);
     line-height: 0.82;
     text-align: center;
     text-shadow: 0 0 0.6em rgb(120 50 0 / 28%);
@@ -1802,11 +1804,22 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
     text-decoration-color: var(--color-accent);
   }
 
+  /* The name below 160 px wide: opener, with air on both sides of the point. */
+  .rv-wordmark-text {
+    font-family: var(--font-display);
+    letter-spacing: var(--brand-tracking-text);
+    line-height: 1;
+  }
+
+  .rv-wordmark-text__point {
+    letter-spacing: calc(var(--brand-tracking-text) + 0.012em);
+  }
+
   .rv-footer-wordmark {
     color: var(--color-text);
     font-family: var(--font-display);
     font-size: clamp(3.25rem, 10vw, 9.5rem);
-    letter-spacing: -0.05em;
+    letter-spacing: var(--brand-tracking-display);
     line-height: 0.85;
   }
 }

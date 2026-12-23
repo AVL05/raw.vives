@@ -128,7 +128,7 @@ Manifest estático localizado como aplicación `raw.vives`, display standalone, 
 
 ## 32. Favicons
 
-SVG adaptativo y PNG 16, 32, 180, 192 y 512 generados desde la identidad existente.
+Símbolo `r.` sobre negro (DESIGN.md, 13): SVG con dibujo propio por debajo de 24 px, ICO 16/32/48, PNG 16, 32, 180, 192 y 512, y un 512 maskable con el símbolo dentro de la zona segura.
 
 ## 33. README
 
