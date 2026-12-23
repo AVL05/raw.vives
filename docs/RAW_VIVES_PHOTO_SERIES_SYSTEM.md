@@ -1,5 +1,17 @@
 # RAW.VIVES — Sistema de series fotográficas
 
+## 0. The Chapters (Fase 04B, vigente)
+
+La página de una serie sigue cinco actos con piezas compartidas: apertura, contexto, secuencia, cierre y siguiente capítulo. **Esta sección sustituye a las secciones 11, 13, 14, 15 y 16** en lo que se contradigan.
+
+- **Composición** (`lib/series/chapters.ts`): la proporción y el número de fotografías de cada bloque deciden la escena. Una apaisada es `take`; una vertical, `monolith`; una cuadrada, `print`; varias apaisadas, `panorama`; un grupo con alguna vertical, `scale`; el resto, `flight`.
+- **Aperturas**: `projection` (Oporto), `monument` (Piedra atlántica) y `encounter` (Pequeños encuentros). Se declaran con `opening`; sin él decide la forma de la portada.
+- **Luz**: cada bloque declara `light`, un tono oscuro tomado de sus fotografías. El fondo de la página adopta el de la escena en pantalla. Una prueba exige contraste 7:1 con el texto secundario.
+- **Añadir una fotografía o una serie**: basta con editar `photoIds` y `blocks` en `lib/series/config.ts`.
+- **Fotografías**: enteras, nunca más altas que la ventana ni mayores que su original, salvo la portada en escritorio (hasta 1,15×, el límite que ya tenía la página). El título no pisa la firma.
+- **Movimiento** (`lib/motion/chapter-choreography.ts`): ligado al scroll y aplicado solo al plano interior, así que un salto o un retorno siempre encuentra la fotografía completa y el ancla no se desplaza. Se desactiva con movimiento reducido o colores forzados. Sin WebGL.
+- **Estilos**: `app/series.css`. Por debajo de 900 px, y en móviles apaisados, hay composiciones propias.
+
 ## 1. Objetivo
 
 Fase 13.3 conecta fotografías reales en secuencias editoriales breves sin alterar el catálogo de 30 obras. Las series crean continuidad entre home, índice, detalle y archivo, conservan URLs directas y reutilizan el motion de Fase 13.2.
