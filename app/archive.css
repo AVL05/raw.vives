@@ -313,7 +313,7 @@
     font-size: 0.875rem;
   }
 
-  @media (max-width: 767px) {
+  @media (width < 768px) {
     /* Off frames leave the strip: the lit ones would be out of sight. */
     .rv-table__frame[data-lit="false"] {
       display: none;
@@ -464,7 +464,7 @@
 
   /* Phones: the lead leaves the margins, pairs of tall or square photographs
      share the width at two heights, a second landscape steps in. */
-  @media (max-width: 767px) {
+  @media (width < 768px) {
     [data-spread="lead"] .rv-print__link {
       margin-inline: calc(var(--layout-gutter) * -1);
     }

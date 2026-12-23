@@ -64,7 +64,7 @@ Cloudflare distribuye assets; no hay un segundo CDN ni transformación remota de
 
 ## 16. Imágenes
 
-Sharp genera originales web, 400/800/1200 WebP+AVIF, dimensiones y placeholders. `next/image` usa el loader propio.
+Sharp genera originales web, 400/800/1200 WebP+AVIF, 160/240/640/1600 solo WebP, dimensiones y placeholders. `next/image` usa el loader propio, cuyos anchos coinciden con los archivos reales. Ninguna página solicita AVIF: se conserva en el repositorio y se retira de `out/`.
 
 ## 17. Analítica
 

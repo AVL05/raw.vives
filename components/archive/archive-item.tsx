@@ -14,13 +14,6 @@ import { type CSSProperties, useState } from "react";
 
 const fallbackImage = "/photos/optimized/800/1.webp";
 
-const sizesByVariant = {
-  lead: "(max-width: 767px) 100vw, 92vw",
-  duo: "(max-width: 767px) 92vw, 54vw",
-  strip: "(max-width: 767px) 92vw, 32vw",
-  solo: "(max-width: 767px) 92vw, 46vw",
-} as const;
-
 /** Where the visit started, so the photograph can bring the visitor back. */
 export function rememberArchiveVisit({
   photoId,
@@ -44,6 +37,8 @@ export function rememberArchiveVisit({
 export function ArchiveItem({
   photo,
   placement,
+  sizes,
+  first = false,
   locale,
   state,
   dictionary,
@@ -51,6 +46,9 @@ export function ArchiveItem({
 }: {
   photo: ArchivePhoto;
   placement: ArchivePlacement;
+  sizes: string;
+  /** On a phone this print is already in the first window. */
+  first?: boolean;
   locale: Locale;
   state: ArchiveState;
   dictionary: GalleryDictionary;
@@ -60,6 +58,7 @@ export function ArchiveItem({
   const [imageFailed, setImageFailed] = useState(false);
   const rawSeries = getSeriesForPhoto(photo.id);
   const series = rawSeries ? getLocalizedSeries(rawSeries, locale) : null;
+  const place = String(photo.curatedIndex + 1).padStart(2, "0");
   const href = `/${locale}/photo/${photo.id}${serializeArchiveState(state)}`;
 
   return (
@@ -85,7 +84,6 @@ export function ArchiveItem({
         className="rv-print__link"
         data-press-feedback
         {...getCursorTargetAttributes({ type: "view", contrast: "dark" })}
-        aria-label={`${photo.title}, ${dictionary.categories[photo.category]}, ${photo.year}`}
       >
         <figure>
           <div className="rv-print__media">
@@ -94,9 +92,10 @@ export function ArchiveItem({
                 src={source}
                 alt={photo.alt || photo.description || photo.title}
                 fill
-                loading="lazy"
+                loading={first ? "eager" : "lazy"}
+                fetchPriority={first ? "high" : undefined}
                 decoding="async"
-                sizes={sizesByVariant[placement.variant]}
+                sizes={sizes}
                 placeholder={photo.blurDataURL && source === photo.src ? "blur" : undefined}
                 blurDataURL={photo.blurDataURL}
                 onError={() => {
@@ -109,7 +108,7 @@ export function ArchiveItem({
             )}
           </div>
           <figcaption className="rv-print__caption">
-            <span className="rv-print__place">{String(photo.curatedIndex + 1).padStart(2, "0")}</span>
+            <span className="rv-print__place">{place}</span>
             <h3 className="rv-print__title">{photo.title}</h3>
             <p className="rv-print__meta">
               <span>{dictionary.categories[photo.category]}</span>

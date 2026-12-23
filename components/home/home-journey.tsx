@@ -9,11 +9,13 @@ import type { CSSProperties } from "react";
 // How each composition asks for its photograph. `sizes` follows the layout in
 // app/home-acts.css; `position` is the focal point where the box crops.
 const sceneMedia: Record<JourneyComposition, { sizes: string; position?: string }> = {
-  framed: { sizes: "(max-width: 899px) 92vw, 70vw" },
-  vertical: { sizes: "(max-width: 899px) 78vw, 36vw" },
-  intimate: { sizes: "(max-width: 899px) 78vw, 512px" },
-  monumental: { sizes: "100vw", position: "72% 55%" },
-  nocturne: { sizes: "(max-width: 899px) 100vw, 88vw" },
+  framed: { sizes: "(width < 900px) 92vw, min(70vw, 1008px)" },
+  vertical: { sizes: "(width < 900px) 78vw, min(38vw, 547px)" },
+  intimate: { sizes: "(width < 900px) 90vw, 512px" },
+  // On a wide window the graphics layer paints these two at 1.5 pixels per CSS
+  // pixel from the file chosen here, so they ask for that much.
+  monumental: { sizes: "(width < 900px) 100vw, 150vw", position: "72% 55%" },
+  nocturne: { sizes: "(width < 900px) 100vw, min(120vw, 1760px)" },
 };
 
 // The sides each composition opens from (see lib/motion/home-choreography.ts).

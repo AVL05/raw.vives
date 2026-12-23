@@ -1,3 +1,7 @@
+// The files that exist, besides the published original. `next.config.mjs` offers
+// the browser exactly these widths, so what it picks is what it downloads.
+export const imageVariantWidths = [160, 240, 400, 640, 800, 1200, 1600] as const;
+
 export default function imageLoader({ src, width }: { src: string; width: number }) {
   // If the src is already a full URL or doesn't start with / (except for public assets), return as is
   if (src.startsWith('http') || !src.startsWith('/')) return src;
@@ -9,12 +13,9 @@ export default function imageLoader({ src, width }: { src: string; width: number
   // If it's not a webp/jpg/png, return as is (e.g. svg)
   if (!/\.(jpe?g|png|webp|avif)$/i.test(fileName)) return src;
 
-  // Map Next.js requested width to our pre-generated sizes
-  if (width <= 400) return `/photos/optimized/400/${fileName}`;
-  if (width <= 800) return `/photos/optimized/800/${fileName}`;
-  if (width <= 1200) return `/photos/optimized/1200/${fileName}`;
-
-  return `/photos/optimized/original/${fileName}`;
+  // Map Next.js requested width to the smallest file that covers it
+  const variant = imageVariantWidths.find((candidate) => width <= candidate) ?? "original";
+  return `/photos/optimized/${variant}/${fileName}`;
 }
 
 export { imageLoader };

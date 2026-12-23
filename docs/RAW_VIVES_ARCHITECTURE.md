@@ -105,7 +105,7 @@ metadatos 30 y 2022–2025 se derivan de `photos` y no se duplican en JSX.
 3. Añadir una entrada a `photos` en `lib/gallery-data.ts` con `image: "/{id}.webp"`.
 4. Usar una categoría incluida en `PhotoCategory` y `categories`.
 5. Ejecutar `pnpm optimize-images`.
-6. Confirmar ocho derivados: WebP y AVIF en 400, 800, 1200 y original.
+6. Confirmar doce derivados: WebP en 160, 240, 400, 640, 800, 1200, 1600 y original, y AVIF en 400, 800, 1200 y original.
 7. Verificar que `lib/images-data.json` contiene dimensiones, blur y el mismo ID.
 8. Ejecutar `pnpm typecheck`, `pnpm lint` y `pnpm build`.
 9. Abrir la tarjeta, lightbox, ficha y navegación anterior/siguiente en ambos idiomas.

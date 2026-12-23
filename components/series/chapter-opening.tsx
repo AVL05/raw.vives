@@ -7,9 +7,9 @@ import type { SeriesDictionary } from "@/types/dictionary";
 import { Fragment } from "react";
 
 const openingSizes: Record<Opening, string> = {
-  projection: "(max-width: 899px) 100vw, 80vw",
-  monument: "(max-width: 899px) 100vw, 78vw",
-  encounter: "(max-width: 899px) 80vw, 40vw",
+  projection: "(width < 900px) 100vw, 80vw",
+  monument: "(width < 900px) 100vw, 78vw",
+  encounter: "(width < 900px) 80vw, 40vw",
 };
 
 // Act I. The same three elements, title, photograph and page, stand in a

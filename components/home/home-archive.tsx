@@ -4,6 +4,7 @@ import { HomePhotoLink } from "@/components/home/home-photo-link";
 import { Container } from "@/components/ui/layout";
 import { defaultArchiveState } from "@/lib/archive/types";
 import { serializeArchiveState } from "@/lib/archive/url";
+import { homeTableSizes } from "@/lib/images/sizes";
 import type { HomeActsData } from "@/lib/home/acts";
 import type { ArchiveSummary } from "@/lib/home/selectors";
 import { archivePageHref } from "@/lib/routes";
@@ -81,7 +82,7 @@ export function HomeArchive({
                 label={`${padAct(index + 1)}. ${photo.title}, ${gallery.categories[photo.category]}, ${photo.year}`}
                 className="rv-sheet-frame group"
               >
-                <ActPhoto photo={photo} sizes="(max-width: 767px) 34vw, 14vw" />
+                <ActPhoto photo={photo} sizes={homeTableSizes(photo)} />
                 <span aria-hidden="true" className="rv-sheet-frame__number">{padAct(index + 1)}</span>
                 <span aria-hidden="true" className="rv-sheet-frame__cap">{photo.title}</span>
               </HomePhotoLink>

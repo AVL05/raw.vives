@@ -4,12 +4,12 @@ import { composeScene, tallestIndex, type SceneComposition } from "@/lib/series/
 import type { ReactNode } from "react";
 
 const sceneSizes: Record<SceneComposition, string> = {
-  take: "(max-width: 899px) 100vw, 72vw",
-  monolith: "(max-width: 899px) 100vw, 40vw",
-  print: "(max-width: 899px) 80vw, 45vw",
-  panorama: "(max-width: 899px) 100vw, 52vw",
-  scale: "(max-width: 899px) 100vw, 40vw",
-  flight: "(max-width: 899px) 86vw, 45vw",
+  take: "(width < 900px) 100vw, 72vw",
+  monolith: "(width < 900px) 100vw, 44vw",
+  print: "(width < 900px) 80vw, 45vw",
+  panorama: "(width < 900px) 100vw, 52vw",
+  scale: "(width < 900px) 100vw, 44vw",
+  flight: "(width < 900px) 86vw, 45vw",
 };
 
 // Act III, one scene. `children` is the closing text when the scene is the last.

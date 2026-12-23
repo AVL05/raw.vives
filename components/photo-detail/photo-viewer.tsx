@@ -214,6 +214,7 @@ export function PhotoViewer({ dictionary, galleryDictionary, trail, behind }: {
               alt={current.alt || current.description}
               fill
               priority
+              fetchPriority="high"
               draggable={false}
               sizes={stageSizes(current)}
               placeholder={current.blurDataURL ? "blur" : undefined}

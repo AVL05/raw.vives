@@ -3,6 +3,7 @@
 import { rememberArchiveVisit } from "@/components/archive/archive-item";
 import type { ArchivePhoto, ArchiveState } from "@/lib/archive/types";
 import { serializeArchiveState } from "@/lib/archive/url";
+import { archiveTableSizes } from "@/lib/images/sizes";
 import type { GalleryDictionary, Locale } from "@/types/dictionary";
 import Image from "next/image";
 import Link from "next/link";
@@ -42,7 +43,7 @@ const Frame = memo(function Frame({
           alt=""
           width={photo.width}
           height={photo.height}
-          sizes="8rem"
+          sizes={archiveTableSizes(photo)}
           loading="lazy"
           decoding="async"
           fetchPriority="low"

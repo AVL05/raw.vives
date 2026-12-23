@@ -49,7 +49,7 @@ export function HomeIdentity({
           <h2 id="identity-title" className="rv-id__title">
             <span data-cine="phrase">{words.slice(0, cut).join(" ")}</span>{" "}
             <span className="rv-id__inset" aria-hidden="true" data-photo-plane-inline={inset.id}>
-              <ActPhoto photo={inset} decorative sizes="(max-width: 899px) 40vw, 18vw" position="50% 62%" className="rv-id__inset-photo" />
+              <ActPhoto photo={inset} decorative sizes="(width < 900px) 40vw, min(18vw, 260px)" position="50% 62%" className="rv-id__inset-photo" />
             </span>{" "}
             <span data-cine="phrase">{words.slice(cut).join(" ")}</span>
           </h2>
@@ -75,7 +75,7 @@ export function HomeIdentity({
                 label={`${portrait.title}, ${gallery.categories[portrait.category]}, ${portrait.year}`}
                 className="rv-id__plate-link"
               >
-                <ActPhoto photo={portrait} sizes="(max-width: 899px) 66vw, 30vw" position="50% 40%" />
+                <ActPhoto photo={portrait} sizes="(width < 900px) 66vw, min(31vw, 446px)" position="50% 40%" />
               </HomePhotoLink>
               <figcaption className="rv-slate">
                 <span>{portrait.title}</span><span aria-hidden="true" className="rv-slate__rule" /><span>{portrait.year}</span>

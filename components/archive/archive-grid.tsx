@@ -4,6 +4,7 @@ import { ArchiveItem } from "@/components/archive/archive-item";
 import { useArchivePhotoMotion } from "@/hooks/use-archive-photo-motion";
 import { composeArchive } from "@/lib/archive/composition";
 import type { ArchivePhoto, ArchiveState } from "@/lib/archive/types";
+import { archivePrintSizes } from "@/lib/images/sizes";
 import type { GalleryDictionary, Locale } from "@/types/dictionary";
 import { useMemo, useRef } from "react";
 
@@ -41,11 +42,13 @@ export function ArchiveGrid({
           data-spread={spread.variant}
           data-paired={spread.variant === "duo" && spread.items.every(({ photo }) => photo.width / photo.height < 1.2) ? "" : undefined}
         >
-          {spread.items.map(({ photo, placement }) => (
+          {spread.items.map(({ photo, placement, index }) => (
             <ArchiveItem
               key={photo.id}
               photo={photo}
               placement={placement}
+              sizes={archivePrintSizes(photo, placement, spread.items.map((item) => item.photo))}
+              first={index === 0}
               locale={locale}
               state={state}
               dictionary={dictionary}

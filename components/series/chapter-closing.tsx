@@ -45,7 +45,7 @@ export function NextChapter({ locale, dictionary, series, cover, light }: {
           <span aria-hidden="true" className="rv-next__cue">{dictionary.openSeries}<ArrowRight className="size-4" /></span>
         </div>
         <div className="rv-next__media" data-chapter-media style={{ "--r": cover.width / cover.height, "--w": `${cover.width}px` } as CSSProperties}>
-          <Image src={cover.src} alt="" fill sizes="(max-width: 899px) 100vw, 45vw" />
+          <Image src={cover.src} alt="" fill sizes="(width < 900px) 100vw, 45vw" />
         </div>
       </Link>
     </section>

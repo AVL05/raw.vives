@@ -285,7 +285,7 @@
   }
 
   /* --- Phone: the thumb reaches everything ----------------------------------- */
-  @media (max-width: 767px) and (orientation: portrait) {
+  @media (width < 768px) and (orientation: portrait) {
     .rv-room {
       grid-template: "trail" auto "label" auto "stage" minmax(0, 1fr) "foot" auto / minmax(0, 1fr);
     }

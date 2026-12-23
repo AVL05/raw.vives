@@ -51,6 +51,7 @@ export function ChapterFrame({ photo, context, sizes, role, priority = false }: 
               alt={photo.alt || photo.description}
               fill
               priority={priority}
+              fetchPriority={priority ? "high" : undefined}
               loading={priority ? undefined : "lazy"}
               sizes={sizes}
             />

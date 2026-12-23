@@ -19,6 +19,11 @@ export type HomeChapterEntry = {
 };
 
 const ratio = (photo: NarrativePhoto) => ({ "--r": photo.width / photo.height }) as CSSProperties;
+/** Frames of the intimate row share one height, so the width follows the proportion. */
+const rowSizes = (photo: NarrativePhoto) => {
+  const r = photo.width / photo.height;
+  return `(width < 900px) ${Math.ceil(53 * r)}vw, min(${Math.ceil(30 * r)}vw, ${Math.ceil(432 * r)}px)`;
+};
 
 // Act IV · The Chapters. The published series as chapters of one story, each
 // with its own composition instead of one card repeated three times:
@@ -134,11 +139,11 @@ function ChapterBody({ series, frames, composition, index, home, locale }: {
   if (composition === "mosaic") {
     return (
       <>
-        {frame(cover, "cover", "(max-width: 899px) 92vw, 62vw")}
-        {frame(rest[0], "a", "(max-width: 899px) 46vw, 28vw")}
+        {frame(cover, "cover", "(width < 900px) 92vw, min(62vw, 893px)")}
+        {frame(rest[0], "a", "(width < 900px) 53vw, min(30vw, 432px)")}
         {text}
-        {frame(rest[1], "b", "(max-width: 899px) 46vw, 24vw")}
-        {frame(rest[2], "c", "(max-width: 899px) 46vw, 24vw")}
+        {frame(rest[1], "b", "(width < 900px) 46vw, min(24vw, 346px)")}
+        {frame(rest[2], "c", "(width < 900px) 46vw, min(24vw, 346px)")}
       </>
     );
   }
@@ -148,7 +153,7 @@ function ChapterBody({ series, frames, composition, index, home, locale }: {
       <>
         {text}
         <div className="rv-chap__row">
-          {[cover, ...rest].slice(0, 3).map((photo, slot) => frame(photo, String(slot + 1), "(max-width: 899px) 46vw, 26vw"))}
+          {[cover, ...rest].slice(0, 3).map((photo, slot) => frame(photo, String(slot + 1), rowSizes(photo)))}
         </div>
       </>
     );
@@ -158,11 +163,11 @@ function ChapterBody({ series, frames, composition, index, home, locale }: {
     <>
       {text}
       <div className="rv-chap__stage">
-        {frame(cover, "cover", "(max-width: 899px) 92vw, 58vw", true)}
+        {frame(cover, "cover", "(width < 900px) 92vw, min(58vw, 835px)", true)}
         <div className="rv-chap__row">
           {rest.slice(0, 4).map((photo) => (
             <div key={photo.id} className="rv-chap__thumb" style={ratio(photo)}>
-              <ActPhoto photo={photo} decorative sizes="(max-width: 899px) 24vw, 14vw" />
+              <ActPhoto photo={photo} decorative sizes="(width < 900px) 26vw, min(15vw, 216px)" />
             </div>
           ))}
         </div>
