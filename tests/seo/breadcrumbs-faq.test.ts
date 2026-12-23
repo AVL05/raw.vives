@@ -41,7 +41,7 @@ test("photo detail keeps visual crumbs and BreadcrumbList schema in sync", () =>
 
 test("series detail renders matching visual and structured breadcrumbs", () => {
   const seriesPage = read("components/series/series-page.tsx");
-  assert.match(seriesPage, /<Breadcrumbs/);
+  assert.match(read("components/series/chapter-opening.tsx"), /<Breadcrumbs/);
   assert.match(seriesPage, /breadcrumbLabel/);
   const route = read("app/[locale]/series/[slug]/page.tsx");
   assert.match(route, /breadcrumbLabel=\{dictionary\.nav\.breadcrumb\}/);

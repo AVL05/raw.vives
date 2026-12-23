@@ -3,7 +3,7 @@
 import { buildArchivePhotos } from "@/lib/archive/selectors";
 import { defaultArchiveState, type ArchivePhoto, type ArchiveState } from "@/lib/archive/types";
 import { parseArchiveSearch, serializeArchiveState } from "@/lib/archive/url";
-import { readArchiveContext, readPhotoReturn, resolvePhotoReturnHref, saveArchiveContext } from "@/lib/archive/context";
+import { arriveAtPhoto, movePhotoVisit, resolvePhotoReturnHref } from "@/lib/archive/context";
 import { archivePageHref } from "@/lib/routes";
 import { categories } from "@/lib/gallery-data";
 import { getPhotoDetailHref, resolvePhotoNavigation, selectRelatedPhotos } from "@/lib/photo-detail/selectors";
@@ -62,28 +62,40 @@ export function PhotoDetailContextProvider({ children, locale, currentId, images
     }
     setState(parsed);
     setSeriesSlug(validSeries?.slug ?? null);
+    // After the address is settled: the mark goes on this very entry.
+    const visit = arriveAtPhoto(locale, currentId);
+    // A page revived from the back/forward cache does not mount again.
+    const revived = (event: PageTransitionEvent) => { if (event.persisted) arriveAtPhoto(locale, currentId); };
+    // A fragment, such as the skip link, opens another entry of the same visit.
+    const { pathname } = window.location;
+    const rejoin = () => {
+      if (!visit || window.location.pathname !== pathname) return;
+      movePhotoVisit(locale, currentId, visit.returnHref);
+      arriveAtPhoto(locale, currentId);
+    };
+    window.addEventListener("hashchange", rejoin);
+    window.addEventListener("pageshow", revived);
+    const leave = () => {
+      window.removeEventListener("hashchange", rejoin);
+      window.removeEventListener("pageshow", revived);
+    };
     if (validSeries) {
       setReturnHref(getSeriesReturnHref(locale, validSeries.slug, currentId));
-      return;
+      return leave;
     }
-    const saved = readArchiveContext(locale, currentId);
-    const stored = readPhotoReturn(locale, currentId);
     setReturnHref(resolvePhotoReturnHref({
       seriesHref: null,
-      storedHref: stored?.returnHref ?? saved?.archiveHref ?? null,
+      storedHref: visit?.returnHref ?? null,
       fallbackHref: `${archivePageHref(locale)}${serializeArchiveState(parsed)}`,
     }));
+    return leave;
   }, [currentId, locale, years]);
 
   const navigation = useMemo(() => resolvePhotoNavigation(photos, currentId, state, seriesSlug), [currentId, photos, seriesSlug, state]);
   const current = photos.find((photo) => photo.id === currentId) || photos[0];
   const hrefFor = useCallback((id: number) => getPhotoDetailHref(locale, id, state, seriesSlug), [locale, seriesSlug, state]);
-  const preserveContext = useCallback((id: number) => {
-    if (seriesSlug) return;
-    const saved = readArchiveContext(locale);
-    if (!saved) return;
-    saveArchiveContext({ ...saved, photoId: id, state, savedAt: Date.now() });
-  }, [locale, seriesSlug, state]);
+  // Call before leaving for another photograph.
+  const preserveContext = useCallback((id: number) => movePhotoVisit(locale, id, returnHref), [locale, returnHref]);
 
   if (!current) return null;
   const membership = getSeriesForPhoto(currentId);

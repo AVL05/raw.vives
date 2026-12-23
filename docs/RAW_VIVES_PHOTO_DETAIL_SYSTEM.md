@@ -4,6 +4,23 @@ Referencia de la Fase 7 para `/{locale}/photo/{id}`. La ficha convierte cada
 fotografía en una pieza editorial autónoma sin romper el archivo, la exportación
 estática ni las rutas públicas. Comparador RAW/final, cursor y WebGL quedan fuera.
 
+## 0. The Projection (Fase 04C, vigente)
+
+La ficha es una sala con una fotografía. **Esta sección sustituye a las secciones 4, 7, 8, 12, 15, 18, 22 y 24–26** en lo que se contradigan.
+
+- **Tres modos, un escenario** (`photo-viewer.tsx`, `app/projection.css`). *Gallery*: fotografía, cartela y controles en la primera pantalla. *Pure Projection*: la fotografía cubre la ventana, en pantalla completa nativa si existe. *Behind the Frame* (`photo-behind.tsx`): la cartela se abre al lado o, en móvil, debajo.
+- **Estado** (`viewer-state.ts`): el modo se conserva al pasar de fotografía dentro de la pestaña. Un enlace directo abre siempre en *Gallery*.
+- **Tamaño**: siempre entera. En *Gallery* nunca supera los píxeles de su archivo; en proyección, hasta 1,25×.
+- **Zoom** (`zoom.ts`, `use-photo-zoom.ts`): llega a un píxel del archivo por píxel CSS (100 %) y no más. Si no hay detalle que ganar, el control no aparece. El original se descarga solo al ampliar y si la variante en pantalla no lo es ya.
+- **Gestos**: pellizco, doble toque y arrastre; con la fotografía ajustada, un deslizamiento horizontal cambia de obra. Si la página está ampliada por el navegador, el escenario cede los gestos. `Ctrl` + rueda nunca se intercepta.
+- **Teclado**: `←` `→` cambian de fotografía o recorren la ampliada. `+`, `−` y `0` solo responden con el escenario enfocado (WCAG 2.1.4). `Escape` deshace un paso: zoom, proyección, cartela.
+- **Navegación**: anterior y siguiente son enlaces reales. Enlace, teclado y gesto pasan por la misma función `go`, que guarda contexto y retorno.
+- **Una visita, un origen** (`lib/archive/context.ts`): `movePhotoVisit()` acompaña cada cambio de fotografía por un enlace del sitio y `arriveAtPhoto()` marca la entrada del historial (`history.state`). Atrás, Adelante y la recarga recuperan esa marca; una URL abierta por su cuenta no la tiene y empieza otra visita, aunque la fotografía ya se hubiera visto. `carryPhotoVisit()` traslada el origen al cambiar de idioma. Al volver, el foco va a la última fotografía vista o, si no está cargada en el archivo o en ese acto de la home, a la que se abrió.
+- **Transiciones** (`viewer-transition.ts`): View Transitions de 260–320 ms. La fotografía saliente permanece hasta que la entrante está decodificada (450 ms como máximo). Sin soporte o con movimiento reducido, el cambio es inmediato.
+- **Precarga**: solo anterior y siguiente, después de la actual; se omite con ahorro de datos o conexión 2G/3G.
+- **Datos técnicos**: `getTechnicalData()` lista lo que contiene el archivo. Un dato ausente no tiene fila; la localización solo aparece si la declara la serie.
+- **Sin JavaScript**: fotografía, cartela completa, anterior, siguiente y retorno están en la página.
+
 ## 1. Objetivo
 
 Publicar 30 obras en ES/EN con imagen protagonista, lectura editorial,
@@ -70,8 +87,8 @@ en canonical.
 
 ## 12. EXIF
 
-`getAvailableExif()` acepta solo valores reales de cámara, objetivo, apertura,
-obturación, ISO y focal. Con cero registros útiles actuales, la sección se omite.
+`getTechnicalData()` acepta solo valores reales de cámara, objetivo, apertura,
+obturación e ISO. Con cero registros útiles actuales, la sección se omite.
 Para añadirlos se ejecuta `pnpm optimize-images`; nunca se escriben a mano.
 
 ## 13. Navegación contextual

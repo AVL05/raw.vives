@@ -1,7 +1,7 @@
 import { developerUrl, instagramUrl } from "@/lib/site-config";
 import type { AboutDictionary, Locale } from "@/types/dictionary";
 
-// Personal bio column: role, short texts, location and secondary links.
+// Personal bio column: role, short texts and secondary links.
 // Used on Home (#about) and reusable for a future /about page.
 export function AboutBio({
   about,
@@ -18,9 +18,13 @@ export function AboutBio({
       <p className="mt-5 max-w-md text-sm leading-7 text-[var(--color-text-secondary)] md:text-base">
         {about.body}
       </p>
-      <p className="mt-5 max-w-md text-sm leading-7 text-[var(--color-text-muted)] md:text-base">
+      <p className="mt-5 max-w-md text-sm leading-7 text-[var(--color-text-secondary)] md:text-base">
         {about.body2}
       </p>
+      <p className="mt-5 max-w-md text-sm leading-7 text-[var(--color-text-secondary)] md:text-base">
+        {about.body3}
+      </p>
+      <p className="mt-6 font-serif text-xl leading-tight text-foreground">Alex Vicente</p>
       <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
         <a
           href={instagramUrl}
@@ -43,7 +47,6 @@ export function AboutBio({
           <span className="sr-only"> {externalNote}</span>
         </a>
       </div>
-      <p className="rv-meta mt-8">{about.location}</p>
     </div>
   );
 }

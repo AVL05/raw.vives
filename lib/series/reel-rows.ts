@@ -145,5 +145,5 @@ export function planReel(ratios: readonly number[]): ReelPlan {
 
 export function reelSizes(plan: ReelPlan, index: number) {
   const { sm, md, lg, xl } = plan.viewportShare;
-  return `(max-width: 479px) ${sm[index]}vw, (max-width: 767px) ${md[index]}vw, (max-width: 1023px) ${lg[index]}vw, min(${xl[index]}vw, ${Math.ceil((xl[index] / 100) * REEL_LAYOUTS.xl.range[1])}px)`;
+  return `(width < 480px) ${sm[index]}vw, (width < 768px) ${md[index]}vw, (width < 1024px) ${lg[index]}vw, min(${xl[index]}vw, ${Math.ceil((xl[index] / 100) * REEL_LAYOUTS.xl.range[1])}px)`;
 }

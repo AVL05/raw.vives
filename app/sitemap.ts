@@ -99,6 +99,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     for (const photo of photos) {
       sitemapEntries.push({
         url: `${siteUrl}/${locale}/photo/${photo.id}`,
+        images: [`${siteUrl}/photos/optimized/original/${photo.id}.webp`],
         changeFrequency: 'monthly',
         priority: 0.6,
         alternates: {

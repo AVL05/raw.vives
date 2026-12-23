@@ -1,4 +1,4 @@
-import { socialImage } from "@/lib/site-config";
+import { homeShareCard } from "@/lib/share-cards";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/components/footer";
@@ -28,17 +28,17 @@ export async function generateMetadata({
     alternates: {
       canonical,
       languages: {
-        "es-ES": "/es/privacidad",
-        "en-US": "/en/privacidad",
+        es: "/es/privacidad",
+        en: "/en/privacidad",
         "x-default": "/en/privacidad",
       },
     },
-    openGraph: { locale: locale === "es" ? "es_ES" : "en_US", url: canonical, images: [socialImage] },
+    openGraph: { locale: locale === "es" ? "es_ES" : "en_US", url: canonical, images: [homeShareCard(locale)] },
     twitter: {
       card: "summary_large_image",
       title: locale === "es" ? "Privacidad | raw.vives" : "Privacy | raw.vives",
       description: locale === "es" ? "Cómo raw.vives trata los datos de navegación y de los formularios." : "How raw.vives handles browsing and form data.",
-      images: [socialImage.url],
+      images: [homeShareCard(locale)],
     },
     robots: { index: false, follow: true },
   };

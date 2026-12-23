@@ -114,6 +114,9 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
+      // Right after a navigation Lenis still holds the height of the page before,
+      // and would cut any position deeper than that.
+      lenisRef.current.resize();
       lenisRef.current.scrollTo(
         target,
         typeof target === "number" ? { immediate: options?.immediate } : { offset: -80, immediate: options?.immediate },

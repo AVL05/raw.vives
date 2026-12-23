@@ -16,18 +16,19 @@ test("home experience keeps the required editorial order without redundant secti
   assert.deepEqual(validateHomeExperience(homeCuration), []);
   assert.deepEqual(homeExperienceConfig.sectionOrder, [
     "hero",
+    "identity",
     "selectedWork",
     "series",
     "archive",
-    "manifesto",
+    "author",
     "contact",
+    "closing",
   ]);
   assert.equal(new Set(homeExperienceConfig.sectionOrder).size, homeExperienceConfig.sectionOrder.length);
-  assert.ok(!homeExperienceConfig.sectionOrder.includes("visualChapters"));
-  assert.ok(!homeExperienceConfig.sectionOrder.includes("closing"));
-  assert.ok(!homeExperienceConfig.sectionOrder.includes("featuredStory"));
+  assert.ok(!(homeExperienceConfig.sectionOrder as readonly string[]).includes("visualChapters"));
+  assert.ok(!(homeExperienceConfig.sectionOrder as readonly string[]).includes("featuredStory"));
   assert.equal(homeExperienceConfig.showArchivePreview, true);
-  assert.deepEqual(getHomeSectionPosition("series"), { current: 3, total: 6 });
+  assert.deepEqual(getHomeSectionPosition("series"), { current: 4, total: 8 });
 });
 
 test("Selected Work is limited to four photographs outside published series", () => {
@@ -63,8 +64,8 @@ test("public microcopy stays concise and localized", () => {
   assert.equal(en.home.featured.label, "Featured photograph");
   assert.match(es.hero.description, /afición/);
   assert.match(en.hero.description, /hobby/);
-  assert.match(es.about.role, /afición/);
-  assert.match(en.about.role, /hobby/);
+  assert.match(es.about.role, /^Narrativa visual$/);
+  assert.match(en.about.role, /^Visual storytelling$/);
   assert.ok(es.home.selected.description.length < 140);
   assert.ok(en.home.selected.description.length < 140);
   assert.notEqual(es.home.selected.description, en.home.selected.description);
@@ -87,18 +88,22 @@ test("public microcopy stays concise and localized", () => {
 });
 
 test("primary home anchors and public destinations remain available", () => {
-  const homeClient = readFileSync("app/[locale]/home-client.tsx", "utf8");
+  const homePage = readFileSync("app/[locale]/page.tsx", "utf8");
   const navigation = readFileSync("components/navigation.tsx", "utf8");
   const footer = readFileSync("components/footer.tsx", "utf8");
-  const series = readFileSync("components/home/home-series.tsx", "utf8");
+  const chapters = readFileSync("components/home/home-chapters.tsx", "utf8");
 
   for (const anchor of ["#about", "#contact"]) {
-    assert.match(`${homeClient}\n${navigation}\n${footer}`, new RegExp(anchor));
+    assert.match(`${homePage}\n${navigation}\n${footer}`, new RegExp(anchor));
   }
   assert.match(footer, /archivePageHref\(currentLocale\)/);
-  assert.match(readFileSync("components/archive/archive-preview.tsx", "utf8"), /id="gallery"/);
-  assert.match(series, /\`\/\$\{locale\}\/series\`/);
-  assert.doesNotMatch(homeClient, /ClosingStatement/);
+  // The act anchors the navigation, the hero and the return links point at.
+  assert.match(readFileSync("components/home/home-archive.tsx", "utf8"), /id="gallery"/);
+  assert.match(readFileSync("components/home/home-journey.tsx", "utf8"), /id="selected-work"/);
+  assert.match(readFileSync("components/home/home-chapters.tsx", "utf8"), /id="series"/);
+  assert.match(readFileSync("components/home/home-identity.tsx", "utf8"), /id="identity"/);
+  assert.match(readFileSync("components/home/home-author.tsx", "utf8"), /id="about"/);
+  assert.match(chapters, /\`\/\$\{locale\}\/series\`/);
   assert.doesNotMatch(navigation.match(/const items = \[[\s\S]*?\];/)?.[0] ?? "", /dictionary\.policies/);
   assert.match(footer, /dictionary\.policies/);
   assert.match(footer, /dictionary\.privacy/);
@@ -111,9 +116,9 @@ test("route prefetch stays predictive instead of expanding across every card", (
   assert.equal(homeExperienceConfig.prefetch.archiveItems, false);
 
   const archiveItem = readFileSync("components/archive/archive-item.tsx", "utf8");
-  const selectedWork = readFileSync("components/home/selected-work.tsx", "utf8");
-  const seriesEssay = readFileSync("components/series/series-essay.tsx", "utf8");
+  const photoLink = readFileSync("components/home/home-photo-link.tsx", "utf8");
+  const seriesFrame = readFileSync("components/series/chapter-frame.tsx", "utf8");
   assert.match(archiveItem, /prefetch=\{homeExperienceConfig\.prefetch\.archiveItems\}/);
-  assert.match(selectedWork, /prefetch=\{homeExperienceConfig\.prefetch\.selectedWork\}/);
-  assert.match(seriesEssay, /prefetch=\{false\}/);
+  assert.match(photoLink, /prefetch=\{false\}/);
+  assert.match(seriesFrame, /prefetch=\{false\}/);
 });

@@ -5,7 +5,8 @@ import { PageShell } from "@/components/ui/layout";
 import { getDictionary, locales } from "@/lib/dictionary";
 import imagesDataJson from "@/lib/images-data.json";
 import { getClientImagesData } from "@/lib/images/client-data";
-import { siteUrl, socialImage } from "@/lib/site-config";
+import { archiveShareCard } from "@/lib/share-cards";
+import { siteUrl } from "@/lib/site-config";
 import type { Locale } from "@/types/dictionary";
 import type { ImagesData } from "@/types/photo";
 import type { Metadata } from "next";
@@ -24,9 +25,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   return {
     title,
     description: dictionary.gallery.description,
-    alternates: { canonical: `/${locale}/archive`, languages: { "es-ES": "/es/archive", "en-US": "/en/archive", "x-default": "/en/archive" } },
-    openGraph: { type: "website", locale: locale === "es" ? "es_ES" : "en_US", url: `/${locale}/archive`, title, description: dictionary.gallery.description, siteName: "raw.vives — Visual Archive", images: [socialImage] },
-    twitter: { card: "summary_large_image", title, description: dictionary.gallery.description, images: [socialImage.url] },
+    alternates: { canonical: `/${locale}/archive`, languages: { es: "/es/archive", en: "/en/archive", "x-default": "/en/archive" } },
+    openGraph: { type: "website", locale: locale === "es" ? "es_ES" : "en_US", url: `/${locale}/archive`, title, description: dictionary.gallery.description, siteName: "raw.vives — Visual Archive", images: [archiveShareCard(locale)] },
+    twitter: { card: "summary_large_image", title, description: dictionary.gallery.description, images: [archiveShareCard(locale)] },
   };
 }
 

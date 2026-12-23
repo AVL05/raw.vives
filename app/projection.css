@@ -1,0 +1,474 @@
+/* ==========================================================================
+   Beyond the Frame · The Projection (Fase 04C). One photograph, one room.
+   [data-mode="gallery"]     photograph, label and a few controls
+   [data-mode="projection"]  the photograph alone, over the whole window
+   [data-behind="true"]      the label opens beside it (under it on a phone)
+   The photograph is always whole and never larger than its file, except in
+   projection, where it may grow a quarter to hold the room.
+   ========================================================================== */
+
+@layer components {
+  .rv-projection {
+    outline: none;
+    background: var(--color-background);
+  }
+
+  .rv-projection__more {
+    padding-block: clamp(5rem, 12vh, 9rem);
+  }
+
+  .rv-room {
+    --edge: max(var(--layout-gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+    --grow: 1;
+    /* the muted grey is too quiet for the trail */
+    --color-text-muted: var(--color-text-secondary);
+    display: grid;
+    grid-template: "trail" auto "stage" minmax(0, 1fr) "foot" auto / minmax(0, 1fr);
+    height: calc(100svh - var(--layout-nav-height));
+    margin-top: var(--layout-nav-height);
+    min-height: 20rem;
+    padding: 0 var(--edge) max(1rem, env(safe-area-inset-bottom));
+    background: var(--color-background);
+    color: var(--color-text);
+  }
+
+  /* --- Trail --------------------------------------------------------------- */
+  .rv-room__trail {
+    grid-area: trail;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    min-height: 2.75rem;
+  }
+
+  .rv-room__trail .rv-editorial-link {
+    font-size: 0.875rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .rv-room__crumbs {
+    display: none;
+  }
+
+  /* --- The photograph ------------------------------------------------------ */
+  .rv-room__stage {
+    grid-area: stage;
+    container-type: size;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    margin-block: 0.75rem 1.25rem;
+    overflow: clip;
+    outline-offset: 2px;
+    /* the page still scrolls under a finger; sideways belongs to the room */
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .rv-room__stage[data-can-zoom="true"] { cursor: zoom-in; }
+
+  .rv-room__stage[data-zoomed="true"] {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .rv-room__stage[data-dragging="true"] { cursor: grabbing; }
+
+  /* the visitor enlarged the page itself: its gestures come first */
+  .rv-room__stage[data-browser-zoom="true"] { touch-action: auto; }
+
+  .rv-room__frame {
+    position: relative;
+    width: min(100cqw, 100cqh * var(--r), var(--w) * var(--grow));
+    transform-origin: center;
+  }
+
+  .rv-room__frame[data-eased="true"] {
+    transition: transform var(--duration-normal) var(--ease-standard);
+  }
+
+  .rv-room__stage[data-zoomed="true"] .rv-room__frame {
+    will-change: transform;
+    /* enlarged it overflows the stage: it does not travel between modes */
+    view-transition-name: none !important;
+  }
+
+  .rv-room__stage[data-dragging="true"] .rv-room__frame { transition: none; }
+
+  .rv-room__detail {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* --- Label and controls --------------------------------------------------- */
+  .rv-room__label {
+    grid-area: foot;
+    align-self: end;
+    min-width: 0;
+  }
+
+  .rv-room__index,
+  .rv-room__meta {
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rv-room__title {
+    margin-block: 0.3rem 0.2rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 1rem + 1.1vw, 2rem);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .rv-room__controls {
+    grid-area: foot;
+    display: flex;
+    align-items: center;
+    align-self: end;
+    justify-self: end;
+    gap: 1.25rem;
+  }
+
+  .rv-room__steps,
+  .rv-room__tools,
+  .rv-room__zoom {
+    display: flex;
+    align-items: center;
+  }
+
+  .rv-room__key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+
+  .rv-room__key svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    stroke-width: 1.5;
+  }
+
+  .rv-room__key:is(:hover, :focus-visible),
+  .rv-room__info[aria-expanded="true"] { color: var(--color-text); }
+
+  .rv-room__key:is([data-end], [aria-disabled="true"]) {
+    color: var(--color-text-muted);
+    opacity: 0.45;
+  }
+
+  .rv-room__info { padding-inline: 0.75rem; }
+
+  .rv-room__info[aria-expanded="true"] span {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.45em;
+  }
+
+  /* --- Behind the Frame ----------------------------------------------------- */
+  .rv-room__behind {
+    grid-area: behind;
+    min-width: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .rv-behind {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: 0.5rem 1.5rem;
+  }
+
+  .rv-behind__title {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    line-height: 1.2;
+    outline: none;
+  }
+
+  .rv-behind__story {
+    max-width: 34rem;
+    font-size: 1rem;
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  .rv-behind__data > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 2.75rem;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.875rem;
+  }
+
+  .rv-behind__data dt { color: var(--color-text-secondary); }
+
+  .rv-behind__data dd {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .rv-behind__data a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: underline;
+    text-decoration-color: var(--color-border-strong);
+    text-underline-offset: 0.35em;
+  }
+
+  .rv-behind__data a:hover { text-decoration-color: currentColor; }
+
+  .rv-behind__series {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 0.25rem 1rem;
+  }
+
+  .rv-behind__series span {
+    grid-column: 1 / -1;
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rv-behind__series strong {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 400;
+    line-height: 1.25;
+  }
+
+  .rv-behind__series svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    stroke-width: 1.5;
+    transition: translate var(--duration-normal) var(--ease-standard);
+  }
+
+  .rv-behind__series:is(:hover, :focus-visible) svg { translate: 0.25rem; }
+
+  .rv-behind .rv-editorial-link {
+    font-size: 0.875rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .rv-behind__keys {
+    display: none;
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .rv-behind__keys { display: block; }
+  }
+
+  /* --- Phone: the thumb reaches everything ----------------------------------- */
+  @media (width < 768px) and (orientation: portrait) {
+    .rv-room {
+      grid-template: "trail" auto "label" auto "stage" minmax(0, 1fr) "foot" auto / minmax(0, 1fr);
+    }
+
+    .rv-room__label { grid-area: label; }
+
+    .rv-room__controls {
+      justify-self: stretch;
+      justify-content: space-between;
+      gap: 0;
+    }
+
+    /* previous and next at the two ends, where each thumb rests */
+    .rv-room__steps { display: contents; }
+    .rv-room__steps [data-key="next"] { order: 2; }
+    .rv-room__tools { order: 1; }
+
+    /* looking closer, the zoom keys take the place of the label's */
+    .rv-room__stage[data-zoomed="true"] ~ .rv-room__controls .rv-room__info { display: none; }
+
+    .rv-room[data-mode="gallery"][data-behind="true"] {
+      grid-template: "stage" 34svh "behind" minmax(0, 1fr) "foot" auto / minmax(0, 1fr);
+    }
+
+    .rv-room[data-mode="gallery"][data-behind="true"] :is(.rv-room__trail, .rv-room__label) { display: none; }
+  }
+
+  /* --- Window ---------------------------------------------------------------- */
+  @media (min-width: 768px) {
+    .rv-room__crumbs { display: block; }
+
+    .rv-room__label { max-width: calc(100% - 27rem); }
+  }
+
+  @media (min-width: 768px) and (min-height: 541px) {
+    .rv-room[data-mode="gallery"][data-behind="true"] {
+      grid-template:
+        "trail trail" auto
+        "stage behind" minmax(0, 1fr)
+        "foot foot" auto / minmax(0, 1fr) clamp(18rem, 28vw, 26rem);
+      column-gap: clamp(1.5rem, 4vw, 4rem);
+    }
+  }
+
+  /* --- Phone on its side: the photograph takes the height --------------------- */
+  @media (max-height: 540px) and (orientation: landscape) {
+    .rv-room {
+      min-height: 0;
+      grid-template:
+        "stage trail" auto
+        "stage label" minmax(0, 1fr)
+        "stage foot" auto / minmax(0, 1fr) 14rem;
+      column-gap: 1.25rem;
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    .rv-room__stage { margin-block: 0.25rem; }
+    .rv-room__crumbs { display: none; }
+
+    .rv-room__label {
+      grid-area: label;
+      align-self: center;
+      max-width: none;
+    }
+
+    .rv-room__title { font-size: 1.25rem; }
+
+    .rv-room__controls {
+      flex-wrap: wrap;
+      justify-self: stretch;
+      justify-content: space-between;
+      gap: 0;
+    }
+
+    .rv-room__stage[data-zoomed="true"] ~ .rv-room__controls .rv-room__info { display: none; }
+
+    .rv-room[data-mode="gallery"][data-behind="true"] {
+      grid-template: "stage behind" minmax(0, 1fr) "stage foot" auto / minmax(0, 1fr) minmax(17rem, 44%);
+    }
+
+    .rv-room[data-mode="gallery"][data-behind="true"] :is(.rv-room__trail, .rv-room__label) { display: none; }
+  }
+
+  /* little width: the icon stands for its name, which assistive tech still reads */
+  @media (max-width: 379px), (max-height: 540px) and (orientation: landscape) {
+    .rv-room__info span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .rv-room__info { position: relative; }
+  }
+
+  /* --- Pure Projection --------------------------------------------------------- */
+  .rv-room[data-mode="projection"] {
+    --grow: 1.25;
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    display: block;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: var(--color-projection);
+  }
+
+  .rv-room[data-mode="projection"] :is(.rv-room__trail, .rv-room__label, .rv-room__info) { display: none; }
+
+  .rv-room[data-mode="projection"] .rv-room__stage {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    outline-offset: -4px;
+    touch-action: none;
+  }
+
+  .rv-room[data-mode="projection"] .rv-room__stage[data-browser-zoom="true"] { touch-action: auto; }
+
+  .rv-room[data-mode="projection"] .rv-room__controls {
+    position: absolute;
+    right: 50%;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    translate: 50%;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    padding-inline: 0.25rem;
+    background: rgb(0 0 0 / 72%);
+    transition: opacity var(--duration-slow) var(--ease-standard);
+  }
+
+  .rv-room[data-mode="projection"] .rv-room__key { color: var(--color-text); }
+
+  .rv-room[data-controls="hidden"] { cursor: none; }
+
+  .rv-room[data-controls="hidden"] .rv-room__controls {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .rv-room[data-controls="hidden"] .rv-room__stage:not([data-dragging="true"]) { cursor: none; }
+
+  /* --- Without scripts, everything is simply on the page ------------------------ */
+  @media (scripting: enabled) {
+    .rv-room:not([data-behind="true"]) .rv-room__behind { display: none; }
+  }
+
+  @media (scripting: none) {
+    .rv-room { height: auto; }
+
+    .rv-room,
+    .rv-room[data-mode="gallery"] {
+      grid-template: "trail" auto "stage" calc(100svh - var(--layout-nav-height) - 12rem) "label" auto "foot" auto "behind" auto / minmax(0, 1fr);
+    }
+
+    .rv-room__label { grid-area: label; max-width: none; }
+    .rv-room__controls { justify-self: start; }
+    .rv-room__tools { display: none; }
+    .rv-room__behind { max-width: 40rem; margin-top: 2rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rv-room :is(.rv-room__frame, .rv-room__controls, .rv-behind__series svg) { transition: none !important; }
+  }
+
+  @media (forced-colors: active) {
+    .rv-room__key:is([data-end], [aria-disabled="true"]) { color: GrayText; opacity: 1; }
+    .rv-room[data-mode="projection"] .rv-room__controls { background: Canvas; }
+  }
+}
+
+/* --- Between photographs and between modes ------------------------------------ */
+/* The next order is accepted while the last one is still fading. */
+html[data-viewer-transition]::view-transition { pointer-events: none; }
+
+html[data-viewer-transition]::view-transition-group(*) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+html[data-viewer-transition="photo"]::view-transition-group(*),
+html[data-viewer-transition]::view-transition-old(*),
+html[data-viewer-transition]::view-transition-new(*) { animation-duration: 260ms; }

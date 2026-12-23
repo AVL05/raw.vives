@@ -64,7 +64,7 @@ Cloudflare distribuye assets; no hay un segundo CDN ni transformación remota de
 
 ## 16. Imágenes
 
-Sharp genera originales web, 400/800/1200 WebP+AVIF, dimensiones y placeholders. `next/image` usa el loader propio.
+Sharp genera originales web, 400/800/1200 WebP+AVIF, 160/240/640/1600 solo WebP, dimensiones y placeholders. `next/image` usa el loader propio, cuyos anchos coinciden con los archivos reales. Ninguna página solicita AVIF: se conserva en el repositorio y se retira de `out/`.
 
 ## 17. Analítica
 
@@ -120,7 +120,7 @@ URL central, canonical, alternates, robots, sitemap y JSON-LD. 63 URLs indexable
 
 ## 30. Metadata social
 
-Open Graph/Twitter conservan imágenes fotográficas reales. La validación final de cards requiere la release accesible públicamente.
+Open Graph/Twitter usan tarjetas de 1200 × 630 px con fotografías reales, guardadas en `public/og` y compartidas por los dos idiomas. Tras añadir, retirar o sustituir una fotografía, o cambiar una serie o la curación de la home, ejecuta `pnpm share-cards`; un test comprueba que no falte ni sobre ninguna. La validación final de cards requiere la release accesible públicamente.
 
 ## 31. Manifest
 
@@ -128,7 +128,7 @@ Manifest estático localizado como aplicación `raw.vives`, display standalone, 
 
 ## 32. Favicons
 
-SVG adaptativo y PNG 16, 32, 180, 192 y 512 generados desde la identidad existente.
+Símbolo `r.` sobre negro (DESIGN.md, 13): SVG con dibujo propio por debajo de 24 px, ICO 16/32/48, PNG 16, 32, 180, 192 y 512, y un 512 maskable con el símbolo dentro de la zona segura.
 
 ## 33. README
 

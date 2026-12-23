@@ -6,7 +6,8 @@ import { MotionProvider } from "@/components/motion/motion-provider";
 import { MotionDevelopmentTools } from "@/components/motion/development-tools";
 import { PhotoFrameDevelopmentTools } from "@/components/graphics/photo-frame-development-tools";
 import { DocumentLanguageBootstrap } from "@/components/document-language-bootstrap";
-import { siteUrl, socialImage } from "@/lib/site-config";
+import { homeShareCard } from "@/lib/share-cards";
+import { siteUrl } from "@/lib/site-config";
 import "./globals.css";
 
 const prata = Prata({
@@ -36,13 +37,12 @@ export const metadata: Metadata = {
     template: "%s | raw.vives",
   },
   description:
-    "Alex Vicente's visual archive: photography, travel, nature, cities, cars, everyday scenes and digital captures.",
+    "Photographs by Alex Vicente: mountains, sea, cities, animals and storms. A personal archive, made for the joy of it.",
   keywords: [
     "archivo visual",
     "fotografía",
     "Alex Vicente",
     "galería fotográfica",
-    "capturas digitales",
     "fotografía de viajes",
     "fotografía urbana",
     "fotografía de naturaleza",
@@ -59,8 +59,8 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/en",
     languages: {
-      "es-ES": "/es",
-      "en-US": "/en",
+      es: "/es",
+      en: "/en",
       "x-default": "/en",
     },
   },
@@ -70,16 +70,16 @@ export const metadata: Metadata = {
     url: "/en",
     title: "raw.vives | Visual Archive by Alex Vicente",
     description:
-      "A global archive of photography, travel, urban scenes, nature and digital captures.",
+      "Photographs by Alex Vicente: mountains, sea, cities, animals and storms. A personal archive, made for the joy of it.",
     siteName: "raw.vives — Visual Archive",
-    images: [socialImage],
+    images: [homeShareCard("en")],
   },
   twitter: {
     card: "summary_large_image",
     title: "raw.vives | Visual Archive by Alex Vicente",
     description:
-      "Explore Alex Vicente's visual archive of photography and visual stories.",
-    images: [socialImage.url],
+      "Photographs by Alex Vicente: mountains, sea, cities, animals and storms. A personal archive, made for the joy of it.",
+    images: [homeShareCard("en")],
   },
   robots: {
     index: true,
@@ -132,9 +132,8 @@ export default function RootLayout({
                   "@id": `${siteUrl}/#person`,
                   name: "Alex Vicente",
                   url: siteUrl,
-                  image: `${siteUrl}/photos/optimized/original/14.webp`,
                   description:
-                    "Personal visual archive by Alex Vicente, including photography, travel images, daily scenes, and digital captures.",
+                    "Author of the photographs in raw.vives, a personal archive of photography and visual storytelling.",
                   sameAs: [
                     "https://www.instagram.com/raw.vives/",
                     "https://aleviclop.dev/",
@@ -145,7 +144,8 @@ export default function RootLayout({
                   "@type": "WebSite",
                   "@id": `${siteUrl}/#website`,
                   url: siteUrl,
-                  name: "Alex Vicente Visual Archive",
+                  name: "raw.vives",
+                  alternateName: "raw.vives — Visual Archive by Alex Vicente",
                   publisher: { "@id": `${siteUrl}/#person` },
                   inLanguage: ["es", "en"],
                   potentialAction: (["es", "en"] as const).map((locale) => ({
@@ -161,9 +161,9 @@ export default function RootLayout({
                 {
                   "@type": "ImageGallery",
                   "@id": `${siteUrl}/#gallery`,
-                  name: "Alex Vicente Visual Archive",
+                  name: "raw.vives — Visual Archive",
                   description:
-                    "Global visual archive of photography, travel scenes, nature, city images, and digital captures.",
+                    "Photographs by Alex Vicente: mountains, sea, cities, animals and storms. A personal archive, made for the joy of it.",
                   creator: { "@id": `${siteUrl}/#person` },
                 },
               ],

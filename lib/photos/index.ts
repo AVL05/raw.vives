@@ -64,11 +64,7 @@ export function resolvePhotoParam(param: string): number | null {
   return getPhotoIdBySlug(param);
 }
 
-// Canonical photo href. Numeric today to preserve existing URLs; a later
-// phase can switch the default to slug without changing call sites.
-export function getPhotoHref(locale: Locale | string, id: number): string {
-  return `/${locale}/photo/${id}`;
-}
+export { getPhotoHref } from "@/lib/photos/href";
 
 export function getPhotoSlugHref(locale: Locale | string, slug: string): string {
   return `/${locale}/photo/${slug}`;

@@ -13,8 +13,8 @@
   },
   "hero": {
     "title": "raw.vives",
-    "titleLineOne": "A reason to",
-    "titleLineTwo": "look closer.",
+    "titleLineOne": "A slower way",
+    "titleLineTwo": "of looking.",
     "eyebrow": "Trips, walks and small discoveries.",
     "description": "I'm Alex Vicente. Photography is my hobby: an excuse to head out, pay attention and keep a little of what I find.",
     "byline": "Photographs by Alex Vicente",
@@ -36,7 +36,7 @@
     "chapterLabel": "Chapter {current} of {total}",
     "manifesto": {
       "title": "Photography is a way of learning to pause.",
-      "lead": "A camera, some free time and a little curiosity. That's how this archive of trips, walks and small discoveries begins.",
+      "lead": "A camera, some free time and a little curiosity. That's how this archive begins.",
       "archiveNote": "Each image remains here because it still asks for a second look."
     },
     "featured": {
@@ -88,7 +88,7 @@
     },
     "closing": {
       "title": "To keep looking is also a way of remembering.",
-      "description": "raw.vives is an open archive: it changes with every journey, every walk and every scene worth keeping.",
+      "description": "raw.vives is an open archive: it grows whenever a scene makes me stop.",
       "archiveCta": "Explore archive",
       "contactCta": "Get in touch"
     },
@@ -99,12 +99,38 @@
       "from": "Based in",
       "language": "Languages",
       "languages": "Español · English"
+    },
+    "acts": {
+      "identity": {
+        "label": "Looking"
+      },
+      "journey": {
+        "label": "The journey",
+        "title": "Five images, one pace.",
+        "description": "A short selection, arranged like a film sequence, scene by scene.",
+        "scene": "Scene {current} of {total}",
+        "nativeNote": "Shown at its original size: {width} × {height} px"
+      },
+      "chapters": {
+        "label": "The chapters",
+        "title": "Three series, three ways to linger.",
+        "description": "Each chapter brings together images that explain each other. Open one to see it in full.",
+        "open": "Open the chapter"
+      },
+      "archive": {
+        "label": "The archive",
+        "title": "A light table.",
+        "count": "{shown} of {total} photographs"
+      },
+      "author": {
+        "label": "The author"
+      }
     }
   },
   "nav": {
     "skipToContent": "Skip to content",
     "home": "Home",
-    "work": "Selected work",
+    "work": "Selection",
     "about": "About",
     "gallery": "Archive",
     "series": "Series",
@@ -118,10 +144,11 @@
   },
   "about": {
     "label": "About",
-    "title": "Behind the viewfinder",
-    "body": "I'm Alex Vicente and I take photographs as a hobby. I enjoy finding something worth keeping on a trip, a walk or in an everyday scene.",
-    "body2": "raw.vives is my space to share those images and keep learning. I don't need every photograph to be perfect; I enjoy the journey to finding it.",
-    "role": "Alex Vicente · Photography as a hobby",
+    "title": "Who's looking.",
+    "body": "Photography and video are how I observe, explore and hold on to small fragments of what I find. Sometimes it's a mountain in the mist; sometimes a squirrel eating, or a musician along the way.",
+    "body2": "raw.vives is where I bring those images together and tell stories through scenes, chapters and pauses. I'm drawn to a cinematic way of seeing, to finding new perspectives and to learning something from every project.",
+    "body3": "I'm not after the perfect image. I'd rather enjoy the process and pass on something of what I see.",
+    "role": "Visual storytelling",
     "location": "Spain"
   },
   "gallery": {
@@ -129,9 +156,9 @@
     "subtitle": "Archive",
     "archive_label": "Visual archive",
     "eyebrow": "Photographic index",
-    "description": "An evolving collection of places, light, movement and memory. Explore the archive by category, year or words.",
+    "description": "Every photograph in raw.vives, including those outside any series. Browse by category, year or keyword.",
     "selected_works": "Visible items",
-    "items": "items",
+    "items": "photographs",
     "view_grid": "Grid view",
     "photographsLabel": "Photographs",
     "periodLabel": "Period",
@@ -179,6 +206,7 @@
       "Virtual": "Virtual"
     },
     "contactSheet": "Contact sheet · catalogue order",
+    "sheetHint": "Use the arrow keys to move along the sheet.",
     "resultsHeading": "Archive photographs"
   },
   "photoDetail": {
@@ -187,14 +215,12 @@
     "previous": "Previous",
     "next": "Next",
     "fullscreen": "View fullscreen",
-    "closeFullscreen": "Close fullscreen",
+    "closeFullscreen": "Exit full screen",
     "share": "Share",
     "copyLink": "Copy link",
     "linkCopied": "Link copied",
     "shareUnavailable": "Sharing failed. Copy the link manually.",
-    "storyLabel": "Archive note",
-    "technicalData": "Technical data",
-    "related": "Related works",
+    "related": "Nearby photographs",
     "relatedDescription": "More photographs to continue exploring the archive.",
     "archiveContext": "Archive context",
     "seriesContext": "Series context",
@@ -205,18 +231,30 @@
     "imageError": "The photograph is unavailable.",
     "openImage": "Open image",
     "keyboardHelp": "← → Navigate photographs",
+    "zoomHelp": "With the photograph focused: + and − zoom, 0 fits it, the arrows move across it.",
     "creator": "Photograph by Alex Vicente",
     "camera": "Camera",
     "lens": "Lens",
     "aperture": "Aperture",
     "shutter": "Shutter",
     "iso": "ISO",
-    "requestLicense": "Request a license"
+    "requestLicense": "Request a license",
+    "behind": "Behind the frame",
+    "category": "Category",
+    "year": "Year",
+    "publishedSize": "Published file",
+    "zoomGroup": "Zoom",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "Fit to screen",
+    "stageLabel": "Photograph",
+    "stageHelp": "Zoomable photograph: + zooms in, − zooms out, 0 fits",
+    "projectionHelp": "Full screen. Press Escape to leave."
   },
   "series": {
     "eyebrow": "Photographic series",
     "indexTitle": "Sequences.",
-    "indexIntroduction": "Series from the archive organised around places and recurring themes.",
+    "indexIntroduction": "Photographs that make more sense together, gathered around a place or something that recurs.",
     "photographs": "photographs",
     "period": "Period",
     "location": "Location",
@@ -273,11 +311,13 @@
     "unavailable": "Unavailable"
   },
   "contact": {
-    "title": "Let's talk.",
-    "description": "If a photograph made you pause, I'd love to hear about it. You can also write to share an idea or ask about using an image.",
+    "title": "Say hello.",
+    "description": "If a photograph made you stop, I'd love to hear about it. You can also write to suggest an idea, make something together or ask to use an image.",
     "license": "Licenses",
     "general": "Message",
-    "social": "Contact",
+    "social": "Email",
+    "instagramNote": "My photographs on Instagram",
+    "developerNote": "My web development site",
     "location": "Valencia, Spain",
     "independent": "A personal archive, made for the joy of it.",
     "privacyNotice": "Your details are only added to a draft in your email application. This website does not send or store the message.",
@@ -314,19 +354,19 @@
     "items": [
       {
         "q": "Can I use a photograph from the archive?",
-        "a": "Yes, with a prior license. Write to me with the photo and the intended use (commercial, editorial or personal) and I will propose terms."
+        "a": "Yes, but please ask me first. Tell me which photo it is and what it's for (personal, editorial or commercial use), and we'll talk about the terms."
       },
       {
         "q": "How do I request a license?",
-        "a": "Use the Licenses tab in the form: include the photo ID or title, the type of use and a short description. The more detail, the faster the answer."
+        "a": "Use the Licenses tab in the form: include the photo ID or title, the type of use and a short description. The more detail you give, the easier it is to answer."
       },
       {
-        "q": "How long do you take to reply?",
+        "q": "How long will it take you to reply?",
         "a": "This is a personal project that I work on in my free time. I reply when I can; if your question has a deadline, please mention it in your message."
       },
       {
         "q": "Are you a professional photographer?",
-        "a": "No. Photography is a hobby, and this archive is a way to enjoy it and share what I'm learning. If you have an idea in common, feel free to write."
+        "a": "No. Photography is a hobby, and this archive is a way to enjoy it and share what I'm learning. If you have something in mind, feel free to write."
       },
       {
         "q": "Can I share a photo with credit?",
@@ -336,6 +376,6 @@
   },
   "seo": {
     "title": "raw.vives | Visual Archive",
-    "description": "Alex Vicente's visual archive: photography, travel, nature, city scenes, cars, everyday images, and digital captures in a global collection."
+    "description": "Photographs by Alex Vicente: mountains, sea, cities, animals and storms. A personal archive, made for the joy of it."
   }
 }

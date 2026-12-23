@@ -1,113 +1,95 @@
 "use client";
 
-import { HeroContent } from "@/components/hero/hero-content";
-import { HeroMedia, type HeroImageState } from "@/components/hero/hero-media";
+import { HeroCaption, HeroWordmark } from "@/components/hero/hero-content";
+import { HeroPhotograph, HeroSilhouetteFilter } from "@/components/hero/hero-media";
 import { useHeroMotion } from "@/components/hero/use-hero-motion";
+import { useHeroStage } from "@/components/hero/use-hero-stage";
 import { useMotion } from "@/components/motion/motion-provider";
-import { getHeroArchiveFacts, getHeroImages, heroImageConfig } from "@/lib/hero/config";
-import { photos } from "@/lib/gallery-data";
-import { getLocalizedPhotoContent } from "@/lib/photo-detail/content";
-import {
-  HERO_PREVIEW_EVENT,
-  reportHeroState,
-  type HeroPreviewOptions,
-} from "@/lib/hero/development";
+import { getHeroImageSizes } from "@/lib/hero/sizes";
+import { HERO_PREVIEW_EVENT, reportHeroState } from "@/lib/hero/development";
 import type { HeroDictionary, Locale } from "@/types/dictionary";
-import type { ImagesData } from "@/types/photo";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { HeroPhoto } from "@/lib/hero/config";
+import { useEffect, useRef } from "react";
 
+// Cinematic Signature. A tall runway holds one pinned, full-bleed photograph;
+// "raw.vives" stands between the sky and the ridge, and the range occludes
+// its lower half. The photograph is server-rendered and visible from the first
+// paint; the entry choreography only adds the wordmark and the caption on top
+// of it, never in front of or instead of it.
 export function HeroSection({
   dictionary,
-  imagesData,
+  photo,
   entryReady,
   locale,
 }: {
   dictionary: HeroDictionary;
-  imagesData: ImagesData;
+  photo: HeroPhoto;
   entryReady: boolean;
   locale: Locale;
 }) {
   const rootRef = useRef<HTMLElement>(null);
-  const { primary, fallback } = useMemo(() => getHeroImages(imagesData), [imagesData]);
-  const facts = useMemo(() => getHeroArchiveFacts(), []);
-  const { prefersReducedMotion, isTouchDevice } = useMotion();
-  const [preview, setPreview] = useState<HeroPreviewOptions>({});
-  const [replayKey, setReplayKey] = useState(0);
-  const [imageState, setImageState] = useState<HeroImageState>("loading");
-  const photo = photos.find((photo) => String(photo.id) === (imageState === "fallback" ? fallback.id : primary.id))!;
-  const content = getLocalizedPhotoContent(photo, locale);
-  const imageStateRef = useRef<HeroImageState>("loading");
-  const phaseRef = useRef<"waiting" | "playing" | "settled">("waiting");
-  const durationRef = useRef(0);
+  const { image } = photo;
+  const { prefersReducedMotion } = useMotion();
+  const { baseRef, occluderRef, stage, occlusion } = useHeroStage();
 
-  const reportPhase = useCallback(
-    (phase: "waiting" | "playing" | "settled", duration: number) => {
-      phaseRef.current = phase;
-      durationRef.current = duration;
-      reportHeroState({ ...preview, phase, imageState: imageStateRef.current, duration });
-    },
-    [preview],
-  );
-
-  const handleImageState = useCallback((state: HeroImageState) => {
-    imageStateRef.current = state;
-    setImageState(state);
-  }, []);
-
-  useHeroMotion({
-    scope: rootRef,
-    entryReady,
-    replayKey,
-    prefersReducedMotion,
-    isTouchDevice,
-    forceReducedMotion: preview.reducedMotion === true,
-    finalState: preview.finalState === true,
-    onPhaseChange: reportPhase,
-  });
+  useHeroMotion({ scope: rootRef, enabled: entryReady && !prefersReducedMotion });
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "development") return;
-    const handlePreview = (event: Event) => {
-      const options = (event as CustomEvent<HeroPreviewOptions>).detail ?? {};
-      setPreview(options);
-      setReplayKey((value) => value + 1);
-    };
-    window.addEventListener(HERO_PREVIEW_EVENT, handlePreview);
-    return () => window.removeEventListener(HERO_PREVIEW_EVENT, handlePreview);
-  }, []);
+    reportHeroState({
+      phase: stage === "loading" ? "waiting" : "settled",
+      imageState: stage === "ready" ? "loaded" : stage === "failed" ? "failed" : "loading",
+      duration: 0,
+    });
+  }, [stage]);
 
   useEffect(() => {
-    if (process.env.NODE_ENV === "development") {
-      reportHeroState({
-        ...preview,
-        phase: phaseRef.current,
-        imageState,
-        duration: durationRef.current,
-      });
-    }
-  }, [entryReady, imageState, preview]);
+    if (process.env.NODE_ENV !== "development") return;
+    const replay = () => window.location.reload();
+    window.addEventListener(HERO_PREVIEW_EVENT, replay);
+    return () => window.removeEventListener(HERO_PREVIEW_EVENT, replay);
+  }, []);
 
   return (
     <section
       id="hero"
       ref={rootRef}
-      className="rv-projection-room relative overflow-hidden text-foreground"
+      aria-labelledby="hero-title"
+      className="rv-sig text-foreground"
+      style={{ "--rv-sig-ratio": image.width / image.height } as React.CSSProperties}
       data-hero
+      data-act="arrival"
+      data-act-index="1"
       data-entry-ready={entryReady}
-      data-image-state={imageState}
+      data-stage={stage}
+      data-occlusion={occlusion}
+      // An inline script may settle these two attributes before hydration.
+      suppressHydrationWarning
     >
-      <HeroContent dictionary={dictionary} facts={facts} locale={locale} photoId={photo.id} photoTitle={content.title} photoYear={photo.year} photoRatio={primary.width / primary.height} frameNumber={photos.findIndex((item) => item.id === photo.id) + 1} mobileDetail={imageState !== "fallback" && imageState !== "failed"}>
-        <HeroMedia
-          primary={primary}
-          fallback={fallback}
-          alt={content.alt}
-          errorLabel={dictionary.imageError}
-          slowImage={preview.slowImage === true}
-          failImage={preview.failImage === true}
-          onStateChange={handleImageState}
-          mobileDetailPosition={heroImageConfig.mobileDetail.objectPosition}
+      <div className="rv-sig__pin">
+        <HeroSilhouetteFilter />
+        <div className="rv-sig__pan">
+          <HeroWordmark dictionary={dictionary} />
+          <HeroPhotograph
+            image={image}
+            alt={photo.alt}
+            sizes={getHeroImageSizes(image)}
+            baseRef={baseRef}
+            occluderRef={occluderRef}
+            errorLabel={dictionary.imageError}
+            failed={stage === "failed"}
+          />
+        </div>
+        <div className="rv-sig__scrim" aria-hidden="true" />
+        <div className="rv-sig__veil" aria-hidden="true" />
+        <HeroCaption
+          dictionary={dictionary}
+          locale={locale}
+          photoId={photo.id}
+          photoTitle={photo.title}
+          photoYear={photo.year}
         />
-      </HeroContent>
+      </div>
     </section>
   );
 }

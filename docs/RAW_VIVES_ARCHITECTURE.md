@@ -27,7 +27,8 @@ Catálogo TypeScript + diccionarios JSON + metadatos de imágenes
 ```
 
 Los Server Components cargan diccionarios y datos durante el build. La home pasa
-el resultado a `home-client.tsx`, que coordina loader, scroll y secciones. Menú,
+el resultado a la composición de `components/home/home-acts.tsx` (Server
+Components por acto). Menú,
 filtros, lightbox, motion y formularios funcionan en cliente.
 
 ## Responsabilidad de carpetas y archivos
@@ -39,7 +40,7 @@ filtros, lightbox, motion y formularios funcionan en cliente.
 | `app/[locale]/layout.tsx` | Validación de locales y sincronización de `lang` en cliente |
 | `app/not-found.tsx` | Página 404 estática con recuperación bilingüe |
 | `app/[locale]/page.tsx` | Carga del diccionario y datos de home |
-| `app/[locale]/home-client.tsx` | Composición cliente e intro de sesión |
+| `components/home/home-acts.tsx` | Composición de los actos II–VI de la home (servidor) |
 | `app/[locale]/photo/[id]/page.tsx` | Ficha SSG, metadata localizada y JSON-LD |
 | `app/[locale]/politica-uso/` | Política bilingüe |
 | `app/globals.css` | Tokens RAW.VIVES, tipos, layout, foco y reduced motion |
@@ -104,7 +105,7 @@ metadatos 30 y 2022–2025 se derivan de `photos` y no se duplican en JSX.
 3. Añadir una entrada a `photos` en `lib/gallery-data.ts` con `image: "/{id}.webp"`.
 4. Usar una categoría incluida en `PhotoCategory` y `categories`.
 5. Ejecutar `pnpm optimize-images`.
-6. Confirmar ocho derivados: WebP y AVIF en 400, 800, 1200 y original.
+6. Confirmar doce derivados: WebP en 160, 240, 400, 640, 800, 1200, 1600 y original, y AVIF en 400, 800, 1200 y original.
 7. Verificar que `lib/images-data.json` contiene dimensiones, blur y el mismo ID.
 8. Ejecutar `pnpm typecheck`, `pnpm lint` y `pnpm build`.
 9. Abrir la tarjeta, lightbox, ficha y navegación anterior/siguiente en ambos idiomas.
@@ -258,9 +259,10 @@ sin comprobar historial, build, sitemap y comportamiento publicado.
 
 ## Home narrativa de la Fase 5
 
-La composición localizada continúa en `app/[locale]/home-client.tsx`. Entre el
-hero y la galería se monta `components/home/home-narrative.tsx`, que compone
-módulos pequeños sin cambiar las rutas ni el origen de datos.
+La composición localizada vive en `app/[locale]/page.tsx` (Server Component) y
+`components/home/home-acts.tsx`. Desde la Fase 03B.2 la home se organiza en seis
+actos; su referencia vigente es `RAW_VIVES_HOME_NARRATIVE.md` y la curación de
+esos actos está en `lib/home/acts.ts`.
 
 `lib/home/curation.ts` contiene exclusivamente decisiones editoriales por ID,
 incluido el hero. `lib/home/validation.ts` rechaza IDs inexistentes, duplicados,
@@ -278,7 +280,7 @@ verdad. La auditoría y reglas de Fase 13.1 viven en
 
 ## Archivo editorial de la Fase 6
 
-La home monta `ArchivePreview` bajo `/{locale}#gallery` y la experiencia
+La home monta `components/home/home-archive.tsx` (mesa de luz) bajo `/{locale}#gallery` y la experiencia
 completa vive en `/[locale]/archive` (`components/archive/archive-page.tsx`).
 En el archivo, categoría, año, búsqueda, orden y bloque visible se serializan
 en query params mediante `lib/archive/url.ts`. Los selectores puros cruzan el catálogo y

@@ -114,5 +114,5 @@ test("degenerate reels need no breaks and the plan is deterministic", () => {
 
 test("sizes hint covers every breakpoint", () => {
   const sizes = reelSizes(planReel(reels[1].ratios), 0);
-  assert.match(sizes, /^\(max-width: 479px\) \d+vw, \(max-width: 767px\) \d+vw, \(max-width: 1023px\) \d+vw, min\(\d+vw, \d+px\)$/);
+  assert.match(sizes, /^\(width < 480px\) \d+vw, \(width < 768px\) \d+vw, \(width < 1024px\) \d+vw, min\(\d+vw, \d+px\)$/);
 });

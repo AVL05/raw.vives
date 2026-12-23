@@ -12,6 +12,6 @@ export function shouldIgnorePhotoArrowKey(options: {
     options.hasModifier ||
     options.isContentEditable ||
     options.overlayOpen ||
-    ["INPUT", "SELECT", "TEXTAREA", "BUTTON", "A"].includes(options.tagName || ""),
+    ["INPUT", "SELECT", "TEXTAREA"].includes(options.tagName || ""),
   );
 }

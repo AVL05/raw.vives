@@ -58,7 +58,6 @@ export function SeriesReel({
       className="rv-reel group"
       data-press-feedback
       {...getCursorTargetAttributes({ type: "explore", contrast: "dark" })}
-      aria-label={`${series.title}, ${series.photoIds.length} ${photographsLabel}`}
     >
       <div className="rv-reel__card">
         <span aria-hidden="true" className="rv-reel__numeral">{seriesNumerals[index] ?? index + 1}</span>

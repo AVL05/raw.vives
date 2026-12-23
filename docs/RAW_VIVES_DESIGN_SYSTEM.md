@@ -78,8 +78,6 @@ corporativa genérica. La pila mono no añade una tercera descarga.
 
 | Clase | Token principal | Uso |
 | --- | --- | --- |
-| `.rv-display-xl` | `--type-display-xl` | Hero y marca principal |
-| `.rv-display-lg` | `--type-display-lg` | Display secundario |
 | `.rv-page-title` | `--type-heading-1` | Título de página/fotografía |
 | `.rv-section-title` | `--type-heading-2` | Título de sección |
 | `.rv-card-title` | `--type-heading-3` | Bloque o tarjeta editorial |

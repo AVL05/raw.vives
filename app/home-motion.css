@@ -1,0 +1,190 @@
+/* ==========================================================================
+   Beyond the Frame · motion surfaces (Fase 03B.3). The choreography itself is
+   in lib/motion/home-choreography.ts; this file only holds the surfaces it
+   moves and the interactions that need no script. Every surface is invisible
+   until the script marks <main data-cine>, so without JavaScript, with reduced
+   motion or in forced colours the acts stay as composed in home-acts.css.
+   ========================================================================== */
+
+@layer components {
+  /* A heading line and the window it rises through. The padding keeps
+     descenders inside the window without changing the line box. */
+  .rv-mask {
+    display: block;
+    overflow: hidden;
+    padding-block: 0.14em;
+    margin-block: -0.14em;
+  }
+
+  .rv-mask > span {
+    display: block;
+  }
+
+  /* The graphics layer (lib/graphics/depth): drawn over the photograph it
+     copies, under the shade and the mattes, and transparent at rest. */
+  .rv-depth {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Darkness over a photograph: focus, night and exposure changes. */
+  .rv-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Four mattes that open a frame by scaling away, on the compositor. */
+  .rv-matte {
+    position: absolute;
+    z-index: 2;
+    display: none;
+    background: var(--color-projection);
+    pointer-events: none;
+  }
+
+  [data-cine] .rv-matte {
+    display: block;
+  }
+
+  .rv-matte--top,
+  .rv-matte--bottom {
+    inset-inline: 0;
+    height: var(--matte-y, 12%);
+  }
+
+  .rv-matte--left,
+  .rv-matte--right {
+    inset-block: 0;
+    width: var(--matte-x, 12%);
+  }
+
+  .rv-matte--top {
+    top: 0;
+    transform-origin: top;
+  }
+
+  .rv-matte--bottom {
+    bottom: 0;
+    transform-origin: bottom;
+  }
+
+  .rv-matte--left {
+    left: 0;
+    transform-origin: left;
+  }
+
+  .rv-matte--right {
+    right: 0;
+    transform-origin: right;
+  }
+
+  /* The wipe of the first chapter cover: the matte withdraws to the right. */
+  .rv-matte--wipe {
+    inset: 0;
+    background: var(--color-background);
+    transform-origin: right;
+  }
+
+  /* Surfaces that change on every frame get their own layer, and only while
+     their scene is on screen. */
+  [data-scene-state="active"] .rv-shade {
+    will-change: opacity;
+  }
+
+  [data-scene-state="active"] .rv-matte {
+    will-change: transform;
+  }
+
+  .rv-scene[data-composition="monumental"] {
+    --matte-x: 17%;
+    --matte-y: 15%;
+  }
+
+  .rv-scene[data-composition="vertical"] {
+    --matte-y: 24%;
+  }
+
+  /* The one held frame of the journey: a short run of 70svh on wide screens
+     tall enough to hold it, reserved from the first paint so nothing shifts when
+     the script arrives. */
+  @media (width >= 900px) and (height > 540px) and (prefers-reduced-motion: no-preference) and (forced-colors: none) and (scripting: enabled) {
+    .rv-scene[data-composition="monumental"] {
+      min-height: 170svh;
+      padding-block: 0;
+    }
+
+    .rv-scene[data-composition="monumental"] .rv-scene__body {
+      position: sticky;
+      top: max(0px, calc((100svh - min(100svh, 100vw / var(--ratio))) / 2));
+    }
+  }
+
+  /* Act VI: the halves of the name move; the section never scrolls sideways. */
+  .rv-author {
+    overflow-x: clip;
+  }
+
+  .rv-author__display span {
+    display: block;
+  }
+
+  .rv-chap__stage {
+    overflow: hidden;
+  }
+
+  /* Act V: the light table. */
+  .rv-arch__stage {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .rv-arch__light {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    visibility: hidden;
+    background: linear-gradient(to right, transparent 0, rgb(239 233 221 / 0.22) 3%, var(--color-background-secondary) 14%);
+    pointer-events: none;
+  }
+
+  .rv-arch__table .rv-sheet-frame img {
+    transition: opacity var(--duration-normal) var(--ease-standard), scale 500ms var(--ease-enter);
+  }
+
+  .rv-arch__table:has(.rv-sheet-frame:focus-visible) .rv-sheet-frame:not(:focus-visible) img {
+    opacity: 0.42;
+  }
+
+  .rv-arch__table .rv-sheet-frame:focus-visible img {
+    scale: 1.05;
+  }
+
+  .rv-arch__table .rv-sheet-frame:active img {
+    scale: 0.97;
+  }
+
+  @media (hover: hover) {
+    .rv-arch__table:has(.rv-sheet-frame:hover) .rv-sheet-frame:not(:hover) img {
+      opacity: 0.42;
+    }
+
+    .rv-arch__table .rv-sheet-frame:hover img {
+      scale: 1.05;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rv-arch__table .rv-sheet-frame img {
+      transition: none;
+      scale: 1 !important;
+    }
+  }
+}

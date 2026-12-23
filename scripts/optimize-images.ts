@@ -9,6 +9,15 @@ const OUTPUT_DIR = './public/photos/optimized';
 const DATA_FILE = './lib/images-data.json';
 
 const SIZES = [400, 800, 1200];
+// Steps between those, WebP only: AVIF is not served by the site and at these
+// qualities it is no smaller. 1600 stands in for the original on most screens,
+// so it keeps the quality of the original.
+const EXTRA_SIZES = [
+  { size: 160, quality: 80 },
+  { size: 240, quality: 80 },
+  { size: 640, quality: 80 },
+  { size: 1600, quality: 85 },
+];
 const EXIF_OVERRIDES: Record<string, { make?: string; model?: string }> = {
   "52": { make: "Xiaomi", model: "Xiaomi 17T" },
 };
@@ -59,6 +68,15 @@ async function optimizeImages() {
           .resize(size, null, { withoutEnlargement: true })
           .avif({ quality: 65 })
           .toFile(path.join(sizeDir, `${fileName}.avif`));
+      }
+
+      for (const { size, quality } of EXTRA_SIZES) {
+        const sizeDir = path.join(OUTPUT_DIR, size.toString());
+        fs.mkdirSync(sizeDir, { recursive: true });
+        await sharp(inputBuffer)
+          .resize(size, null, { withoutEnlargement: true })
+          .webp({ quality })
+          .toFile(path.join(sizeDir, `${fileName}.webp`));
       }
 
       // 2. Generate original version (but optimized)

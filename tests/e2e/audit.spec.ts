@@ -60,6 +60,7 @@ test("contact preserves both drafts and focuses custom validation errors", async
 
 test("photo licensing carries a localized catalogue reference", async ({ page }) => {
   await page.goto("/en/photo/21");
+  await page.getByRole("button", { name: "Behind the frame", exact: true }).click();
   await page.getByRole("link", { name: "Request a license", exact: true }).click();
   await expect(page.locator("#license-photo")).toHaveValue("21 — Last stop: night");
 });
@@ -92,10 +93,8 @@ test("fullscreen is named, closes with Escape and restores focus", async ({ page
   await page.goto("/es/photo/21");
   const trigger = page.getByRole("button", { name: "Pantalla completa", exact: true });
   await trigger.click();
-  const dialog = page.getByRole("dialog", { name: /Pantalla completa.*Última parada/ });
-  await expect(dialog).toBeVisible();
+  await expect(page.getByRole("button", { name: "Salir de pantalla completa", exact: true })).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
 });
 

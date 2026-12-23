@@ -2,31 +2,44 @@
 
 import { useEffect, useRef } from "react";
 
-export function SeriesProgress({ total, label }: { total: number; label: string }) {
-  const valueRef = useRef<HTMLSpanElement>(null);
+// Follows the reading of a series: one mark per photograph under the header,
+// and the ground of the page takes the light of the scene in the middle of the
+// window. Both are decorative; captions already carry each number.
+export function SeriesProgress({ total }: { total: number }) {
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const items = Array.from(document.querySelectorAll<HTMLElement>("[data-series-photo]"));
-    if (!items.length || !valueRef.current) return;
-    const visible = new Map<Element, number>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => visible.set(entry.target, entry.intersectionRatio));
-        const active = [...visible.entries()].sort((left, right) => right[1] - left[1])[0]?.[0] as HTMLElement | undefined;
-        if (!active || !valueRef.current) return;
-        const index = Number(active.dataset.seriesIndex || 1);
-        valueRef.current.textContent = `${String(index).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
-      },
-      { rootMargin: "-28% 0px -54%", threshold: [0, 0.2, 0.5, 0.8] },
-    );
-    items.forEach((item) => observer.observe(item));
-    return () => observer.disconnect();
-  }, [total]);
+    const strip = ref.current;
+    const page = strip?.closest<HTMLElement>("[data-chapter]");
+    if (!strip || !page) return;
+
+    const reached = new Set<number>();
+    const photographs = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        const position = Number((target as HTMLElement).dataset.seriesIndex);
+        if (isIntersecting) reached.add(position);
+        else reached.delete(position);
+      }
+      if (reached.size) strip.style.setProperty("--reached", String(Math.max(...reached)));
+    }, { rootMargin: "-45% 0px -45%" });
+    page.querySelectorAll("[data-series-photo]").forEach((item) => photographs.observe(item));
+
+    const lights = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) page.style.setProperty("--light", (target as HTMLElement).dataset.light!);
+      }
+    }, { rootMargin: "-62% 0px -37%" });
+    page.querySelectorAll("[data-light]").forEach((item) => lights.observe(item));
+
+    return () => {
+      photographs.disconnect();
+      lights.disconnect();
+    };
+  }, []);
 
   return (
-    <aside className="pointer-events-none sticky top-[calc(var(--layout-nav-height)+1rem)] z-20 ml-auto hidden w-fit bg-background px-3 py-2 sm:block">
-      <span className="sr-only">{label}</span>
-      <span ref={valueRef} className="rv-index" aria-hidden="true">01 / {String(total).padStart(2, "0")}</span>
-    </aside>
+    <div ref={ref} className="rv-progress" aria-hidden="true">
+      {Array.from({ length: total }, (_, index) => <span key={index} style={{ "--n": index + 1 } as React.CSSProperties} />)}
+    </div>
   );
 }

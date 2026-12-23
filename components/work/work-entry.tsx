@@ -7,7 +7,7 @@ import { savePhotoReturn } from "@/lib/archive/context";
 import { photoSizes } from "@/lib/images/sizes";
 import { getCursorTargetAttributes } from "@/lib/interactions/cursor-target";
 import { getPhotoRevealVariant } from "@/lib/motion/photo-motion";
-import { getPhotoHref } from "@/lib/photos";
+import { getPhotoHref } from "@/lib/photos/href";
 import type { WorkEntryVariant } from "@/lib/photos/selectors";
 import { getLocalizedSeries, getSeriesForPhoto } from "@/lib/series/selectors";
 import type { NarrativePhoto } from "@/lib/home/selectors";
@@ -16,8 +16,8 @@ import type { GalleryDictionary, Locale } from "@/types/dictionary";
 // Editorial entry for Selected Work (home) and the /work route. Layout
 // variants are resolved server-side via resolveWorkEntryVariant.
 const entrySizes: Record<WorkEntryVariant, string> = {
-  exhibition: "(max-width: 767px) 100vw, 66vw",
-  sheet: "(max-width: 767px) 100vw, (max-width: 1440px) 50vw, 680px",
+  exhibition: "(width < 768px) 100vw, 66vw",
+  sheet: "(width < 768px) 100vw, (max-width: 1440px) 50vw, 680px",
   "offset-right": photoSizes.archiveFeature,
   "offset-left": photoSizes.archiveFeature,
   narrow: photoSizes.workNarrow,
@@ -93,7 +93,6 @@ export function WorkEntry({
         className="group block"
         data-press-feedback
         {...getCursorTargetAttributes({ type: "view", contrast: "dark" })}
-        aria-label={`${photo.title}, ${galleryDictionary.categories[photo.category]}, ${photo.year}`}
       >
         <div className={split ? "grid gap-8 md:grid-cols-12 md:items-end" : undefined}>
           <figure className={entryFigureClass[variant]}>
@@ -109,9 +108,9 @@ export function WorkEntry({
             {!split && (
               <figcaption className={exhibition ? "mt-4" : "mt-5 border-t border-border pt-4"}>
                 <div className="flex items-start justify-between gap-4">
-                  <h3 className={`text-foreground transition-colors group-hover:text-accent ${exhibition ? "text-[15px] leading-relaxed" : `font-serif leading-tight tracking-[-0.02em] ${variant === "panorama" ? "text-[clamp(1.8rem,3vw,3rem)]" : "text-[clamp(1.4rem,2.4vw,2.1rem)]"}`}`}>
+                  <h2 className={`text-foreground transition-colors group-hover:text-accent ${exhibition ? "text-[15px] leading-relaxed" : `font-serif leading-tight tracking-[-0.02em] ${variant === "panorama" ? "text-[clamp(1.8rem,3vw,3rem)]" : "text-[clamp(1.4rem,2.4vw,2.1rem)]"}`}`}>
                     {photo.title}
-                  </h3>
+                  </h2>
                   <span className="rv-index shrink-0">{String(index + 1).padStart(2, "0")}{!exhibition && `/${String(total).padStart(2, "0")}`}</span>
                 </div>
                 <p className={`flex flex-wrap items-center gap-x-3 ${exhibition ? "mt-1.5 text-xs leading-relaxed text-[var(--color-text-secondary)]" : "rv-meta mt-3"}`}>
@@ -126,9 +125,9 @@ export function WorkEntry({
           {split && (
             <div className={entryMetaClass[variant]}>
               <p className="rv-index">{String(index + 1).padStart(2, "0")}/{String(total).padStart(2, "0")}</p>
-              <h3 className="mt-4 font-serif text-[clamp(1.5rem,2.4vw,2.2rem)] leading-tight tracking-[-0.02em] text-foreground transition-colors group-hover:text-accent">
+              <h2 className="mt-4 font-serif text-[clamp(1.5rem,2.4vw,2.2rem)] leading-tight tracking-[-0.02em] text-foreground transition-colors group-hover:text-accent">
                 {photo.title}
-              </h3>
+              </h2>
               <MetaList className="mt-6 gap-5 border-t border-border pt-5 md:grid-cols-1">
                 <MetaItem label={galleryDictionary.categoriesLabel}>
                   {galleryDictionary.categories[photo.category]}

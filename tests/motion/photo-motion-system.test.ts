@@ -28,7 +28,6 @@ test("photo reveal variants are deterministic by orientation and editorial role"
 });
 
 test("central configuration bounds the photography motion vocabulary", () => {
-  assert.equal(photoMotionConfig.archiveBatchSize, 6);
   assert.equal(photoMotionConfig.revealOnce, true);
   assert.equal(photoMotionConfig.reducedMotionMode, "static");
   assert.ok(photoMotionConfig.mobileIntensity > 0 && photoMotionConfig.mobileIntensity < 1);
@@ -107,17 +106,19 @@ test("view transition enhancement excludes modifiers, new tabs and unsupported b
   assert.equal(getPhotoViewTransitionName(21), "archive-photo-21");
 });
 
-test("photography groups and chapter transitions own and clean their timelines", async () => {
-  const [group, chapter] = await Promise.all([
-    readFile("components/motion/photo-reveal.tsx", "utf8"),
-    readFile("components/home/chapter-photo-stage.tsx", "utf8"),
-  ]);
+test("photography groups own and clean their timelines", async () => {
+  const group = await readFile("components/motion/photo-reveal.tsx", "utf8");
   assert.match(group, /useGSAP/);
   assert.match(group, /revertOnUpdate: true/);
   assert.match(group, /timeline\.kill\(\)/);
-  assert.match(chapter, /gsap\.killTweensOf/);
-  assert.match(chapter, /timeline\.kill\(\)/);
-  assert.doesNotMatch(chapter, /setInterval|requestAnimationFrame/);
+});
+
+test("the static acts of the home add no scroll choreography of their own", async () => {
+  const acts = await Promise.all(
+    ["act-photo", "home-identity", "home-journey", "home-chapters", "home-archive", "home-author", "home-closing"]
+      .map((name) => readFile(`components/home/${name}.tsx`, "utf8")),
+  );
+  for (const source of acts) assert.doesNotMatch(source, /ScrollTrigger|gsap|requestAnimationFrame|setInterval/);
 });
 
 test("archive uses one observer strategy and no ScrollTrigger per card", async () => {

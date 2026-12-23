@@ -1,3 +1,5 @@
+// Relative: the Pages Function bundles this module too.
+import { decodeHash } from "../url-hash";
 import type { Locale } from "@/types/dictionary";
 
 export const LOCALE_COOKIE_NAME = "raw-vives-locale";
@@ -73,7 +75,8 @@ export function buildLocaleHref(
   const localizedPath = pathname
     ? replacePathLocale(pathname, locale)
     : replacePathLocale(fallbackPath, locale);
-  return `${localizedPath}${search}${hash}`;
+  // The router decodes the fragment of a link: a malformed one is not carried over.
+  return `${localizedPath}${search}${decodeHash(hash) === null ? "" : hash}`;
 }
 
 export const rootLocaleFallbackScript = `(()=>{const name='${LOCALE_COOKIE_NAME}=';const saved=document.cookie.split(';').map(v=>v.trim()).find(v=>v.startsWith(name))?.slice(name.length);const manual=saved==='es'||saved==='en'?saved:null;const browser=(navigator.languages?.[0]||navigator.language||'').toLowerCase();const locale=manual||(browser==='es'||browser.startsWith('es-')?'es':'en');const target=new URL(location.href);target.pathname='/'+locale;location.replace(target.pathname+target.search+target.hash)})()`;

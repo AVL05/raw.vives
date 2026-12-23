@@ -1,34 +1,54 @@
 "use client";
 
-import type {
-  ArchiveItemVariant,
-  ArchivePhoto,
-  ArchiveState,
-} from "@/lib/archive/types";
-import { saveArchiveContext, savePhotoReturn } from "@/lib/archive/context";
-import type { GalleryDictionary, Locale } from "@/types/dictionary";
-import { serializeArchiveState } from "@/lib/archive/url";
-import Image from "next/image";
 import { PhotoTransitionLink } from "@/components/motion/photo-transition-link";
-import { type CSSProperties, useState } from "react";
-import { getCursorTargetAttributes } from "@/lib/interactions/cursor-target";
+import type { ArchivePlacement } from "@/lib/archive/composition";
+import { saveArchiveContext, savePhotoReturn } from "@/lib/archive/context";
+import type { ArchivePhoto, ArchiveState } from "@/lib/archive/types";
+import { serializeArchiveState } from "@/lib/archive/url";
 import { homeExperienceConfig } from "@/lib/home/experience";
+import { getCursorTargetAttributes } from "@/lib/interactions/cursor-target";
 import { getLocalizedSeries, getSeriesForPhoto } from "@/lib/series/selectors";
+import type { GalleryDictionary, Locale } from "@/types/dictionary";
+import Image from "next/image";
+import { type CSSProperties, useState } from "react";
 
 const fallbackImage = "/photos/optimized/800/1.webp";
 
+/** Where the visit started, so the photograph can bring the visitor back. */
+export function rememberArchiveVisit({
+  photoId,
+  locale,
+  state,
+  sectionHash,
+  origin,
+}: {
+  photoId: number;
+  locale: Locale;
+  state: ArchiveState;
+  sectionHash: string;
+  origin?: "sheet";
+}) {
+  const archiveHref = `${window.location.pathname}${window.location.search}${sectionHash}`;
+  const visit = { locale, photoId, scrollY: window.scrollY, savedAt: Date.now() };
+  saveArchiveContext({ ...visit, archiveHref, state, origin });
+  savePhotoReturn({ ...visit, returnHref: archiveHref });
+}
+
 export function ArchiveItem({
   photo,
-  index,
-  variant,
+  placement,
+  sizes,
+  first = false,
   locale,
   state,
   dictionary,
   sectionHash = "#gallery",
 }: {
   photo: ArchivePhoto;
-  index: number;
-  variant: ArchiveItemVariant;
+  placement: ArchivePlacement;
+  sizes: string;
+  /** On a phone this print is already in the first window. */
+  first?: boolean;
   locale: Locale;
   state: ArchiveState;
   dictionary: GalleryDictionary;
@@ -38,89 +58,64 @@ export function ArchiveItem({
   const [imageFailed, setImageFailed] = useState(false);
   const rawSeries = getSeriesForPhoto(photo.id);
   const series = rawSeries ? getLocalizedSeries(rawSeries, locale) : null;
+  const place = String(photo.curatedIndex + 1).padStart(2, "0");
   const href = `/${locale}/photo/${photo.id}${serializeArchiveState(state)}`;
-  const sizes =
-    variant === "featured" || variant === "panorama"
-      ? "(max-width: 767px) 100vw, (max-width: 1023px) 92vw, 62vw"
-      : "(max-width: 479px) 100vw, (max-width: 1023px) 50vw, 31vw";
-
-  const persistContext = () => {
-    const archiveHref = `${window.location.pathname}${window.location.search}${sectionHash}`;
-    saveArchiveContext({
-      locale,
-      photoId: photo.id,
-      archiveHref,
-      scrollY: window.scrollY,
-      state,
-      savedAt: Date.now(),
-    });
-    savePhotoReturn({
-      locale,
-      photoId: photo.id,
-      returnHref: archiveHref,
-      scrollY: window.scrollY,
-      savedAt: Date.now(),
-    });
-  };
 
   return (
     <article
       id={`archive-photo-${photo.id}`}
-      className={`archive-item archive-item--${variant} rv-strip__item`}
-      style={{ "--r": photo.width / photo.height, "--w": `${photo.width}px` } as CSSProperties}
+      className="rv-print"
+      style={{
+        "--r": photo.width / photo.height,
+        "--w": `${photo.width}px`,
+        "--start": placement.start,
+        "--span": placement.span,
+      } as CSSProperties}
       data-archive-item
       data-photo-id={photo.id}
+      data-drop={placement.drop || undefined}
+      data-side={placement.start > 4 ? "end" : "start"}
     >
       <PhotoTransitionLink
         photoId={photo.id}
         href={href}
         prefetch={homeExperienceConfig.prefetch.archiveItems}
-        onBeforeNavigate={persistContext}
-        className="group block"
+        onBeforeNavigate={() => rememberArchiveVisit({ photoId: photo.id, locale, state, sectionHash })}
+        className="rv-print__link"
         data-press-feedback
         {...getCursorTargetAttributes({ type: "view", contrast: "dark" })}
-        aria-label={`${photo.title}, ${dictionary.categories[photo.category]}, ${photo.year}`}
       >
         <figure>
-          <div
-            className="archive-item__media relative overflow-hidden bg-[var(--color-surface)]"
-            style={{
-              aspectRatio: `${photo.width}/${photo.height}`,
-            }}
-          >
+          <div className="rv-print__media">
             {!imageFailed ? (
               <Image
                 src={source}
                 alt={photo.alt || photo.description || photo.title}
                 fill
-                loading="lazy"
+                loading={first ? "eager" : "lazy"}
+                fetchPriority={first ? "high" : undefined}
                 decoding="async"
                 sizes={sizes}
                 placeholder={photo.blurDataURL && source === photo.src ? "blur" : undefined}
                 blurDataURL={photo.blurDataURL}
-                className="object-cover transition-[transform,filter] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025] group-focus-visible:scale-[1.025]"
                 onError={() => {
                   if (source !== fallbackImage) setSource(fallbackImage);
                   else setImageFailed(true);
                 }}
               />
             ) : (
-              <div className="absolute inset-0 grid place-items-center bg-[var(--color-surface)] px-6 text-center">
-                <span className="rv-meta">{dictionary.imageError}</span>
-              </div>
+              <span className="rv-meta">{dictionary.imageError}</span>
             )}
           </div>
-          <figcaption className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
-            <span className="archive-item__index rv-index pt-0.5">{String(index + 1).padStart(2, "0")}</span>
-            <h3 className="text-sm leading-snug text-[var(--color-text-secondary)] transition-colors group-hover:text-foreground group-focus-visible:text-foreground">
-              {photo.title}
-            </h3>
-            <p className="col-start-2 flex flex-wrap items-center gap-x-2 text-xs leading-relaxed text-[var(--color-text-muted)]">
+          <figcaption className="rv-print__caption">
+            <span className="rv-print__place">{place}</span>
+            <h3 className="rv-print__title">{photo.title}</h3>
+            <p className="rv-print__meta">
               <span>{dictionary.categories[photo.category]}</span>
               <span aria-hidden="true">·</span>
               <span>{photo.year}</span>
             </p>
-            {series ? <p className="col-start-2 text-xs leading-relaxed text-[var(--color-text-muted)]">{dictionary.seriesLabel}: {series.title}</p> : null}
+            {series ? <p className="rv-print__meta">{dictionary.seriesLabel}: {series.title}</p> : null}
           </figcaption>
         </figure>
       </PhotoTransitionLink>

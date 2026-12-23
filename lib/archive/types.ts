@@ -29,11 +29,7 @@ export type ArchivePhoto = Photo & {
   curatedIndex: number;
 };
 
-export type ArchiveItemVariant =
-  | "featured"
-  | "standard"
-  | "sequence"
-  | "panorama";
+export type ArchiveItemVariant = "lead" | "duo" | "strip" | "solo";
 
 export const defaultArchiveState: ArchiveState = {
   category: "Todo",

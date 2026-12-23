@@ -8,7 +8,7 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useLocationSnapshot } from "@/hooks/use-location-snapshot";
 import { buildLocaleHref } from "@/lib/i18n/locale-routing";
-import { saveLocalePreference } from "@/lib/i18n/locale-cookie.client";
+import { changeLocale } from "@/lib/i18n/change-locale.client";
 import { contactEmail, developerUrl, instagramUrl } from "@/lib/site-config";
 import { archivePageHref } from "@/lib/routes";
 
@@ -22,8 +22,8 @@ export function Footer({
   const year = new Date().getFullYear();
   const copyright =
     currentLocale === "es"
-      ? "Todas las fotografías están protegidas por derechos de autor."
-      : "All photographs are protected by copyright.";
+      ? "Fotografías de Alex Vicente, protegidas por derechos de autor."
+      : "Photographs by Alex Vicente, protected by copyright.";
   const navigationLabel =
     currentLocale === "es" ? "Navegación secundaria" : "Secondary navigation";
   const locationSnapshot = useLocationSnapshot();
@@ -52,6 +52,7 @@ export function Footer({
           </div>
 
           <nav
+            id="site-navigation"
             aria-label={navigationLabel}
             className="grid grid-cols-2 gap-x-6 gap-y-2 md:col-span-3"
           >
@@ -118,7 +119,7 @@ export function Footer({
           <div className="flex items-center font-mono">
             <Link
               href={localeHref("es")}
-              onClick={() => saveLocalePreference("es")}
+              onClick={() => changeLocale(currentLocale, "es")}
               hrefLang="es"
               lang="es"
               aria-current={currentLocale === "es" ? "page" : undefined}
@@ -130,7 +131,7 @@ export function Footer({
             <span aria-hidden="true">/</span>
             <Link
               href={localeHref("en")}
-              onClick={() => saveLocalePreference("en")}
+              onClick={() => changeLocale(currentLocale, "en")}
               hrefLang="en"
               lang="en"
               aria-current={currentLocale === "en" ? "page" : undefined}

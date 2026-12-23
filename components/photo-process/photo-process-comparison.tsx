@@ -40,7 +40,7 @@ function ProcessImage({ asset, locale, onLoad, onError, eager = false }: {
     alt={getLocalizedProcessAlt(asset, locale)}
     fill
     loading={eager ? "eager" : "lazy"}
-    sizes="(max-width: 767px) 100vw, (max-width: 1279px) 82vw, 68vw"
+    sizes="(width < 768px) 100vw, (width < 1280px) 82vw, 68vw"
     placeholder={asset.blurDataURL ? "blur" : undefined}
     blurDataURL={asset.blurDataURL}
     className="object-contain"

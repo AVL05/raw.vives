@@ -11,6 +11,7 @@
     "dev": "next dev",
     "build": "pnpm validate-photo-process && next build && pnpm exec tsx scripts/normalize-static-export.ts && pnpm exec tsx scripts/secure-static-export.ts && pnpm prune-private-assets",
     "optimize-images": "tsx scripts/optimize-images.ts",
+    "share-cards": "tsx scripts/build-share-cards.ts",
     "prepare-photo-process": "tsx scripts/prepare-photo-process.ts",
     "preview": "wrangler pages dev --port 8788",
     "start": "pnpm preview",
@@ -53,7 +54,7 @@
     "postcss": "^8.5.32",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "wrangler": "4.172.1"
   }
 }

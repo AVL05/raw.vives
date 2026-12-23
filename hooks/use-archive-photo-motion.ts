@@ -5,13 +5,25 @@ import { usePhotoMotionRuntime } from "@/hooks/use-photo-motion-runtime";
 import { gsap, useGSAP } from "@/lib/motion/gsap";
 import {
   getArchiveMotionPlan,
-  photoMotionConfig,
   photoMotionTokens,
 } from "@/lib/motion/photo-motion";
 import type { RefObject } from "react";
 import { useRef } from "react";
 
 const seenArchiveIds = new Set<number>();
+
+/** The archive is the page the browser loaded, so its prints were painted
+    before this script ran. Arriving through a link inside the site is not. */
+function isPaintedByDocument() {
+  if (seenArchiveIds.size) return false;
+  const [navigation] = performance.getEntriesByType("navigation");
+  return Boolean(navigation) && new URL(navigation!.name).pathname === window.location.pathname;
+}
+
+function isInViewport(item: HTMLElement) {
+  const { top, bottom } = item.getBoundingClientRect();
+  return bottom > 0 && top < window.innerHeight;
+}
 
 export function useArchivePhotoMotion({
   scope,
@@ -70,9 +82,15 @@ export function useArchivePhotoMotion({
         return () => tween.kill();
       }
 
-      const targets = plan.animateIds
+      const arriving = plan.animateIds
         .map((id) => items.get(id))
         .filter((item): item is HTMLElement => Boolean(item));
+      // A print the visitor is already looking at is never taken away to arrive.
+      const painted = new Set(
+        plan.mode === "initial" && isPaintedByDocument() ? arriving.filter(isInViewport) : [],
+      );
+      painted.forEach((item) => seenArchiveIds.add(Number(item.dataset.photoId)));
+      const targets = arriving.filter((item) => !painted.has(item));
       if (!targets.length) return;
 
       if (typeof IntersectionObserver === "undefined") {
@@ -84,33 +102,32 @@ export function useArchivePhotoMotion({
       const tweens = new Set<gsap.core.Tween>();
       const observer = new IntersectionObserver(
         (entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            const first = entry.target as HTMLElement;
-            const startIndex = targets.indexOf(first);
-            const batch = targets.slice(startIndex, startIndex + photoMotionConfig.archiveBatchSize);
-            batch.forEach((item) => seenArchiveIds.add(Number(item.dataset.photoId)));
-            const tween = gsap.to(batch, {
-              opacity: 1,
-              scale: 1,
-              y: 0,
-              duration: photoMotionTokens.reveal.duration * 0.72,
-              stagger: photoMotionTokens.reveal.stagger * 0.55,
-              ease: photoMotionTokens.reveal.ease,
-              clearProps: "opacity,transform,willChange",
-              onComplete: () => tweens.delete(tween),
-            });
-            tweens.add(tween);
-            observer.unobserve(first);
-          }
+          const batch = entries
+            .filter((entry) => entry.isIntersecting)
+            .map((entry) => entry.target as HTMLElement);
+          if (!batch.length) return;
+          batch.forEach((item) => {
+            seenArchiveIds.add(Number(item.dataset.photoId));
+            observer.unobserve(item);
+          });
+          const tween = gsap.to(batch, {
+            opacity: 1,
+            scale: 1,
+            y: 0,
+            duration: photoMotionTokens.reveal.duration * 0.72,
+            stagger: photoMotionTokens.reveal.stagger * 0.55,
+            ease: photoMotionTokens.reveal.ease,
+            clearProps: "opacity,transform,willChange",
+            onComplete: () => tweens.delete(tween),
+          });
+          tweens.add(tween);
         },
         { rootMargin: "0px 0px 12% 0px", threshold: 0.01 },
       );
 
-      for (let index = 0; index < targets.length; index += photoMotionConfig.archiveBatchSize) {
-        const target = targets[index];
-        if (target) observer.observe(target);
-      }
+      // Every print is watched: a jump (keyboard, a restored position) can land
+      // on one without going through those before it.
+      targets.forEach((target) => observer.observe(target));
 
       return () => {
         observer.disconnect();

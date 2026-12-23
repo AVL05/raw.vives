@@ -9,6 +9,7 @@ import imagesDataJson from "@/lib/images-data.json";
 import { photoSeries } from "@/lib/series/config";
 import { getLocalizedSeries, getPublishedSeries, getSeriesBySlug, resolveSeriesCover } from "@/lib/series/selectors";
 import { assertValidPhotoSeries } from "@/lib/series/validation";
+import { seriesShareCard } from "@/lib/share-cards";
 import { siteUrl } from "@/lib/site-config";
 import type { Locale } from "@/types/dictionary";
 import type { ImagesData } from "@/types/photo";
@@ -30,12 +31,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   const series = getLocalizedSeries(rawSeries, locale);
   const cover = resolveSeriesCover(rawSeries, buildArchivePhotos(imagesData, locale));
   const title = series.title;
+  const card = seriesShareCard(rawSeries.slug, cover?.alt || series.title);
   return {
     title,
     description: series.description,
-    alternates: { canonical: `/${locale}/series/${series.slug}`, languages: { "es-ES": `/es/series/${series.slug}`, "en-US": `/en/series/${series.slug}`, "x-default": `/en/series/${series.slug}` } },
-    openGraph: { type: "article", locale: locale === "es" ? "es_ES" : "en_US", url: `/${locale}/series/${series.slug}`, title, description: series.description, siteName: "raw.vives — Visual Archive", images: cover ? [{ url: cover.src, width: cover.width, height: cover.height, alt: cover.alt || cover.title }] : undefined },
-    twitter: { card: "summary_large_image", title, description: series.description, images: cover ? [cover.src] : undefined },
+    alternates: { canonical: `/${locale}/series/${series.slug}`, languages: { es: `/es/series/${series.slug}`, en: `/en/series/${series.slug}`, "x-default": `/en/series/${series.slug}` } },
+    openGraph: { type: "article", locale: locale === "es" ? "es_ES" : "en_US", url: `/${locale}/series/${series.slug}`, title, description: series.description, siteName: "raw.vives — Visual Archive", images: [card] },
+    twitter: { card: "summary_large_image", title, description: series.description, images: [card] },
   };
 }
 

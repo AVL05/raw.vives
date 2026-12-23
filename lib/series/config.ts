@@ -18,11 +18,12 @@ export const photoSeries = [
     location: { es: "Oporto, Portugal", en: "Porto, Portugal" },
     criterion: "confirmed-location",
     status: "published",
+    opening: "projection",
     blocks: [
-      { layout: "single", photoIds: [21] },
-      { layout: "single", photoIds: [19] },
-      { layout: "diptych", photoIds: [26, 27] },
-      { layout: "single", photoIds: [24] },
+      { layout: "single", photoIds: [21], light: "#081110" },
+      { layout: "single", photoIds: [19], light: "#06222f" },
+      { layout: "diptych", photoIds: [26, 27], light: "#1f1a1a" },
+      { layout: "single", photoIds: [24], light: "#060606" },
     ],
   },
   {
@@ -38,10 +39,11 @@ export const photoSeries = [
     period: "2025",
     criterion: "editorial-affinity",
     status: "published",
+    opening: "monument",
     blocks: [
-      { layout: "single", photoIds: [17] },
-      { layout: "diptych", photoIds: [16, 46] },
-      { layout: "single", photoIds: [51] },
+      { layout: "single", photoIds: [17], light: "#1e1c1b" },
+      { layout: "diptych", photoIds: [16, 46], light: "#141c23" },
+      { layout: "single", photoIds: [51], light: "#0f1614" },
     ],
   },
   {
@@ -57,9 +59,10 @@ export const photoSeries = [
     period: "2025",
     criterion: "editorial-affinity",
     status: "published",
+    opening: "encounter",
     blocks: [
-      { layout: "single", photoIds: [5] },
-      { layout: "diptych", photoIds: [11, 12] },
+      { layout: "single", photoIds: [5], light: "#17180d" },
+      { layout: "diptych", photoIds: [11, 12], light: "#1b1a0b" },
     ],
   },
 ] as const satisfies readonly PhotoSeries[];

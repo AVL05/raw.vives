@@ -30,6 +30,10 @@ test("production release configuration is explicit and privacy-safe", () => {
   assert.doesNotMatch(headers, /photos\/optimized\/\*[\s\S]{0,100}immutable/);
   assert.equal(webManifest.name, "raw.vives — Visual Archive");
   assert.equal(webManifest.icons?.length, 3);
+  for (const icon of webManifest.icons ?? []) {
+    const file = readFileSync(`public${icon.src}`);
+    assert.equal(`${file.readUInt32BE(16)}x${file.readUInt32BE(20)}`, icon.sizes);
+  }
   assert.match(ci, /pnpm install --frozen-lockfile/);
   assert.match(packageJson.scripts["deploy:pages"], /wrangler pages deploy/);
   assert.equal(wrangler.pages_build_output_dir, "./out");

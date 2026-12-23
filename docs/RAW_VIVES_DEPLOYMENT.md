@@ -60,9 +60,7 @@ pnpm build
 
 La build valida el proceso fotográfico, exporta, normaliza los nombres de los
 segmentos de navegación generados en Windows y ejecuta `prune-private-assets`.
-La normalización conserva los archivos originales y genera además
-`opengraph-image.png` desde el endpoint exportado, para que Pages sirva la imagen
-social con el tipo MIME correcto. `pnpm export` usa esta misma secuencia.
+La normalización conserva los archivos originales. `pnpm export` usa esta misma secuencia.
 
 ## 7. Output
 
