@@ -145,8 +145,9 @@
   "about": {
     "label": "Sobre mí",
     "title": "Quién mira.",
-    "body": "La fotografía es mi afición: una excusa para salir, observar y guardar algo de lo que encuentro. A veces es una montaña entre la niebla; otras, una ardilla comiendo o un músico en mitad del camino.",
-    "body2": "raw.vives es donde ordeno esas imágenes y las comparto, casi como en una película: por planos, capítulos y pausas. No busco la foto perfecta; sigo aprendiendo y disfruto del camino.",
+    "body": "La fotografía y el vídeo son mi forma de observar, explorar y guardar pequeños fragmentos de lo que encuentro. A veces es una montaña entre la niebla; otras, una ardilla comiendo o un músico en mitad del camino.",
+    "body2": "raw.vives es el espacio donde reúno esas imágenes y cuento historias a través de planos, capítulos y pausas. Me interesa la mirada cinematográfica, descubrir nuevas perspectivas y seguir aprendiendo con cada proyecto.",
+    "body3": "No busco la imagen perfecta, sino disfrutar del proceso y transmitir algo de lo que veo.",
     "role": "Fotografía por afición",
     "location": "España"
   },

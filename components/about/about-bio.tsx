@@ -18,9 +18,13 @@ export function AboutBio({
       <p className="mt-5 max-w-md text-sm leading-7 text-[var(--color-text-secondary)] md:text-base">
         {about.body}
       </p>
-      <p className="mt-5 max-w-md text-sm leading-7 text-[var(--color-text-muted)] md:text-base">
+      <p className="mt-5 max-w-md text-sm leading-7 text-[var(--color-text-secondary)] md:text-base">
         {about.body2}
       </p>
+      <p className="mt-5 max-w-md text-sm leading-7 text-[var(--color-text-secondary)] md:text-base">
+        {about.body3}
+      </p>
+      <p className="mt-6 font-serif text-xl leading-tight text-foreground">Alex Vicente</p>
       <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
         <a
           href={instagramUrl}
