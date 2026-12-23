@@ -1,4 +1,4 @@
-import type { OptimizedImageData } from "@/types/photo";
+import type { HeroPhoto } from "@/lib/hero/config";
 import Image from "next/image";
 import type { Ref } from "react";
 
@@ -30,7 +30,7 @@ export function HeroPhotograph({
   errorLabel,
   failed,
 }: {
-  image: OptimizedImageData;
+  image: HeroPhoto["image"];
   alt: string;
   sizes: string;
   baseRef: Ref<HTMLImageElement>;

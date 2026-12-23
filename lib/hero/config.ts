@@ -1,4 +1,7 @@
 import { homeCuration } from "@/lib/home/curation";
+import { photos } from "@/lib/gallery-data";
+import { getLocalizedPhotoContent } from "@/lib/photo-detail/content";
+import type { Locale } from "@/types/dictionary";
 import type { ImagesData, OptimizedImageData } from "@/types/photo";
 
 // Cinematic Signature (E1): the hero is one stable photograph. Its ID comes
@@ -17,13 +20,19 @@ export function getHeroImage(imagesData: ImagesData): OptimizedImageData {
   return image;
 }
 
-/**
- * The photograph is laid out as a "cover" box (see `.rv-sig__layer` in
- * globals.css): as wide as the viewport, or as tall as it, whichever makes the
- * box larger. The `sizes` hint mirrors that, so the browser requests the
- * variant that matches the real box and never a narrower one.
- */
-export function getHeroImageSizes(image: OptimizedImageData) {
-  const ratio = image.width / image.height;
-  return `max(100vw, ${(ratio * 100).toFixed(2)}vh)`;
+export type HeroPhoto = {
+  id: number;
+  title: string;
+  alt: string;
+  year: string;
+  image: Pick<OptimizedImageData, "src" | "width" | "height" | "blurDataURL">;
+};
+
+/** Everything the hero shows. Resolved on the server: the catalogue stays there. */
+export function getHeroPhoto(imagesData: ImagesData, locale: Locale): HeroPhoto {
+  const { src, width, height, blurDataURL } = getHeroImage(imagesData);
+  const photo = photos.find((entry) => String(entry.id) === heroConfig.photoId);
+  if (!photo) throw new Error("Hero photograph is not in the catalogue");
+  const { title, alt } = getLocalizedPhotoContent(photo, locale);
+  return { id: photo.id, title, alt, year: photo.year, image: { src, width, height, blurDataURL } };
 }

@@ -129,6 +129,5 @@ ni secuestro de scroll nuevos.
 Se eliminan `home-client.tsx`, `ArchivePreview` y los componentes
 `home-narrative`, `selected-work`, `home-series`, `home-manifesto`,
 `featured-story`, `expansive-photo`, `visual-chapters`, `chapter-photo-stage` y
-`closing-statement`. Las reglas CSS de la antigua selección proyectada (`rv-sequence` y afines) siguen
-en `app/globals.css` sin uso y se retirarán en una limpieza posterior; `rv-reel`
-y `rv-credits` continúan en uso (series, archivo y autor).
+`closing-statement`. Las reglas CSS de la antigua selección proyectada (`rv-sequence` y afines) se
+retiraron en la Fase 06; `rv-reel` y `rv-credits` continúan en uso (series, archivo y autor).

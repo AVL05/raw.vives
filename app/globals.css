@@ -65,8 +65,6 @@
   --brand-tracking-display: -0.055em;
   --brand-tracking-text: -0.008em;
   --font-technical: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --type-display-xl: clamp(3.35rem, 11vw, 10.5rem);
-  --type-display-lg: clamp(2.75rem, 7vw, 7.25rem);
   --type-heading-1: clamp(2.5rem, 5vw, 5rem);
   --type-heading-2: clamp(2rem, 3.6vw, 3.75rem);
   --type-heading-3: clamp(1.25rem, 2vw, 1.75rem);
@@ -249,14 +247,6 @@
 }
 
 @layer components {
-  .rv-home-section-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1.5rem;
-    margin-bottom: clamp(2.5rem, 5vw, 4rem);
-  }
 
   .rv-home-heading {
     font-family: var(--font-display);
@@ -266,25 +256,6 @@
     line-height: 1;
     letter-spacing: -0.035em;
     text-wrap: balance;
-  }
-
-  .rv-exhibition-grid {
-    display: grid;
-    gap: clamp(3.5rem, 8vw, 9rem) 2rem;
-    align-items: start;
-  }
-
-  .rv-exhibition-print {
-    min-width: 0;
-    scroll-margin-top: calc(var(--layout-nav-height) + 1.5rem);
-  }
-
-  @media (min-width: 768px) {
-    .rv-exhibition-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-    .rv-exhibition-print:nth-child(4n + 1) { grid-column: 1 / span 8; }
-    .rv-exhibition-print:nth-child(4n + 2) { grid-column: 10 / span 3; padding-top: 9rem; }
-    .rv-exhibition-print:nth-child(4n + 3) { grid-column: 2 / span 4; }
-    .rv-exhibition-print:nth-child(4n + 4) { grid-column: 7 / span 6; padding-top: 8rem; }
   }
 
   .rv-container {
@@ -304,8 +275,6 @@
     padding-block: var(--layout-section-space);
   }
 
-  .rv-display-xl,
-  .rv-display-lg,
   .rv-page-title,
   .rv-section-title,
   .rv-card-title {
@@ -314,18 +283,6 @@
     font-family: var(--font-display);
     font-weight: 400;
     text-wrap: balance;
-  }
-
-  .rv-display-xl {
-    font-size: var(--type-display-xl);
-    line-height: 0.9;
-    letter-spacing: -0.045em;
-  }
-
-  .rv-display-lg {
-    font-size: var(--type-display-lg);
-    line-height: 0.94;
-    letter-spacing: -0.035em;
   }
 
   .rv-page-title {
@@ -467,24 +424,6 @@
     --tw-duration: 300ms;
   }
 
-  .rv-scroll-cue {
-    position: relative;
-    display: block;
-    width: 1px;
-    height: 2.5rem;
-    overflow: hidden;
-    background: var(--color-border-strong);
-  }
-
-  .rv-scroll-cue__dot {
-    position: absolute;
-    inset-inline: 0;
-    top: 0;
-    height: 50%;
-    background: var(--color-accent);
-    animation: rv-scroll-cue-drop 2.2s var(--ease-standard) infinite;
-  }
-
   @keyframes rv-scroll-cue-drop {
     0% { transform: translateY(-100%); }
     60%, 100% { transform: translateY(200%); }
@@ -500,15 +439,6 @@
 
   [data-press-feedback]:active:not(:disabled):not([aria-disabled="true"]) {
     transform: scale(0.985);
-  }
-
-  .rv-interactive-icon {
-    transition: transform var(--duration-fast) var(--ease-standard);
-  }
-
-  .group:hover .rv-interactive-icon,
-  .group:focus-visible .rv-interactive-icon {
-    transform: translate3d(0.2rem, -0.2rem, 0);
   }
 
   .rv-field {
@@ -1194,248 +1124,6 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
   }
 }
 
-/* Cinematic redesign — the projection sequence (home selection) */
-@layer components {
-  .rv-sequence-section {
-    background: var(--color-projection);
-  }
-
-  .rv-sequence-intro {
-    display: grid;
-    gap: 1.25rem;
-    padding-bottom: clamp(3rem, 8vh, 5rem);
-  }
-
-  @media (min-width: 768px) {
-    .rv-sequence-intro {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      align-items: end;
-    }
-
-    .rv-sequence-intro > .rv-slate {
-      grid-column: 1 / -1;
-    }
-
-    .rv-sequence-intro > p:last-child {
-      justify-self: end;
-    }
-  }
-
-  .rv-sequence__slides {
-    display: grid;
-    gap: clamp(4.5rem, 14vh, 9rem);
-  }
-
-  .rv-sequence__link {
-    display: grid;
-    gap: 1.5rem;
-    outline-offset: 6px;
-  }
-
-  .rv-sequence__label {
-    display: grid;
-    align-content: end;
-    gap: 0.85rem;
-    order: 2;
-  }
-
-  .rv-sequence__title {
-    margin: 0;
-    color: var(--color-text);
-    font-family: var(--font-display);
-    font-size: clamp(1.9rem, 3.2vw, 3.4rem);
-    font-weight: 400;
-    letter-spacing: -0.03em;
-    line-height: 1;
-    text-wrap: balance;
-    transition: color var(--duration-fast) var(--ease-standard);
-  }
-
-  .rv-sequence__link:hover .rv-sequence__title,
-  .rv-sequence__link:focus-visible .rv-sequence__title {
-    color: var(--color-accent-strong);
-  }
-
-  .rv-sequence__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.6rem;
-    margin: 0;
-    color: var(--color-text-secondary);
-    font-size: 0.8125rem;
-    line-height: 1.5;
-  }
-
-  .rv-sequence__note {
-    max-width: 38ch;
-    margin: 0;
-    color: var(--color-text-secondary);
-    font-size: 0.9375rem;
-    line-height: 1.7;
-  }
-
-  .rv-sequence__cue {
-    display: inline-flex;
-    width: fit-content;
-    align-items: center;
-    gap: 0.6rem;
-    margin-top: 0.5rem;
-    color: var(--color-text);
-    font-size: var(--type-label);
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    text-decoration: underline;
-    text-decoration-color: var(--color-border-strong);
-    text-underline-offset: 0.45rem;
-  }
-
-  .rv-sequence__link:hover .rv-sequence__cue {
-    text-decoration-color: var(--color-accent);
-  }
-
-  .rv-sequence__screen {
-    display: grid;
-    place-items: center;
-    order: 1;
-  }
-
-  /* Never larger than the source file, never cropped. */
-  .rv-sequence__print {
-    width: min(100%, var(--print-width), calc(76svh * var(--print-ratio)));
-  }
-
-  @media (min-width: 768px) {
-    .rv-sequence__link {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-      align-items: end;
-      gap: clamp(2rem, 4vw, 4.5rem);
-    }
-
-    .rv-sequence__label,
-    .rv-sequence__screen {
-      order: 0;
-    }
-
-    .rv-sequence__screen {
-      justify-items: end;
-    }
-  }
-
-  @media (max-width: 767px) {
-    .rv-sequence__note {
-      display: none;
-    }
-  }
-
-  /* Projected: one sticky screen, native scroll selects the frame. */
-  .rv-sequence[data-mode="projected"] {
-    position: relative;
-    height: calc(100svh - var(--layout-nav-height) + var(--sequence-count) * 85svh);
-  }
-
-  .rv-sequence[data-mode="projected"] .rv-sequence__stage {
-    position: sticky;
-    top: var(--layout-nav-height);
-    display: flex;
-    height: calc(100svh - var(--layout-nav-height));
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .rv-sequence[data-mode="projected"] .rv-sequence__slides {
-    position: relative;
-    display: block;
-    flex: 1;
-  }
-
-  .rv-sequence[data-mode="projected"] .rv-sequence__slide {
-    position: absolute;
-    inset: 0 var(--layout-gutter);
-    padding-block: clamp(1rem, 4vh, 2.5rem) 0;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 900ms var(--ease-standard);
-  }
-
-  .rv-sequence[data-mode="projected"] .rv-sequence__slide[data-active="true"] {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .rv-sequence[data-mode="projected"] .rv-sequence__link {
-    height: 100%;
-    align-items: center;
-  }
-
-  .rv-sequence[data-mode="projected"] .rv-sequence__screen {
-    height: 100%;
-    justify-items: center;
-    justify-items: center;
-    container-type: size;
-  }
-
-  .rv-sequence[data-mode="projected"] .rv-sequence__print {
-    width: min(100cqw, 100cqh * var(--print-ratio), var(--print-width));
-    transform: scale(1.035);
-    transition: transform 1400ms var(--ease-enter);
-  }
-
-  .rv-sequence[data-mode="projected"] .rv-sequence__label {
-    transform: translateY(0.75rem);
-    transition: transform 900ms var(--ease-enter);
-  }
-
-  .rv-sequence[data-mode="projected"] [data-active="true"] .rv-sequence__print,
-  .rv-sequence[data-mode="projected"] [data-active="true"] .rv-sequence__label {
-    transform: none;
-  }
-
-  .rv-sequence__reel {
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-    padding-block: 1.25rem 1.75rem;
-  }
-
-  .rv-sequence__track {
-    position: relative;
-    height: 1px;
-    flex: 1;
-    background: var(--color-border);
-  }
-
-  .rv-sequence__track-fill {
-    position: absolute;
-    inset: 0;
-    background: var(--color-text-secondary);
-    transform: scaleX(var(--sequence-progress, 0));
-    transform-origin: 0 50%;
-  }
-
-  .rv-sequence__ticks {
-    display: flex;
-    gap: 0.5rem;
-  }
-
-  .rv-sequence__ticks > span {
-    width: 1.5rem;
-    height: 2px;
-    background: var(--color-border-strong);
-    transition: background var(--duration-normal) var(--ease-standard);
-  }
-
-  .rv-sequence__ticks > span[data-active] {
-    background: var(--color-text);
-  }
-
-  @media (forced-colors: active) {
-    .rv-sequence[data-mode="projected"] .rv-sequence__slide {
-      transition: none;
-    }
-  }
-}
-
 /* Cinematic redesign — reels, contact sheet and end credits */
 @layer components {
   /* Justified strip: items grow in proportion to their ratio, so every row
@@ -1652,47 +1340,6 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
     background: var(--color-projection);
   }
 
-  .rv-credits__card {
-    display: grid;
-    justify-items: center;
-    gap: 1.75rem;
-    max-width: 62rem;
-    margin-inline: auto;
-    padding-bottom: clamp(4rem, 10vw, 8rem);
-    text-align: center;
-  }
-
-  .rv-credits__statement {
-    margin: 0;
-    color: var(--color-text);
-    font-family: var(--font-display);
-    font-size: clamp(2.4rem, 6.4vw, 6.25rem);
-    letter-spacing: -0.04em;
-    line-height: 0.98;
-    text-wrap: balance;
-  }
-
-  .rv-credits__lead {
-    max-width: 46ch;
-    margin: 0;
-    color: var(--color-text-secondary);
-    font-size: 1rem;
-    line-height: 1.75;
-  }
-
-  .rv-credits__body {
-    display: grid;
-    gap: 3.5rem;
-    border-top: 1px solid var(--color-border);
-    padding-top: clamp(2.5rem, 5vw, 4rem);
-  }
-
-  /* The credits statement is the loudest line of the chapter; the heading of
-     the facts below it steps down one level so the two never compete. */
-  .rv-credits__body .rv-home-heading {
-    font-size: var(--type-heading-2);
-  }
-
   .rv-credits__roll {
     display: grid;
     margin: 2rem 0 0;
@@ -1719,63 +1366,10 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
     color: var(--color-text);
     font-size: 0.9375rem;
   }
-
-  @media (min-width: 768px) {
-    .rv-credits__body {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: clamp(3rem, 8vw, 8rem);
-    }
-  }
 }
 
 /* Cinematic redesign — series as films */
 @layer components {
-  .rv-titlecard {
-    display: grid;
-    align-content: end;
-    gap: clamp(1rem, 2.4vw, 1.75rem);
-    padding-block: clamp(0.5rem, 2vh, 1.5rem) clamp(1.75rem, 4.5vh, 3rem);
-  }
-
-  .rv-titlecard--compact {
-    min-height: 0;
-    padding-top: 0;
-  }
-
-  .rv-titlecard__title {
-    max-width: 18ch;
-    margin: 0;
-    color: var(--color-text);
-    font-family: var(--font-display);
-    font-size: clamp(2.6rem, 6.2vw, 6.5rem);
-    font-weight: 400;
-    letter-spacing: -0.045em;
-    line-height: 0.92;
-    text-wrap: balance;
-  }
-
-  .rv-titlecard__body {
-    display: grid;
-    gap: 2rem;
-    border-top: 1px solid var(--color-border);
-    padding-top: 1.75rem;
-  }
-
-  .rv-titlecard__description {
-    max-width: 58ch;
-    margin: 0;
-    color: var(--color-text-secondary);
-    font-size: clamp(1rem, 1.3vw, 1.125rem);
-    line-height: 1.75;
-  }
-
-  @media (min-width: 768px) {
-    .rv-titlecard__body {
-      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-      justify-content: space-between;
-      gap: clamp(2rem, 8vw, 8rem);
-    }
-  }
 }
 
 /* Cinematic redesign — screening room (photo detail) */

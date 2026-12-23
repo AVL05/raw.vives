@@ -19,7 +19,6 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { contactEmail, developerUrl, instagramUrl } from "@/lib/site-config";
 import { buildContactMailto } from "@/lib/contact/mailto";
-import { getLocalizedPhoto } from "@/lib/photo-detail/content";
 
 const labelClass = "rv-label mb-2 block text-[var(--color-text-secondary)]";
 const errorClass = "mt-2 text-xs leading-relaxed text-[var(--color-error)]";
@@ -37,11 +36,21 @@ export function Contact({ dictionary, locale }: { dictionary: ContactDictionary;
   // tab on mount. Effect (not initializer) avoids SSR hydration mismatch.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("form") === "license") {
-      setFormType("license");
-      const photo = getLocalizedPhoto(Number(params.get("photo")), locale);
-      if (photo) setRequestedPhoto(`${photo.id} — ${photo.title}`);
-    }
+    const licensing = params.get("form") === "license";
+    if (!licensing) return;
+    setFormType("license");
+    if (!params.get("photo")) return;
+    let active = true;
+    // The catalogue is only needed by those who arrive asking for a photograph.
+    void import("@/lib/photo-detail/content")
+      .then(({ getLocalizedPhoto }) => {
+        const photo = getLocalizedPhoto(Number(params.get("photo")), locale);
+        if (active && photo) setRequestedPhoto(`${photo.id} — ${photo.title}`);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
   }, [locale]);
 
   useGSAP(() => {

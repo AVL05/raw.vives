@@ -1,7 +1,7 @@
 "use client";
 
 import { readPhotoReturn } from "@/lib/archive/context";
-import { getPhotoHref } from "@/lib/photos";
+import { getPhotoHref } from "@/lib/photos/href";
 import { decodeHash } from "@/lib/url-hash";
 import type { Locale } from "@/types/dictionary";
 import { useEffect } from "react";

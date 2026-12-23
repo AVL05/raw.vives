@@ -5,13 +5,11 @@ import { HeroPhotograph, HeroSilhouetteFilter } from "@/components/hero/hero-med
 import { useHeroMotion } from "@/components/hero/use-hero-motion";
 import { useHeroStage } from "@/components/hero/use-hero-stage";
 import { useMotion } from "@/components/motion/motion-provider";
-import { getHeroImage, getHeroImageSizes } from "@/lib/hero/config";
+import { getHeroImageSizes } from "@/lib/hero/sizes";
 import { HERO_PREVIEW_EVENT, reportHeroState } from "@/lib/hero/development";
-import { photos } from "@/lib/gallery-data";
-import { getLocalizedPhotoContent } from "@/lib/photo-detail/content";
 import type { HeroDictionary, Locale } from "@/types/dictionary";
-import type { ImagesData } from "@/types/photo";
-import { useEffect, useMemo, useRef } from "react";
+import type { HeroPhoto } from "@/lib/hero/config";
+import { useEffect, useRef } from "react";
 
 // Cinematic Signature. A tall runway holds one pinned, full-bleed photograph;
 // "raw.vives" stands between the sky and the ridge, and the range occludes
@@ -20,19 +18,17 @@ import { useEffect, useMemo, useRef } from "react";
 // of it, never in front of or instead of it.
 export function HeroSection({
   dictionary,
-  imagesData,
+  photo,
   entryReady,
   locale,
 }: {
   dictionary: HeroDictionary;
-  imagesData: ImagesData;
+  photo: HeroPhoto;
   entryReady: boolean;
   locale: Locale;
 }) {
   const rootRef = useRef<HTMLElement>(null);
-  const image = useMemo(() => getHeroImage(imagesData), [imagesData]);
-  const photo = photos.find((entry) => String(entry.id) === image.id)!;
-  const content = getLocalizedPhotoContent(photo, locale);
+  const { image } = photo;
   const { prefersReducedMotion } = useMotion();
   const { baseRef, occluderRef, stage, occlusion } = useHeroStage();
 
@@ -76,7 +72,7 @@ export function HeroSection({
           <HeroWordmark dictionary={dictionary} />
           <HeroPhotograph
             image={image}
-            alt={content.alt}
+            alt={photo.alt}
             sizes={getHeroImageSizes(image)}
             baseRef={baseRef}
             occluderRef={occluderRef}
@@ -90,7 +86,7 @@ export function HeroSection({
           dictionary={dictionary}
           locale={locale}
           photoId={photo.id}
-          photoTitle={content.title}
+          photoTitle={photo.title}
           photoYear={photo.year}
         />
       </div>

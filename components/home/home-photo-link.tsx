@@ -3,7 +3,7 @@
 import { PhotoTransitionLink } from "@/components/motion/photo-transition-link";
 import { savePhotoReturn } from "@/lib/archive/context";
 import { getCursorTargetAttributes } from "@/lib/interactions/cursor-target";
-import { getPhotoHref } from "@/lib/photos";
+import { getPhotoHref } from "@/lib/photos/href";
 import type { Locale } from "@/types/dictionary";
 import type { ReactNode } from "react";
 

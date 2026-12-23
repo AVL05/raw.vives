@@ -10,6 +10,7 @@ import { Container } from "@/components/ui/layout";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { buildArchivePhotos } from "@/lib/archive/selectors";
 import { resolvePhotoProcess } from "@/lib/photo-process/selectors";
+import { getClientImagesData } from "@/lib/images/client-data";
 import { archivePageHref } from "@/lib/routes";
 import { getLocalizedSeries, getSeriesForPhoto, getSeriesHref } from "@/lib/series/selectors";
 import type { Dictionary, Locale } from "@/types/dictionary";
@@ -26,7 +27,7 @@ export function PhotoDetailPage({ locale, photoId, imagesData, dictionary }: { l
     ...(photo ? [{ label: photo.title }] : []),
   ];
   const detail = dictionary.photoDetail;
-  return <PhotoDetailContextProvider locale={locale} currentId={photoId} imagesData={imagesData}>
+  return <PhotoDetailContextProvider locale={locale} currentId={photoId} imagesData={getClientImagesData(imagesData)}>
     <main id="main-content" tabIndex={-1} className="rv-projection">
       <PhotoViewer
         dictionary={detail}

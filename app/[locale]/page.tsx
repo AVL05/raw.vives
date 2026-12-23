@@ -2,7 +2,7 @@ import { getDictionary, locales } from '@/lib/dictionary'
 import type { Locale } from '@/types/dictionary'
 import type { ImagesData } from '@/types/photo'
 import imagesDataJson from '@/lib/images-data.json'
-import { getClientImagesData } from '@/lib/images/client-data'
+import { getHeroPhoto } from '@/lib/hero/config'
 import { homeShareCard } from '@/lib/share-cards'
 import { Footer } from '@/components/footer'
 import { Hero } from '@/components/hero'
@@ -14,7 +14,6 @@ import { HomeReturnRestore } from '@/components/home/home-return-restore'
 import { Navigation } from '@/components/navigation'
 
 const imagesData = imagesDataJson as ImagesData
-const clientImagesData = getClientImagesData(imagesData)
 
 export async function generateStaticParams() {
   return locales.map((locale) => ({ locale }))
@@ -30,8 +29,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
     alternates: {
       canonical: `/${locale}`,
       languages: {
-        'es-ES': '/es',
-        'en-US': '/en',
+        es: '/es',
+        en: '/en',
         'x-default': '/en',
       },
     },
@@ -56,7 +55,7 @@ export default async function Page({ params }: { params: Promise<{ locale: Local
       <div className="relative">
         <Navigation dictionary={dictionary.nav} currentLocale={locale} />
         <main id="main-content" tabIndex={-1} className="relative min-h-screen">
-          <Hero dictionary={dictionary.hero} imagesData={clientImagesData} entryReady locale={locale} />
+          <Hero dictionary={dictionary.hero} photo={getHeroPhoto(imagesData, locale)} entryReady locale={locale} />
           <HomeActs dictionary={dictionary} locale={locale} imagesData={imagesData} />
         </main>
         <Footer currentLocale={locale} dictionary={dictionary.nav} />
