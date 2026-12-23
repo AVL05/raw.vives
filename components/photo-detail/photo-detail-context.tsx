@@ -3,7 +3,7 @@
 import { buildArchivePhotos } from "@/lib/archive/selectors";
 import { defaultArchiveState, type ArchivePhoto, type ArchiveState } from "@/lib/archive/types";
 import { parseArchiveSearch, serializeArchiveState } from "@/lib/archive/url";
-import { readArchiveContext, readPhotoReturn, resolvePhotoReturnHref, movePhotoVisit } from "@/lib/archive/context";
+import { arriveAtPhoto, movePhotoVisit, resolvePhotoReturnHref } from "@/lib/archive/context";
 import { archivePageHref } from "@/lib/routes";
 import { categories } from "@/lib/gallery-data";
 import { getPhotoDetailHref, resolvePhotoNavigation, selectRelatedPhotos } from "@/lib/photo-detail/selectors";
@@ -62,19 +62,33 @@ export function PhotoDetailContextProvider({ children, locale, currentId, images
     }
     setState(parsed);
     setSeriesSlug(validSeries?.slug ?? null);
+    // After the address is settled: the mark goes on this very entry.
+    const visit = arriveAtPhoto(locale, currentId);
+    // A page revived from the back/forward cache does not mount again.
+    const revived = (event: PageTransitionEvent) => { if (event.persisted) arriveAtPhoto(locale, currentId); };
+    // A fragment, such as the skip link, opens another entry of the same visit.
+    const { pathname } = window.location;
+    const rejoin = () => {
+      if (!visit || window.location.pathname !== pathname) return;
+      movePhotoVisit(locale, currentId, visit.returnHref);
+      arriveAtPhoto(locale, currentId);
+    };
+    window.addEventListener("hashchange", rejoin);
+    window.addEventListener("pageshow", revived);
+    const leave = () => {
+      window.removeEventListener("hashchange", rejoin);
+      window.removeEventListener("pageshow", revived);
+    };
     if (validSeries) {
       setReturnHref(getSeriesReturnHref(locale, validSeries.slug, currentId));
-      return;
+      return leave;
     }
-    const saved = readArchiveContext(locale, currentId);
-    const stored = readPhotoReturn(locale, currentId);
-    // Back and forward land here without going through a link.
-    if (stored) movePhotoVisit(locale, currentId, stored.returnHref);
     setReturnHref(resolvePhotoReturnHref({
       seriesHref: null,
-      storedHref: stored?.returnHref ?? saved?.archiveHref ?? null,
+      storedHref: visit?.returnHref ?? null,
       fallbackHref: `${archivePageHref(locale)}${serializeArchiveState(parsed)}`,
     }));
+    return leave;
   }, [currentId, locale, years]);
 
   const navigation = useMemo(() => resolvePhotoNavigation(photos, currentId, state, seriesSlug), [currentId, photos, seriesSlug, state]);

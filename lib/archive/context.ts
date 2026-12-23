@@ -41,6 +41,8 @@ export type PhotoReturnContext = {
   savedAt: number;
   /** Photographs seen since the origin, the first being the one it was left by. */
   visited?: number[];
+  /** A link has just been followed and its photograph has not opened yet. */
+  departing?: boolean;
 };
 
 const PHOTO_RETURN_PREFIX = "raw-vives:photo-return";
@@ -49,6 +51,10 @@ const PHOTO_RETURN_PREFIX = "raw-vives:photo-return";
 // (home sections, /archive, series teasers) stores where the visit started.
 // Series context (?series=) still wins; direct visits fall back to /archive.
 export function savePhotoReturn(context: PhotoReturnContext) {
+  store({ ...context, departing: true });
+}
+
+function store(context: PhotoReturnContext) {
   try {
     window.sessionStorage.setItem(
       `${PHOTO_RETURN_PREFIX}:${context.locale}`,
@@ -67,7 +73,7 @@ export function readPhotoReturn(locale: Locale, photoId?: number): PhotoReturnCo
     if (
       context.locale !== locale ||
       !Number.isInteger(context.photoId) || context.photoId <= 0 ||
-      (photoId !== undefined && context.photoId !== photoId && !context.visited?.includes(photoId)) ||
+      (photoId !== undefined && context.photoId !== photoId) ||
       typeof context.returnHref !== "string" ||
       !Number.isFinite(context.savedAt) ||
       Date.now() - context.savedAt > MAX_CONTEXT_AGE
@@ -80,11 +86,17 @@ export function readPhotoReturn(locale: Locale, photoId?: number): PhotoReturnCo
   }
 }
 
-/**
- * The visitor is on another photograph without having gone back to the origin:
- * by the viewer, a related work or the browser's history. Both contexts follow,
- * so any way back leads to the same place and to the photograph last seen.
- */
+/** Key in history.state of the entries that belong to a visit. */
+const VISIT = "rawVivesVisit";
+
+function followArchive(locale: Locale, photoId: number, returnHref: string) {
+  const archive = readArchiveContext(locale);
+  if (archive?.archiveHref !== returnHref) return;
+  const moved = archive.photoId !== photoId ? { photoId, openedId: archive.openedId ?? archive.photoId } : {};
+  saveArchiveContext({ ...archive, ...moved, spent: false, savedAt: Date.now() });
+}
+
+/** Leaving a photograph for another by a link of the site: the visit goes on. */
 export function movePhotoVisit(locale: Locale, photoId: number, returnHref: string) {
   const saved = readPhotoReturn(locale);
   const seen = saved?.returnHref === returnHref ? saved.visited ?? [saved.photoId] : [];
@@ -96,10 +108,51 @@ export function movePhotoVisit(locale: Locale, photoId: number, returnHref: stri
     savedAt: Date.now(),
     visited: seen.includes(photoId) ? seen : [...seen, photoId],
   });
+  followArchive(locale, photoId, returnHref);
+}
+
+/**
+ * Finds the visit this history entry belongs to, on every photograph opened.
+ * An entry joins one when a link of the site leads to it, and carries the mark
+ * from then on: back, forward and reload find it again. Without a mark or a
+ * link it is an address opened on its own, whatever was seen before in the tab.
+ */
+export function arriveAtPhoto(locale: Locale, photoId: number): PhotoReturnContext | null {
+  const saved = readPhotoReturn(locale);
+  const state = window.history.state?.[VISIT] as PhotoReturnContext | undefined;
+  const mark = state?.locale === locale && state.photoId === photoId ? state : null;
+  // Data arriving late runs this again on a photograph that is already being
+  // left: the departure towards the next one must survive it.
+  if (mark && saved?.departing && saved.photoId !== photoId) return mark;
+  const origin = mark
+    ?? (saved?.departing && saved.photoId === photoId ? saved : null);
+  if (!origin) {
+    closePhotoVisit(locale);
+    return null;
+  }
+  const { returnHref } = origin;
+  const seen = (saved?.returnHref === returnHref ? saved : origin).visited ?? [origin.photoId];
+  const visit = {
+    ...origin,
+    savedAt: Date.now(),
+    visited: seen.includes(photoId) ? seen : [...seen, photoId],
+    departing: false,
+  };
+  store(visit);
+  followArchive(locale, photoId, returnHref);
+  window.history.replaceState({ ...window.history.state, [VISIT]: visit }, "");
+  return visit;
+}
+
+/** The entries keep their marks: going back to one of them opens the visit again. */
+function closePhotoVisit(locale: Locale) {
+  try {
+    window.sessionStorage.removeItem(`${PHOTO_RETURN_PREFIX}:${locale}`);
+  } catch {
+    // Nothing was stored.
+  }
   const archive = readArchiveContext(locale);
-  if (archive?.archiveHref !== returnHref) return;
-  const moved = archive.photoId !== photoId ? { photoId, openedId: archive.openedId ?? archive.photoId } : {};
-  saveArchiveContext({ ...archive, ...moved, spent: false, savedAt: Date.now() });
+  if (archive) saveArchiveContext({ ...archive, spent: true });
 }
 
 /** Changing language on a photograph keeps the way back, in the new language. */

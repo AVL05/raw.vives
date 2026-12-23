@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { defaultArchiveState } from "../../lib/archive/types";
 import {
+  arriveAtPhoto,
   carryPhotoVisit,
   movePhotoVisit,
   readArchiveContext,
@@ -77,7 +78,7 @@ test("photo entries capture their origin section for the return link", () => {
   assert.match(item, /savePhotoReturn\(\{/);
   assert.match(item, /sectionHash/);
   const context = read("components/photo-detail/photo-detail-context.tsx");
-  assert.match(context, /readPhotoReturn\(locale, currentId\)/);
+  assert.match(context, /arriveAtPhoto\(locale, currentId\)/);
   assert.match(context, /resolvePhotoReturnHref\(/);
   assert.match(context, /archivePageHref\(locale\)/);
 });
@@ -85,20 +86,40 @@ test("photo entries capture their origin section for the return link", () => {
 test("a visit keeps its origin across photographs, history and languages", () => {
   const previousWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
   const store = new Map<string, string>();
-  Object.defineProperty(globalThis, "window", { configurable: true, value: { sessionStorage: {
+  const history = { state: null as unknown, replaceState(state: unknown) { history.state = state; } };
+  Object.defineProperty(globalThis, "window", { configurable: true, value: { history, sessionStorage: {
     getItem: (key: string) => store.get(key) ?? null,
     setItem: (key: string, value: string) => { store.set(key, value); },
+    removeItem: (key: string) => { store.delete(key); },
   } } });
   try {
     const visit = { locale: "es" as const, photoId: 5, scrollY: 1200, savedAt: Date.now() };
     const href = "/es/archive?category=paisaje#archive";
     saveArchiveContext({ ...visit, archiveHref: href, state: defaultArchiveState });
     savePhotoReturn({ ...visit, returnHref: href });
+    assert.equal(arriveAtPhoto("es", 5)?.returnHref, href);
+    const entry = history.state;
+    movePhotoVisit("es", 6, href);
+    history.state = null;
+    assert.equal(arriveAtPhoto("es", 6)?.returnHref, href);
+    movePhotoVisit("es", 7, href);
+    // the photograph being left runs its arrival again before the next one opens
+    assert.equal(arriveAtPhoto("es", 6)?.returnHref, href);
+    history.state = null;
+    assert.equal(arriveAtPhoto("es", 7)?.returnHref, href);
+
+    // the address of a photograph already seen, opened on its own
+    history.state = null;
+    assert.equal(arriveAtPhoto("es", 5), null);
+    assert.equal(readPhotoReturn("es"), null);
+    assert.equal(readArchiveContext("es")?.spent, true);
+
+    // the browser's back button: the entry itself knows its visit
+    history.state = entry;
+    assert.equal(arriveAtPhoto("es", 5)?.returnHref, href);
+    assert.equal(readArchiveContext("es")?.spent, false);
     movePhotoVisit("es", 6, href);
     movePhotoVisit("es", 7, href);
-    // the browser's back button: an earlier photograph still knows the origin
-    assert.equal(readPhotoReturn("es", 5)?.returnHref, href);
-    assert.equal(readPhotoReturn("es", 9), null);
     movePhotoVisit("es", 6, href);
     assert.deepEqual(readPhotoReturn("es")?.visited, [5, 6, 7]);
     assert.deepEqual([readArchiveContext("es")?.photoId, readArchiveContext("es")?.openedId, readArchiveContext("es")?.scrollY], [6, 5, 1200]);
