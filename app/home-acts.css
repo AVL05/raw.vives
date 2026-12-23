@@ -887,9 +887,16 @@
 
   .rv-closing__lead {
     max-width: 46ch;
-    margin: 0 0 1.75rem;
+    margin: 0 0 1.25rem;
     color: var(--color-text-secondary);
     line-height: 1.7;
+  }
+
+  .rv-closing__sign {
+    margin: 0 0 2rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    line-height: 1.2;
   }
 
   @media (forced-colors: active) {

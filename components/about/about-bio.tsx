@@ -1,7 +1,7 @@
 import { developerUrl, instagramUrl } from "@/lib/site-config";
 import type { AboutDictionary, Locale } from "@/types/dictionary";
 
-// Personal bio column: role, short texts, location and secondary links.
+// Personal bio column: role, short texts and secondary links.
 // Used on Home (#about) and reusable for a future /about page.
 export function AboutBio({
   about,
@@ -43,7 +43,6 @@ export function AboutBio({
           <span className="sr-only"> {externalNote}</span>
         </a>
       </div>
-      <p className="rv-meta mt-8">{about.location}</p>
     </div>
   );
 }

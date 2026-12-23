@@ -36,13 +36,12 @@ export const metadata: Metadata = {
     template: "%s | raw.vives",
   },
   description:
-    "Alex Vicente's visual archive: photography, travel, nature, cities, cars, everyday scenes and digital captures.",
+    "Photographs by Alex Vicente: mountains, sea, cities, animals and storms. A personal archive, made for the joy of it.",
   keywords: [
     "archivo visual",
     "fotografía",
     "Alex Vicente",
     "galería fotográfica",
-    "capturas digitales",
     "fotografía de viajes",
     "fotografía urbana",
     "fotografía de naturaleza",
@@ -70,7 +69,7 @@ export const metadata: Metadata = {
     url: "/en",
     title: "raw.vives | Visual Archive by Alex Vicente",
     description:
-      "A global archive of photography, travel, urban scenes, nature and digital captures.",
+      "Photographs by Alex Vicente: mountains, sea, cities, animals and storms. A personal archive, made for the joy of it.",
     siteName: "raw.vives — Visual Archive",
     images: [socialImage],
   },
@@ -78,7 +77,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "raw.vives | Visual Archive by Alex Vicente",
     description:
-      "Explore Alex Vicente's visual archive of photography and visual stories.",
+      "Photographs by Alex Vicente: mountains, sea, cities, animals and storms. A personal archive, made for the joy of it.",
     images: [socialImage.url],
   },
   robots: {
@@ -132,9 +131,8 @@ export default function RootLayout({
                   "@id": `${siteUrl}/#person`,
                   name: "Alex Vicente",
                   url: siteUrl,
-                  image: `${siteUrl}/photos/optimized/original/14.webp`,
                   description:
-                    "Personal visual archive by Alex Vicente, including photography, travel images, daily scenes, and digital captures.",
+                    "Author of the photographs in raw.vives, a personal archive. Photography is a hobby.",
                   sameAs: [
                     "https://www.instagram.com/raw.vives/",
                     "https://aleviclop.dev/",
@@ -145,7 +143,8 @@ export default function RootLayout({
                   "@type": "WebSite",
                   "@id": `${siteUrl}/#website`,
                   url: siteUrl,
-                  name: "Alex Vicente Visual Archive",
+                  name: "raw.vives",
+                  alternateName: "raw.vives — Visual Archive by Alex Vicente",
                   publisher: { "@id": `${siteUrl}/#person` },
                   inLanguage: ["es", "en"],
                   potentialAction: (["es", "en"] as const).map((locale) => ({
@@ -161,9 +160,9 @@ export default function RootLayout({
                 {
                   "@type": "ImageGallery",
                   "@id": `${siteUrl}/#gallery`,
-                  name: "Alex Vicente Visual Archive",
+                  name: "raw.vives — Visual Archive",
                   description:
-                    "Global visual archive of photography, travel scenes, nature, city images, and digital captures.",
+                    "Photographs by Alex Vicente: mountains, sea, cities, animals and storms. A personal archive, made for the joy of it.",
                   creator: { "@id": `${siteUrl}/#person` },
                 },
               ],

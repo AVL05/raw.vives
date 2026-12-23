@@ -22,8 +22,8 @@ export function Footer({
   const year = new Date().getFullYear();
   const copyright =
     currentLocale === "es"
-      ? "Todas las fotografías están protegidas por derechos de autor."
-      : "All photographs are protected by copyright.";
+      ? "Fotografías de Alex Vicente, protegidas por derechos de autor."
+      : "Photographs by Alex Vicente, protected by copyright.";
   const navigationLabel =
     currentLocale === "es" ? "Navegación secundaria" : "Secondary navigation";
   const locationSnapshot = useLocationSnapshot();

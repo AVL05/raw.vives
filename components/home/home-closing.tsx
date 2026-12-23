@@ -7,7 +7,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 // Act VI · The Author (closing frame). One wide photograph under a single
-// sentence from the existing copy and the way back into the archive. It ends
+// sentence, signed by its author, and the way back into the archive. It ends
 // the home on an image, not on a list of links.
 export function HomeClosing({
   photo,
@@ -33,6 +33,7 @@ export function HomeClosing({
         <div>
           <h2 id="closing-title" className="rv-closing__title"><span className="rv-mask"><span>{home.closing.title}</span></span></h2>
           <p className="rv-closing__lead">{home.closing.description}</p>
+          <p className="rv-closing__sign">Alex Vicente</p>
           <Link href={archivePageHref(locale)} className="rv-editorial-link">
             {home.closing.archiveCta}
             <ArrowRight aria-hidden="true" className="size-4" />

@@ -14,7 +14,7 @@ import { ArrowRight, FileCheck2, Images, Newspaper, Store } from "lucide-react";
 import Link from "next/link";
 import { useRef } from "react";
 
-// Conversion page for photography licensing: license types, request process
+// Permission page for existing photographs: license types, request process
 // and a deep link into the contact license tab (?form=license). It stays
 // clear of the FAQ copy: no Q&A here, only offer and next step.
 export function LicenciasClient({
@@ -61,8 +61,8 @@ export function LicenciasClient({
       icon: Store,
       name: spanish ? "Comercial" : "Commercial",
       description: spanish
-        ? "Publicidad, marcas, campañas y productos. Condiciones a medida según medio, duración y alcance."
-        : "Advertising, brands, campaigns and products. Tailored terms by medium, duration and reach.",
+        ? "Publicidad, marcas, campañas y productos. Las condiciones dependen del medio, la duración y el alcance."
+        : "Advertising, brands, campaigns and products. Terms depend on the medium, duration and reach.",
     },
   ];
   const steps = spanish
@@ -175,7 +175,7 @@ export function LicenciasClient({
               </div>
               <p className="rv-body-sm flex items-center gap-2 text-[var(--color-text-muted)]">
                 <FileCheck2 aria-hidden="true" className="size-4" />
-                {spanish ? "Sin compromiso: primero la propuesta." : "No commitment: proposal first."}
+                {spanish ? "Primero lo hablamos; después decides." : "We talk first; then you decide."}
               </p>
             </div>
           </Container>

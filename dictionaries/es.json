@@ -36,7 +36,7 @@
     "chapterLabel": "Capítulo {current} de {total}",
     "manifesto": {
       "title": "Fotografiar es aprender a detenerse.",
-      "lead": "Una cámara, tiempo libre y ganas de mirar. Así empieza este archivo de viajes, paseos y pequeños descubrimientos.",
+      "lead": "Una cámara, tiempo libre y ganas de mirar. Así empieza este archivo.",
       "archiveNote": "Cada imagen permanece aquí porque todavía pide una segunda mirada."
     },
     "featured": {
@@ -88,7 +88,7 @@
     },
     "closing": {
       "title": "Seguir mirando también es una forma de recordar.",
-      "description": "raw.vives es un archivo abierto: cambia con cada viaje, cada paseo y cada escena que merece quedarse.",
+      "description": "raw.vives es un archivo abierto: crece cada vez que una escena me hace parar.",
       "archiveCta": "Explorar archivo",
       "contactCta": "Contactar"
     },
@@ -107,7 +107,7 @@
       "journey": {
         "label": "El recorrido",
         "title": "Cinco imágenes, un mismo paso.",
-        "description": "Una selección corta, ordenada como una secuencia y no como una cuadrícula.",
+        "description": "Una selección corta, ordenada como una secuencia: plano a plano.",
         "scene": "Plano {current} de {total}",
         "nativeNote": "Mostrada a su tamaño original: {width} × {height} px"
       },
@@ -144,10 +144,10 @@
   },
   "about": {
     "label": "Sobre mí",
-    "title": "Detrás del visor",
-    "body": "Soy Alex Vicente y hago fotos por afición. Me gusta encontrar algo que merezca quedarse en un viaje, un paseo o una escena cotidiana.",
-    "body2": "raw.vives es mi espacio para compartir esas imágenes y seguir aprendiendo. No busco tener siempre la foto perfecta; disfruto del camino hasta encontrarla.",
-    "role": "Alex Vicente · Fotografía por afición",
+    "title": "Quién mira.",
+    "body": "La fotografía es mi afición: una excusa para salir, observar y guardar algo de lo que encuentro. A veces es una montaña entre la niebla; otras, una ardilla comiendo o un músico en mitad del camino.",
+    "body2": "raw.vives es donde ordeno esas imágenes y las comparto, casi como en una película: por planos, capítulos y pausas. No busco la foto perfecta; sigo aprendiendo y disfruto del camino.",
+    "role": "Fotografía por afición",
     "location": "España"
   },
   "gallery": {
@@ -155,7 +155,7 @@
     "subtitle": "Archivo",
     "archive_label": "Archivo visual",
     "eyebrow": "Índice fotográfico",
-    "description": "Una colección en evolución de lugares, luz, movimiento y memoria. Explora el archivo por categoría, año o palabras.",
+    "description": "Todas las fotografías de raw.vives, también las que no pertenecen a ninguna serie. Búscalas por categoría, año o palabra.",
     "selected_works": "Elementos visibles",
     "items": "fotografías",
     "view_grid": "Vista de cuadrícula",
@@ -219,7 +219,7 @@
     "copyLink": "Copiar enlace",
     "linkCopied": "Enlace copiado",
     "shareUnavailable": "No se pudo compartir. Copia el enlace manualmente.",
-    "related": "Obras relacionadas",
+    "related": "Fotografías cercanas",
     "relatedDescription": "Más fotografías para seguir recorriendo el archivo.",
     "archiveContext": "Contexto del archivo",
     "seriesContext": "Contexto de serie",
@@ -253,7 +253,7 @@
   "series": {
     "eyebrow": "Series fotográficas",
     "indexTitle": "Secuencias.",
-    "indexIntroduction": "Series del archivo organizadas en torno a lugares y temas recurrentes.",
+    "indexIntroduction": "Fotografías que se entienden mejor juntas, reunidas por un lugar o por algo que se repite.",
     "photographs": "fotografías",
     "period": "Periodo",
     "location": "Localización",
@@ -311,10 +311,12 @@
   },
   "contact": {
     "title": "¿Hablamos?",
-    "description": "Si una foto te ha hecho parar, me encantará saberlo. También puedes escribirme para compartir una idea o consultar el uso de una imagen.",
+    "description": "Si una foto te ha hecho parar, me encantará saberlo. También puedes escribirme para proponer una idea, hacer algo juntos o pedir permiso para usar una imagen.",
     "license": "Licencias",
     "general": "Mensaje",
-    "social": "Contacto",
+    "social": "Correo",
+    "instagramNote": "Mis fotografías en Instagram",
+    "developerNote": "Mi web de desarrollo",
     "location": "Valencia, España",
     "independent": "Un archivo personal, hecho por afición.",
     "privacyNotice": "Los datos solo se incorporan a un borrador en tu aplicación de correo. La web no envía ni almacena el mensaje.",
@@ -351,11 +353,11 @@
     "items": [
       {
         "q": "¿Puedo usar una fotografía del archivo?",
-        "a": "Sí, con licencia previa. Escríbeme indicando la foto y el uso previsto (comercial, editorial o personal) y te propongo condiciones."
+        "a": "Sí, pero pídeme permiso antes. Cuéntame qué foto es y para qué la quieres (uso personal, editorial o comercial), y hablamos de las condiciones."
       },
       {
         "q": "¿Cómo solicito una licencia?",
-        "a": "Usa la pestaña Licencias del formulario: indica el ID o título de la foto, el tipo de uso y una breve descripción. Cuantos más detalles, más rápida la respuesta."
+        "a": "Usa la pestaña Licencias del formulario: indica el ID o título de la foto, el tipo de uso y una breve descripción. Cuantos más detalles, más fácil será responderte."
       },
       {
         "q": "¿Cuánto tardas en responder?",
@@ -373,6 +375,6 @@
   },
   "seo": {
     "title": "raw.vives | Archivo visual",
-    "description": "Archivo visual de Alex Vicente: fotografía, viajes, naturaleza, ciudad, coches, escenas cotidianas y capturas digitales en una colección global."
+    "description": "Fotografías de Alex Vicente: montaña, mar, ciudades, animales y tormentas. Un archivo personal, hecho por afición."
   }
 }

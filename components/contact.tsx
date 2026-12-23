@@ -339,11 +339,11 @@ export function Contact({ dictionary, locale }: { dictionary: ContactDictionary;
           <aside className="contact-reveal lg:col-span-4 lg:col-start-9">
             <div className="space-y-2">
               <a href={instagramUrl} target="_blank" rel="noreferrer" data-press-feedback className="group flex min-h-14 items-center justify-between gap-4 border-b border-border py-3 text-sm text-[var(--color-text-secondary)] transition-colors hover:text-foreground">
-                <span className="flex items-center gap-3"><span aria-hidden="true" className="font-mono text-xs">IG</span>@raw.vives</span>
+                <span><span className="block text-xs text-[var(--color-text-muted)]">{dictionary.instagramNote}</span>@raw.vives</span>
                 <ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
               <a href={developerUrl} target="_blank" rel="noreferrer" data-press-feedback className="group flex min-h-14 items-center justify-between gap-4 border-b border-border py-3 text-sm text-[var(--color-text-muted)] transition-colors hover:text-foreground">
-                <span>aleviclop.dev</span>
+                <span><span className="block text-xs">{dictionary.developerNote}</span>aleviclop.dev</span>
                 <ArrowUpRight aria-hidden="true" className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
             </div>
