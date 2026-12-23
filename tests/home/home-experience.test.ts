@@ -117,8 +117,8 @@ test("route prefetch stays predictive instead of expanding across every card", (
 
   const archiveItem = readFileSync("components/archive/archive-item.tsx", "utf8");
   const photoLink = readFileSync("components/home/home-photo-link.tsx", "utf8");
-  const seriesEssay = readFileSync("components/series/series-essay.tsx", "utf8");
+  const seriesFrame = readFileSync("components/series/chapter-frame.tsx", "utf8");
   assert.match(archiveItem, /prefetch=\{homeExperienceConfig\.prefetch\.archiveItems\}/);
   assert.match(photoLink, /prefetch=\{false\}/);
-  assert.match(seriesEssay, /prefetch=\{false\}/);
+  assert.match(seriesFrame, /prefetch=\{false\}/);
 });

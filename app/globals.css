@@ -2,6 +2,7 @@
 @import "./home-acts.css";
 @import "./home-motion.css";
 @import "./archive.css";
+@import "./series.css";
 
 @view-transition {
   navigation: auto;
@@ -1795,91 +1796,6 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
       justify-content: space-between;
       gap: clamp(2rem, 8vw, 8rem);
     }
-  }
-
-  .rv-essay-figure {
-    margin: 0;
-  }
-
-  .rv-essay-print {
-    width: min(100%, var(--print-width), calc(var(--print-height) * var(--print-ratio)));
-    margin-inline: auto;
-  }
-
-  .rv-essay-figure--narrow .rv-essay-caption {
-    max-width: min(100%, var(--caption-width, 48rem));
-    margin-inline: auto;
-  }
-
-  .rv-essay-caption {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 1.25rem;
-    margin-top: 1.25rem;
-    border-top: 1px solid var(--color-border);
-    padding-top: 1rem;
-  }
-
-  .rv-essay-caption__number {
-    min-width: 2.5ch;
-    color: var(--color-text-muted);
-    font-family: var(--font-display);
-    font-size: clamp(1.75rem, 2.6vw, 2.5rem);
-    line-height: 0.9;
-    transition: color var(--duration-normal) var(--ease-standard);
-  }
-
-  .rv-essay-caption__title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-    transition: color var(--duration-fast) var(--ease-standard);
-  }
-
-  .group:hover .rv-essay-caption__number,
-  .group:focus-visible .rv-essay-caption__number {
-    color: var(--color-accent);
-  }
-
-  .group:hover .rv-essay-caption__title,
-  .group:focus-visible .rv-essay-caption__title {
-    color: var(--color-accent-strong);
-  }
-
-  .rv-essay-diptych {
-    display: grid;
-    gap: clamp(3.5rem, 8vw, 5rem);
-  }
-
-  @media (min-width: 768px) {
-    .rv-essay-diptych {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      align-items: end;
-      gap: clamp(1.5rem, 3vw, 3rem);
-    }
-  }
-
-  .rv-endcard {
-    display: grid;
-    justify-items: center;
-    gap: 2rem;
-    border-block: 1px solid var(--color-border);
-    padding-block: clamp(4rem, 12vw, 9rem);
-    text-align: center;
-  }
-
-  .rv-endcard__title {
-    max-width: 18ch;
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(2.25rem, 5.4vw, 5.5rem);
-    font-weight: 400;
-    letter-spacing: -0.04em;
-    line-height: 1;
-    text-wrap: balance;
   }
 }
 

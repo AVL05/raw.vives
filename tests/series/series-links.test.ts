@@ -11,7 +11,8 @@ test("series reels never request a full (true) prefetch, which static export can
   for (const file of [
     "components/home/home-chapters.tsx",
     "components/series/series-index-page.tsx",
-    "components/series/series-essay.tsx",
+    "components/series/chapter-frame.tsx",
+    "components/series/chapter-closing.tsx",
   ]) assert.doesNotMatch(read(file), /prefetch=\{true\}/);
 });
 

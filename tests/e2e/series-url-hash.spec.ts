@@ -45,7 +45,7 @@ for (const locale of ["es", "en"]) {
     const fragments = [
       "#", "#%FF", "#series-photo-%FF", "#series-photo-%", "#series-photo-%C3%28",
       "#series-photo-(", "#series-photo-[", "#series-photo-]", "#series-photo-:x", "#series-photo-.", '#series-photo-"',
-      "#series-photo-%20", "#series-photo-%C3%B1", "#series-photo-999999", `#series-photo-${id}.rv-essay-frame`,
+      "#series-photo-%20", "#series-photo-%C3%B1", "#series-photo-999999", `#series-photo-${id}.rv-frame`,
     ];
     for (const fragment of fragments) {
       await open(page, `/${locale}/series/${series}${fragment}`);
