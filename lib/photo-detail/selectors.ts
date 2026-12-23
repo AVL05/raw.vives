@@ -74,9 +74,20 @@ export function selectRelatedPhotos(photos: readonly ArchivePhoto[], currentId: 
   return [...sameSeries, ...external];
 }
 
-export function getAvailableExif(photo: ArchivePhoto) {
-  const entries = photo.exif
-    ? Object.entries(photo.exif).filter(([, value]) => value !== undefined && value !== null && value !== "")
-    : [];
-  return Object.fromEntries(entries);
+export type TechnicalField = "camera" | "lens" | "aperture" | "shutter" | "iso";
+
+/** Facts read from the file itself, in the order a photographer reads them. */
+export function getTechnicalData({ exif }: Pick<ArchivePhoto, "exif">): Array<{ key: TechnicalField; value: string }> {
+  if (!exif) return [];
+  const make = String(exif.make ?? "").trim();
+  const model = String(exif.model ?? "").trim();
+  const values: Array<[TechnicalField, unknown]> = [
+    // Many cameras already write the make inside the model.
+    ["camera", model.toLowerCase().startsWith(make.toLowerCase()) ? model : `${make} ${model}`.trim()],
+    ["lens", exif.lensModel],
+    ["aperture", exif.fNumber],
+    ["shutter", exif.exposureTime],
+    ["iso", exif.iso],
+  ];
+  return values.flatMap(([key, value]) => (value === undefined || value === null || value === "" ? [] : [{ key, value: String(value) }]));
 }

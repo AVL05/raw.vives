@@ -3,6 +3,7 @@
 @import "./home-motion.css";
 @import "./archive.css";
 @import "./series.css";
+@import "./projection.css";
 
 @view-transition {
   navigation: auto;
@@ -716,20 +717,6 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
 }
 
 /* Phase 7 — editorial photography detail */
-.photo-detail-nav-card {
-  display: block;
-  min-width: 0;
-  border-top: 1px solid var(--color-border);
-  padding-block: 1.5rem;
-  color: var(--color-text);
-}
-
-.photo-detail-nav-card.is-disabled {
-  min-height: 12rem;
-  color: var(--color-text-muted);
-  opacity: 0.6;
-}
-
 .photo-detail-dialog[open] {
   display: block;
   animation: rv-dialog-in var(--duration-normal) var(--ease-enter) both;
@@ -747,16 +734,6 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
 @keyframes rv-dialog-scale-in {
   from { transform: scale(0.985); }
   to { transform: scale(1); }
-}
-
-@media (max-width: 1023px) {
-  .photo-detail-layout {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .photo-detail-layout > div,
-  .photo-detail-layout > aside { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1831,17 +1808,5 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
     font-size: clamp(3.25rem, 10vw, 9.5rem);
     letter-spacing: -0.05em;
     line-height: 0.85;
-  }
-
-  .rv-detail-title {
-    max-width: 18ch;
-    margin: 0;
-    color: var(--color-text);
-    font-family: var(--font-display);
-    font-size: clamp(2.4rem, 4.8vw, 5rem);
-    font-weight: 400;
-    letter-spacing: -0.04em;
-    line-height: 0.98;
-    text-wrap: balance;
   }
 }
