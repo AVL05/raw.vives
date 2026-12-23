@@ -6,7 +6,6 @@ import { buildArchivePhotos } from "@/lib/archive/selectors";
 import { getDictionary, locales } from "@/lib/dictionary";
 import { photos } from "@/lib/gallery-data";
 import imagesDataJson from "@/lib/images-data.json";
-import { getClientImagesData } from "@/lib/images/client-data";
 import { getPhotoSlug, resolvePhotoParam } from "@/lib/photos";
 import { buildPhotoStructuredData, getCleanPhotoPath } from "@/lib/photo-detail/seo";
 import { buildBreadcrumbList } from "@/lib/seo/breadcrumbs";
@@ -19,7 +18,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 const imagesData = imagesDataJson as ImagesData;
-const clientImagesData = getClientImagesData(imagesData);
 
 export function generateStaticParams() {
   // Numeric ids stay canonical; slug aliases make /photo/[slug] work without
@@ -50,7 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   return {
     title,
     description: photo.description,
-    alternates: { canonical: cleanPath, languages: { "es-ES": `/es/photo/${photo.id}`, "en-US": `/en/photo/${photo.id}`, "x-default": `/en/photo/${photo.id}` } },
+    alternates: { canonical: cleanPath, languages: { es: `/es/photo/${photo.id}`, en: `/en/photo/${photo.id}`, "x-default": `/en/photo/${photo.id}` } },
     openGraph: { type: "article", locale: locale === "es" ? "es_ES" : "en_US", alternateLocale: alternateLocale === "es" ? ["es_ES"] : ["en_US"], url: cleanPath, title, description: photo.description, siteName: "raw.vives — Visual Archive", images: [card] },
     twitter: { card: "summary_large_image", title, description: photo.description, images: [card] },
   };
@@ -77,7 +75,7 @@ export default async function PhotoPage({ params }: { params: Promise<{ locale: 
   };
   return <PageShell as="div">
     <Navigation dictionary={dictionary.nav} currentLocale={locale} isHome={false} currentPath={`/${locale}/photo/${id}`} />
-    <PhotoDetailPage locale={locale} photoId={photo.id} imagesData={clientImagesData} dictionary={dictionary} />
+    <PhotoDetailPage locale={locale} photoId={photo.id} imagesData={imagesData} dictionary={dictionary} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
     <Footer currentLocale={locale} dictionary={dictionary.nav} />
   </PageShell>;

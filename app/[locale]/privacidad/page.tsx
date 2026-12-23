@@ -28,8 +28,8 @@ export async function generateMetadata({
     alternates: {
       canonical,
       languages: {
-        "es-ES": "/es/privacidad",
-        "en-US": "/en/privacidad",
+        es: "/es/privacidad",
+        en: "/en/privacidad",
         "x-default": "/en/privacidad",
       },
     },

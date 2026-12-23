@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   return {
     title,
     description: dictionary.gallery.description,
-    alternates: { canonical: `/${locale}/archive`, languages: { "es-ES": "/es/archive", "en-US": "/en/archive", "x-default": "/en/archive" } },
+    alternates: { canonical: `/${locale}/archive`, languages: { es: "/es/archive", en: "/en/archive", "x-default": "/en/archive" } },
     openGraph: { type: "website", locale: locale === "es" ? "es_ES" : "en_US", url: `/${locale}/archive`, title, description: dictionary.gallery.description, siteName: "raw.vives — Visual Archive", images: [archiveShareCard(locale)] },
     twitter: { card: "summary_large_image", title, description: dictionary.gallery.description, images: [archiveShareCard(locale)] },
   };

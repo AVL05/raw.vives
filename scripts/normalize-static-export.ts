@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, readFileSync, readdirSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 
 // shortcut: Next 16.3 Windows exports use nested segment paths; remove when
@@ -28,6 +28,28 @@ export function normalizeStaticExport(root: string): number {
   return copied;
 }
 
+/**
+ * The root layout does not know the locale, so every page is exported as
+ * Spanish and a script corrects it. Written here, the English pages say so to
+ * whoever does not run scripts: crawlers, translators, assistive technology.
+ */
+export function localizeExportedLanguage(root: string): number {
+  const english = [
+    join(root, "en.html"),
+    ...readdirSync(join(root, "en"), { recursive: true, encoding: "utf8" })
+      .filter((name) => name.endsWith(".html"))
+      .map((name) => join(root, "en", name)),
+  ];
+  for (const file of english) {
+    const html = readFileSync(file, "utf8");
+    const localized = html.replace(/(<html[^>]*\blang=")es"/, '$1en"');
+    if (localized === html && !/<html[^>]*\blang="en"/.test(html)) throw new Error(`No document language in ${file}`);
+    writeFileSync(file, localized);
+  }
+  return english.length;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === resolve("scripts/normalize-static-export.ts")) {
   console.log(`Normalized ${normalizeStaticExport("out")} static segment files.`);
+  console.log(`Marked ${localizeExportedLanguage("out")} pages as English.`);
 }

@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
     alternates: {
       canonical: `/${locale}/licencias`,
       languages: {
-        "es-ES": "/es/licencias",
-        "en-US": "/en/licencias",
+        es: "/es/licencias",
+        en: "/en/licencias",
         "x-default": "/en/licencias",
       },
     },

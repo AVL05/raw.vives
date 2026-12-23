@@ -26,10 +26,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   const title = dictionary.nav.work;
   return {
     title,
-    description: dictionary.seo.description,
-    alternates: { canonical: `/${locale}/work`, languages: { "es-ES": "/es/work", "en-US": "/en/work", "x-default": "/en/work" } },
-    openGraph: { type: "website", locale: locale === "es" ? "es_ES" : "en_US", url: `/${locale}/work`, title, description: dictionary.seo.description, siteName: "raw.vives — Visual Archive", images: [homeShareCard(locale)] },
-    twitter: { card: "summary_large_image", title, description: dictionary.seo.description, images: [homeShareCard(locale)] },
+    description: dictionary.home.selected.description,
+    alternates: { canonical: `/${locale}/work`, languages: { es: "/es/work", en: "/en/work", "x-default": "/en/work" } },
+    openGraph: { type: "website", locale: locale === "es" ? "es_ES" : "en_US", url: `/${locale}/work`, title, description: dictionary.home.selected.description, siteName: "raw.vives — Visual Archive", images: [homeShareCard(locale)] },
+    twitter: { card: "summary_large_image", title, description: dictionary.home.selected.description, images: [homeShareCard(locale)] },
   };
 }
 
@@ -41,7 +41,7 @@ export default async function WorkRoute({ params }: { params: Promise<{ locale: 
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: dictionary.nav.work,
-    description: dictionary.seo.description,
+    description: dictionary.home.selected.description,
     url: `${siteUrl}/${locale}/work`,
   };
   return (

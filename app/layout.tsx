@@ -59,8 +59,8 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/en",
     languages: {
-      "es-ES": "/es",
-      "en-US": "/en",
+      es: "/es",
+      en: "/en",
       "x-default": "/en",
     },
   },
@@ -133,7 +133,7 @@ export default function RootLayout({
                   name: "Alex Vicente",
                   url: siteUrl,
                   description:
-                    "Author of the photographs in raw.vives, a personal archive. Photography is a hobby.",
+                    "Author of the photographs in raw.vives, a personal archive of photography and visual storytelling.",
                   sameAs: [
                     "https://www.instagram.com/raw.vives/",
                     "https://aleviclop.dev/",
