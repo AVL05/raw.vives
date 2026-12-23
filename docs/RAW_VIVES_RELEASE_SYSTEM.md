@@ -120,7 +120,7 @@ URL central, canonical, alternates, robots, sitemap y JSON-LD. 63 URLs indexable
 
 ## 30. Metadata social
 
-Open Graph/Twitter conservan imágenes fotográficas reales. La validación final de cards requiere la release accesible públicamente.
+Open Graph/Twitter usan tarjetas de 1200 × 630 px con fotografías reales, guardadas en `public/og` y compartidas por los dos idiomas. Tras añadir, retirar o sustituir una fotografía, o cambiar una serie o la curación de la home, ejecuta `pnpm share-cards`; un test comprueba que no falte ni sobre ninguna. La validación final de cards requiere la release accesible públicamente.
 
 ## 31. Manifest
 

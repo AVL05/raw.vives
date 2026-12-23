@@ -25,9 +25,6 @@ export function normalizeStaticExport(root: string): number {
     }
   }
   walk(resolve(root));
-  // Static hosts infer MIME from the extension; keep Next's endpoint as well.
-  const socialImage = join(root, "opengraph-image");
-  if (existsSync(socialImage)) copyFileSync(socialImage, `${socialImage}.png`);
   return copied;
 }
 

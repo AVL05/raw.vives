@@ -11,6 +11,7 @@ import { getPhotoSlug, resolvePhotoParam } from "@/lib/photos";
 import { buildPhotoStructuredData, getCleanPhotoPath } from "@/lib/photo-detail/seo";
 import { buildBreadcrumbList } from "@/lib/seo/breadcrumbs";
 import { getLocalizedSeries, getSeriesForPhoto } from "@/lib/series/selectors";
+import { photoShareCard } from "@/lib/share-cards";
 import { siteUrl } from "@/lib/site-config";
 import type { Locale } from "@/types/dictionary";
 import type { ImagesData } from "@/types/photo";
@@ -43,14 +44,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   const photo = photoId === null ? undefined : buildArchivePhotos(imagesData, locale).find((entry) => entry.id === photoId);
   if (!photo) return { title: locale === "es" ? "Fotografía no encontrada" : "Photograph not found", robots: { index: false, follow: true } };
   const cleanPath = getCleanPhotoPath(locale, photo.id);
+  const card = photoShareCard(photo.id, photo.alt || photo.title);
   const alternateLocale = locale === "es" ? "en" : "es";
   const title = locale === "es" ? `${photo.title} — Fotografía de Alex Vicente` : `${photo.title} — Photography by Alex Vicente`;
   return {
     title,
     description: photo.description,
     alternates: { canonical: cleanPath, languages: { "es-ES": `/es/photo/${photo.id}`, "en-US": `/en/photo/${photo.id}`, "x-default": `/en/photo/${photo.id}` } },
-    openGraph: { type: "article", locale: locale === "es" ? "es_ES" : "en_US", alternateLocale: alternateLocale === "es" ? ["es_ES"] : ["en_US"], url: cleanPath, title, description: photo.description, siteName: "raw.vives — Visual Archive", images: [{ url: photo.src, width: photo.width, height: photo.height, alt: photo.alt || photo.title }] },
-    twitter: { card: "summary_large_image", title, description: photo.description, images: [photo.src] },
+    openGraph: { type: "article", locale: locale === "es" ? "es_ES" : "en_US", alternateLocale: alternateLocale === "es" ? ["es_ES"] : ["en_US"], url: cleanPath, title, description: photo.description, siteName: "raw.vives — Visual Archive", images: [card] },
+    twitter: { card: "summary_large_image", title, description: photo.description, images: [card] },
   };
 }
 

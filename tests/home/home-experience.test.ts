@@ -64,8 +64,8 @@ test("public microcopy stays concise and localized", () => {
   assert.equal(en.home.featured.label, "Featured photograph");
   assert.match(es.hero.description, /afición/);
   assert.match(en.hero.description, /hobby/);
-  assert.match(es.about.role, /afición/);
-  assert.match(en.about.role, /hobby/);
+  assert.match(es.about.role, /^Narrativa visual$/);
+  assert.match(en.about.role, /^Visual storytelling$/);
   assert.ok(es.home.selected.description.length < 140);
   assert.ok(en.home.selected.description.length < 140);
   assert.notEqual(es.home.selected.description, en.home.selected.description);

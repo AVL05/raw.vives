@@ -6,7 +6,8 @@ import { MotionProvider } from "@/components/motion/motion-provider";
 import { MotionDevelopmentTools } from "@/components/motion/development-tools";
 import { PhotoFrameDevelopmentTools } from "@/components/graphics/photo-frame-development-tools";
 import { DocumentLanguageBootstrap } from "@/components/document-language-bootstrap";
-import { siteUrl, socialImage } from "@/lib/site-config";
+import { homeShareCard } from "@/lib/share-cards";
+import { siteUrl } from "@/lib/site-config";
 import "./globals.css";
 
 const prata = Prata({
@@ -71,14 +72,14 @@ export const metadata: Metadata = {
     description:
       "Photographs by Alex Vicente: mountains, sea, cities, animals and storms. A personal archive, made for the joy of it.",
     siteName: "raw.vives — Visual Archive",
-    images: [socialImage],
+    images: [homeShareCard("en")],
   },
   twitter: {
     card: "summary_large_image",
     title: "raw.vives | Visual Archive by Alex Vicente",
     description:
       "Photographs by Alex Vicente: mountains, sea, cities, animals and storms. A personal archive, made for the joy of it.",
-    images: [socialImage.url],
+    images: [homeShareCard("en")],
   },
   robots: {
     index: true,

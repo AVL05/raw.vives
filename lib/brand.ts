@@ -7,8 +7,7 @@ const outline =
 
 export const wordmarkRatio = viewBox.width / viewBox.height;
 
-export function wordmarkDataUri(color: string): string {
+export function wordmarkSvg(color: string): string {
   const { x, y, width, height } = viewBox;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${x} ${y} ${width} ${height}"><path fill="${color}" d="${outline}"/></svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${x} ${y} ${width} ${height}"><path fill="${color}" d="${outline}"/></svg>`;
 }

@@ -1,4 +1,4 @@
-import { socialImage } from "@/lib/site-config";
+import { homeShareCard } from "@/lib/share-cards";
 import { getDictionary, locales } from "@/lib/dictionary";
 import type { Locale } from "@/types/dictionary";
 import type { Metadata } from "next";
@@ -33,9 +33,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
       title,
       description,
       siteName: "raw.vives — Visual Archive",
-      images: [socialImage],
+      images: [homeShareCard(locale)],
     },
-    twitter: { card: "summary_large_image", title, description, images: [socialImage.url] },
+    twitter: { card: "summary_large_image", title, description, images: [homeShareCard(locale)] },
   };
 }
 

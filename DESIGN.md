@@ -358,7 +358,9 @@ Sin ScrollTrigger en el hero (contrato de test).
 | Desde 160 px de ancho | `--brand-tracking-display` (−0,055 em) | Apertura E1 y pie |
 | De 72 a 160 px | `--brand-tracking-text` (−0,008 em, con 0,012 em más a cada lado del punto) | Cabecera y menú, mediante `WordmarkText` |
 
-La variante en dos líneas (`raw.` / `vives`) se reserva para formatos verticales, como la home móvil, que conserva su ajuste aprobado de −0,06 em. Donde no se puede cargar Prata, como la imagen de Open Graph, se usa el trazado de `lib/brand.ts`.
+La variante en dos líneas (`raw.` / `vives`) se reserva para formatos verticales, como la home móvil, que conserva su ajuste aprobado de −0,06 em. Donde no se puede cargar Prata, como en las tarjetas de enlace, se usa el trazado de `lib/brand.ts`.
+
+**Tarjetas de enlace (1200 × 630 px).** La fotografía va entera sobre negro, sin recortar ni ampliar, y el wordmark en marfil ocupa una columna propia de 255 px a la izquierda. No llevan más texto: el título lo pone la plataforma. La home comparte la tarjeta de su fotografía de apertura; las series muestran la portada con una o dos fotografías más de la misma serie.
 
 **Símbolo.** `r.` aparece solo donde el nombre no cabe: favicon, iconos de dispositivo y avatar. No se usa dentro de la interfaz.
 

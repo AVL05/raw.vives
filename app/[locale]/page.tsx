@@ -3,7 +3,7 @@ import type { Locale } from '@/types/dictionary'
 import type { ImagesData } from '@/types/photo'
 import imagesDataJson from '@/lib/images-data.json'
 import { getClientImagesData } from '@/lib/images/client-data'
-import { socialImage } from '@/lib/site-config'
+import { homeShareCard } from '@/lib/share-cards'
 import { Footer } from '@/components/footer'
 import { Hero } from '@/components/hero'
 import { HeroEarlyReveal } from '@/components/hero/hero-early-reveal'
@@ -40,9 +40,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
       url: `/${locale}`,
       title: dict.seo.title,
       description: dict.seo.description,
-      images: [socialImage],
+      images: [homeShareCard(locale)],
     },
-    twitter: { card: 'summary_large_image', title: dict.seo.title, description: dict.seo.description, images: [socialImage.url] },
+    twitter: { card: 'summary_large_image', title: dict.seo.title, description: dict.seo.description, images: [homeShareCard(locale)] },
   }
 }
 

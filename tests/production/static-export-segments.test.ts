@@ -13,9 +13,7 @@ test("nested Windows segment output has the filename requested by the Next route
     mkdirSync(nested, { recursive: true });
     writeFileSync(join(nested, "__PAGE__.txt"), "segment payload");
     writeFileSync(join(route, "__next._tree.txt"), "tree");
-    writeFileSync(join(root, "opengraph-image"), "image payload");
     assert.equal(normalizeStaticExport(root), 1);
-    assert.equal(readFileSync(join(root, "opengraph-image.png"), "utf8"), "image payload");
     assert.equal(readFileSync(join(route, "__next.$d$locale.series.$d$slug.__PAGE__.txt"), "utf8"), "segment payload");
     assert.equal(normalizeStaticExport(root), 0);
     writeFileSync(join(route, "__next.$d$locale.series.$d$slug.__PAGE__.txt"), "different");
