@@ -120,3 +120,24 @@ test("without JavaScript the table links every photograph", async ({ browser }) 
   await expect(page.locator("[data-archive-item] img").first()).toBeVisible();
   await context.close();
 });
+
+test("a print already on screen is never taken away to arrive", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 823 });
+  await page.addInitScript(() => {
+    const seen: number[] = [];
+    Object.assign(window, { seenOpacity: seen });
+    const watch = () => {
+      const print = document.querySelector("[data-archive-item]");
+      if (print) seen.push(Number(getComputedStyle(print).opacity));
+      requestAnimationFrame(watch);
+    };
+    watch();
+  });
+  await page.goto("/es/archive");
+  // The ones below still arrive, which also says the motion is running.
+  await expect(page.locator("[data-archive-item][style*='opacity: 0']").first()).toBeAttached();
+  await page.waitForTimeout(600);
+  const seen = await page.evaluate(() => (window as unknown as { seenOpacity: number[] }).seenOpacity);
+  expect(seen.length).toBeGreaterThan(0);
+  expect(Math.min(...seen)).toBe(1);
+});

@@ -491,6 +491,11 @@
     transition: color var(--duration-normal) var(--ease-standard), opacity var(--duration-normal) var(--ease-standard);
   }
 
+  /* Pure ornament: the list already carries the order, the title the name. */
+  .rv-chap__numeral [data-numeral]::before {
+    content: attr(data-numeral);
+  }
+
   .rv-chap__title {
     margin: 0;
     color: var(--color-text);

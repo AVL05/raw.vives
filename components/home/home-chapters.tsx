@@ -103,7 +103,7 @@ function ChapterBody({ series, frames, composition, index, home, locale }: {
 
   const text = (
     <div className="rv-chap__text">
-      <span aria-hidden="true" className="rv-chap__numeral"><span className="rv-mask"><span>{seriesNumerals[index] ?? index + 1}</span></span></span>
+      <span aria-hidden="true" className="rv-chap__numeral"><span className="rv-mask"><span data-numeral={seriesNumerals[index] ?? index + 1} /></span></span>
       <h3 className="rv-chap__title">
         <Link
           href={getSeriesHref(locale, series.slug)}

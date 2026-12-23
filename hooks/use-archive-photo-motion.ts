@@ -12,6 +12,19 @@ import { useRef } from "react";
 
 const seenArchiveIds = new Set<number>();
 
+/** The archive is the page the browser loaded, so its prints were painted
+    before this script ran. Arriving through a link inside the site is not. */
+function isPaintedByDocument() {
+  if (seenArchiveIds.size) return false;
+  const [navigation] = performance.getEntriesByType("navigation");
+  return Boolean(navigation) && new URL(navigation!.name).pathname === window.location.pathname;
+}
+
+function isInViewport(item: HTMLElement) {
+  const { top, bottom } = item.getBoundingClientRect();
+  return bottom > 0 && top < window.innerHeight;
+}
+
 export function useArchivePhotoMotion({
   scope,
   collectionKey,
@@ -69,9 +82,15 @@ export function useArchivePhotoMotion({
         return () => tween.kill();
       }
 
-      const targets = plan.animateIds
+      const arriving = plan.animateIds
         .map((id) => items.get(id))
         .filter((item): item is HTMLElement => Boolean(item));
+      // A print the visitor is already looking at is never taken away to arrive.
+      const painted = new Set(
+        plan.mode === "initial" && isPaintedByDocument() ? arriving.filter(isInViewport) : [],
+      );
+      painted.forEach((item) => seenArchiveIds.add(Number(item.dataset.photoId)));
+      const targets = arriving.filter((item) => !painted.has(item));
       if (!targets.length) return;
 
       if (typeof IntersectionObserver === "undefined") {
