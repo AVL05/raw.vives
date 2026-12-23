@@ -66,7 +66,8 @@ function moveScene(scene: HTMLElement, depth: number) {
       });
       break;
     default:
-      media.forEach((item, index) => arrive(item, { x: (index % 2 ? 70 : -70) * depth, y: 50 * depth }, { x: 0, y: 0 }));
+      // Each print comes in from its own side, clear of its neighbour.
+      media.forEach((item, index) => arrive(item, { x: (index % 2 ? -70 : 70) * depth, y: 50 * depth }, { x: 0, y: 0 }));
   }
 }
 
