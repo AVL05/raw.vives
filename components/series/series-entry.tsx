@@ -72,7 +72,6 @@ export function SeriesEntry({
         className="group block"
         data-press-feedback
         {...getCursorTargetAttributes({ type: "explore", contrast: "dark" })}
-        aria-label={`${series.title}, ${series.photoIds.length} ${photographsLabel}`}
       >
         <div className={split ? "grid gap-8 md:grid-cols-12 md:items-end" : undefined}>
           <div className={entryFigureClass[variant]}>

@@ -51,6 +51,9 @@ function actHead(head: HTMLElement, depth: number) {
   });
 }
 
+/** Large type waiting for its light: dim, and still 3:1 over the page. */
+const unlit = 0.4;
+
 // II · The Identity: the sentence is read by light (first half, the detail that
 // opens inside it, second half) while the plate travels on a nearer plane.
 function identity(act: HTMLElement, depth: number) {
@@ -59,9 +62,9 @@ function identity(act: HTMLElement, depth: number) {
   const inset = one(act, ".rv-id__inset");
   if (title && first && second && inset) {
     scrub(title, "top 94%", "top 34%")
-      .fromTo(first, { opacity: 0.2 }, { opacity: 1, duration: 0.45 }, 0)
+      .fromTo(first, { opacity: unlit }, { opacity: 1, duration: 0.45 }, 0)
       .fromTo(inset, { clipPath: "inset(0% 50% 0% 50%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.35 }, 0.3)
-      .fromTo(second, { opacity: 0.2 }, { opacity: 1, duration: 0.45 }, 0.55);
+      .fromTo(second, { opacity: unlit }, { opacity: 1, duration: 0.45 }, 0.55);
   }
 
   enter(one(act, ".rv-id__text"), (timeline) => {
@@ -291,8 +294,8 @@ function author(act: HTMLElement, depth: number) {
   const [given, family] = all(act, "[data-cine='name']");
   if (name && given && family) {
     scrub(name, "top 96%", "top 36%")
-      .fromTo(given, { x: -30 * depth, opacity: 0.18 }, { x: 0, opacity: 1 }, 0)
-      .fromTo(family, { x: 96 * depth, opacity: 0.18 }, { x: 0, opacity: 1 }, 0);
+      .fromTo(given, { x: -30 * depth, opacity: unlit }, { x: 0, opacity: 1 }, 0)
+      .fromTo(family, { x: 96 * depth, opacity: unlit }, { x: 0, opacity: 1 }, 0);
   }
   enter(one(act, ".rv-author__bio"), (timeline) => {
     timeline.fromTo(one(act, ".rv-author__bio"), rise(28 * depth), settled);

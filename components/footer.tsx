@@ -52,6 +52,7 @@ export function Footer({
           </div>
 
           <nav
+            id="site-navigation"
             aria-label={navigationLabel}
             className="grid grid-cols-2 gap-x-6 gap-y-2 md:col-span-3"
           >

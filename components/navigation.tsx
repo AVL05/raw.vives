@@ -345,11 +345,19 @@ export function Navigation({
             />
           </nav>
 
+          <noscript>
+            <a
+              href="#site-navigation"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs font-semibold uppercase tracking-[0.16em] text-foreground lg:hidden"
+            >
+              {openMenuLabel}
+            </a>
+          </noscript>
           <Magnetic>
             <button
               ref={mobileToggleRef}
               type="button"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs font-semibold uppercase tracking-[0.16em] text-foreground lg:hidden"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs font-semibold uppercase tracking-[0.16em] text-foreground lg:hidden [@media(scripting:none)]:hidden"
               onClick={isMobileMenuOpen ? closeMobileMenu : openMobileMenu}
               aria-label={isMobileMenuOpen ? closeMenuLabel : openMenuLabel}
               aria-expanded={isMobileMenuOpen}

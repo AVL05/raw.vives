@@ -41,7 +41,7 @@ export function HeroCaption({
           <Link
             href={`/${locale}/photo/${photoId}`}
             className="rv-slate rv-sig__label"
-            aria-label={`${dictionary.openPhoto}: ${photoTitle}`}
+            aria-label={`${dictionary.openPhoto}: ${String(photoId).padStart(2, "0")}, ${photoTitle}, ${photoYear}`}
           >
             {String(photoId).padStart(2, "0")} · {photoTitle} · {photoYear}
           </Link>
