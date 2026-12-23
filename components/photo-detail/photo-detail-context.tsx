@@ -3,7 +3,7 @@
 import { buildArchivePhotos } from "@/lib/archive/selectors";
 import { defaultArchiveState, type ArchivePhoto, type ArchiveState } from "@/lib/archive/types";
 import { parseArchiveSearch, serializeArchiveState } from "@/lib/archive/url";
-import { readArchiveContext, readPhotoReturn, resolvePhotoReturnHref, saveArchiveContext } from "@/lib/archive/context";
+import { readArchiveContext, readPhotoReturn, resolvePhotoReturnHref, movePhotoVisit } from "@/lib/archive/context";
 import { archivePageHref } from "@/lib/routes";
 import { categories } from "@/lib/gallery-data";
 import { getPhotoDetailHref, resolvePhotoNavigation, selectRelatedPhotos } from "@/lib/photo-detail/selectors";
@@ -68,6 +68,8 @@ export function PhotoDetailContextProvider({ children, locale, currentId, images
     }
     const saved = readArchiveContext(locale, currentId);
     const stored = readPhotoReturn(locale, currentId);
+    // Back and forward land here without going through a link.
+    if (stored) movePhotoVisit(locale, currentId, stored.returnHref);
     setReturnHref(resolvePhotoReturnHref({
       seriesHref: null,
       storedHref: stored?.returnHref ?? saved?.archiveHref ?? null,
@@ -78,12 +80,8 @@ export function PhotoDetailContextProvider({ children, locale, currentId, images
   const navigation = useMemo(() => resolvePhotoNavigation(photos, currentId, state, seriesSlug), [currentId, photos, seriesSlug, state]);
   const current = photos.find((photo) => photo.id === currentId) || photos[0];
   const hrefFor = useCallback((id: number) => getPhotoDetailHref(locale, id, state, seriesSlug), [locale, seriesSlug, state]);
-  const preserveContext = useCallback((id: number) => {
-    if (seriesSlug) return;
-    const saved = readArchiveContext(locale);
-    if (!saved) return;
-    saveArchiveContext({ ...saved, photoId: id, state, savedAt: Date.now() });
-  }, [locale, seriesSlug, state]);
+  // Call before leaving for another photograph.
+  const preserveContext = useCallback((id: number) => movePhotoVisit(locale, id, returnHref), [locale, returnHref]);
 
   if (!current) return null;
   const membership = getSeriesForPhoto(currentId);

@@ -94,9 +94,10 @@ test("manual selector persists the constrained functional cookie", () => {
   assert.match(cookie, /Max-Age=\$\{LOCALE_COOKIE_MAX_AGE\}/);
   assert.match(cookie, /SameSite=Lax/);
   assert.match(cookie, /Secure/);
-  assert.match(navigation, /saveLocalePreference\(alternateLocale\)/);
-  assert.match(footer, /saveLocalePreference\("es"\)/);
-  assert.match(footer, /saveLocalePreference\("en"\)/);
+  assert.match(navigation, /changeLocale\(currentLocale, alternateLocale\)/);
+  assert.match(footer, /changeLocale\(currentLocale, "es"\)/);
+  assert.match(footer, /changeLocale\(currentLocale, "en"\)/);
+  assert.match(readFileSync("lib/i18n/change-locale.client.ts", "utf8"), /saveLocalePreference\(to\)/);
 });
 
 test("the obsolete language-choice screen is absent", () => {

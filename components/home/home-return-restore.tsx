@@ -18,7 +18,10 @@ function alignOnAct(locale: Locale, id: string, target: HTMLElement) {
   target.scrollIntoView({ block: "start", behavior: "instant" });
   const saved = readPhotoReturn(locale);
   if (saved?.returnHref !== `/${locale}#${id}`) return;
-  const link = target.querySelector<HTMLAnchorElement>(`a[href="${getPhotoHref(locale, saved.photoId)}"]`);
+  // The photograph last seen may not hang here: then, the nearest one before it.
+  const link = [saved.photoId, ...[...(saved.visited ?? [])].reverse()]
+    .map((id) => target.querySelector<HTMLAnchorElement>(`a[href="${getPhotoHref(locale, id)}"]`))
+    .find(Boolean);
   if (!link) return;
   link.scrollIntoView({ block: "center", behavior: "instant" });
   link.focus({ preventScroll: true });

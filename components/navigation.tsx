@@ -12,9 +12,11 @@ import { useLocationSnapshot } from "@/hooks/use-location-snapshot";
 import { Magnetic } from "@/components/interactions/magnetic";
 import { getCursorTargetAttributes } from "@/lib/interactions/cursor-target";
 import { buildLocaleHref } from "@/lib/i18n/locale-routing";
-import { saveLocalePreference } from "@/lib/i18n/locale-cookie.client";
+import { changeLocale } from "@/lib/i18n/change-locale.client";
 import { getPrimaryNavItems, isNavItemActive } from "@/lib/navigation";
 import { instagramUrl } from "@/lib/site-config";
+
+let headerArrived = false;
 
 function LocaleSwitch({
   currentLocale,
@@ -46,7 +48,7 @@ function LocaleSwitch({
         <Link
           href={alternateHref}
           onClick={() => {
-            saveLocalePreference(alternateLocale);
+            changeLocale(currentLocale, alternateLocale);
             onNavigate?.();
           }}
           hrefLang={alternateLocale}
@@ -73,7 +75,7 @@ function LocaleSwitch({
       </span>
       <Link
         href={alternateHref}
-        onClick={() => saveLocalePreference(alternateLocale)}
+        onClick={() => changeLocale(currentLocale, alternateLocale)}
         hrefLang={alternateLocale}
         lang={alternateLocale}
         data-press-feedback
@@ -162,6 +164,9 @@ export function Navigation({
   useGSAP(
     () => {
       if (!headerRef.current) return;
+      // It arrives once per visit; from then on it stays while the pages change.
+      if (headerArrived || document.referrer.startsWith(`${window.location.origin}/`)) return;
+      headerArrived = true;
       gsap.fromTo(
         headerRef.current,
         { opacity: 0, y: -accessibleDistance(prefersReducedMotion, motionDistance.compact) },

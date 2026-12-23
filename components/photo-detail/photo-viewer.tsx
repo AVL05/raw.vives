@@ -4,7 +4,6 @@ import { useMotion } from "@/components/motion/motion-provider";
 import { usePhotoDetailContext } from "@/components/photo-detail/photo-detail-context";
 import { usePhotoZoom } from "@/hooks/use-photo-zoom";
 import { useProjection } from "@/hooks/use-projection";
-import { savePhotoReturn } from "@/lib/archive/context";
 import type { ArchivePhoto } from "@/lib/archive/types";
 import { getCursorTargetAttributes } from "@/lib/interactions/cursor-target";
 import { consumePhotoTransition, getPhotoViewTransitionName } from "@/lib/motion/photo-motion";
@@ -48,7 +47,7 @@ export function PhotoViewer({ dictionary, galleryDictionary, trail, behind }: {
   trail: ReactNode;
   behind: ReactNode;
 }) {
-  const { locale, current, previous, next, index, total, contextType, hrefFor, preserveContext, returnHref } = usePhotoDetailContext();
+  const { current, previous, next, index, total, contextType, hrefFor, preserveContext } = usePhotoDetailContext();
   const { lockScroll } = useMotion();
   const { projecting, behind: open } = useViewerState();
   const router = useRouter();
@@ -64,9 +63,8 @@ export function PhotoViewer({ dictionary, galleryDictionary, trail, behind }: {
 
   const go = useCallback((photo: ArchivePhoto) => {
     preserveContext(photo.id);
-    savePhotoReturn({ locale, photoId: photo.id, returnHref, scrollY: window.scrollY, savedAt: Date.now() });
     changePhotograph(() => router.push(hrefFor(photo.id)));
-  }, [hrefFor, locale, preserveContext, returnHref, router]);
+  }, [hrefFor, preserveContext, router]);
 
   const zoom = usePhotoZoom({
     stageRef,

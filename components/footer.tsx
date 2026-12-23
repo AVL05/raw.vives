@@ -8,7 +8,7 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useLocationSnapshot } from "@/hooks/use-location-snapshot";
 import { buildLocaleHref } from "@/lib/i18n/locale-routing";
-import { saveLocalePreference } from "@/lib/i18n/locale-cookie.client";
+import { changeLocale } from "@/lib/i18n/change-locale.client";
 import { contactEmail, developerUrl, instagramUrl } from "@/lib/site-config";
 import { archivePageHref } from "@/lib/routes";
 
@@ -118,7 +118,7 @@ export function Footer({
           <div className="flex items-center font-mono">
             <Link
               href={localeHref("es")}
-              onClick={() => saveLocalePreference("es")}
+              onClick={() => changeLocale(currentLocale, "es")}
               hrefLang="es"
               lang="es"
               aria-current={currentLocale === "es" ? "page" : undefined}
@@ -130,7 +130,7 @@ export function Footer({
             <span aria-hidden="true">/</span>
             <Link
               href={localeHref("en")}
-              onClick={() => saveLocalePreference("en")}
+              onClick={() => changeLocale(currentLocale, "en")}
               hrefLang="en"
               lang="en"
               aria-current={currentLocale === "en" ? "page" : undefined}

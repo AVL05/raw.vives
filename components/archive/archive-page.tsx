@@ -22,7 +22,7 @@ import {
 } from "@/lib/archive/selectors";
 import { archiveSeriesFilters } from "@/lib/archive/series";
 import { ARCHIVE_DEFAULT_PAGE_SIZE, ARCHIVE_PAGE_SIZE } from "@/lib/archive/types";
-import { getArchiveContextKey, readArchiveContext } from "@/lib/archive/context";
+import { readArchiveContext, saveArchiveContext } from "@/lib/archive/context";
 import { guardHashScroll } from "@/lib/archive/hash-scroll-guard";
 import { categories } from "@/lib/gallery-data";
 import { getLocalizedSeries, getPublishedSeries } from "@/lib/series/selectors";
@@ -164,11 +164,14 @@ export function ArchivePage({
   useEffect(() => {
     if (!hydrated || restoredRef.current) return;
     const context = readArchiveContext(locale);
-    if (!context) return;
+    if (!context || context.spent) return;
     const currentHref = `${window.location.pathname}${window.location.search}#${sectionId}`;
     if (context.archiveHref !== currentHref) return;
     const fromSheet = context.origin === "sheet";
-    if (!(fromSheet ? filteredPhotos : visiblePhotos).some((photo) => photo.id === context.photoId)) return;
+    // The photograph last seen or, if its print is not loaded, the one that was opened.
+    const present = fromSheet ? filteredPhotos : visiblePhotos;
+    const photoId = [context.photoId, context.openedId].find((id) => present.some((photo) => photo.id === id));
+    if (photoId === undefined) return;
 
     restoredRef.current = true;
     // Next's router can still run a late `scrollIntoView()` on this section
@@ -179,16 +182,18 @@ export function ArchivePage({
     }
     const frame = window.requestAnimationFrame(() => {
       scrollTo(context.scrollY, { immediate: true });
-      document
-        .querySelector<HTMLElement>(
-          fromSheet ? `[data-sheet-photo="${context.photoId}"]` : `#archive-photo-${context.photoId} a`,
-        )
-        ?.focus({ preventScroll: true });
-      try {
-        window.sessionStorage.removeItem(getArchiveContextKey(locale));
-      } catch {
-        // Native history remains available when storage is blocked.
+      const link = document.querySelector<HTMLElement>(
+        fromSheet ? `[data-sheet-photo="${photoId}"]` : `#archive-photo-${photoId} a`,
+      );
+      // Having moved on in the viewer, its print can be far from where the page was left.
+      if (link && context.openedId !== undefined) {
+        const { top, bottom, height } = link.getBoundingClientRect();
+        if (bottom < 0 || top > window.innerHeight) {
+          scrollTo(window.scrollY + top - (window.innerHeight - height) / 2, { immediate: true });
+        }
       }
+      link?.focus({ preventScroll: true });
+      saveArchiveContext({ ...context, spent: true });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [filteredPhotos, hydrated, locale, scrollTo, sectionId, visiblePhotos]);
