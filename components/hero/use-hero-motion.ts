@@ -24,7 +24,7 @@ export function useHeroMotion({
       const apply = (progress: number) => {
         const frame = getHeroSignatureFrame(progress);
         root.style.setProperty("--rv-sig-zoom", frame.zoom.toFixed(4));
-        root.style.setProperty("--rv-sig-wy", `${frame.wordShift.toFixed(2)}svh`);
+        root.style.setProperty("--rv-sig-sink", frame.wordShift.toFixed(4));
         root.style.setProperty("--rv-sig-veil", frame.veil.toFixed(3));
         root.style.setProperty("--rv-sig-copy-o", frame.copyOpacity.toFixed(3));
         root.style.setProperty("--rv-sig-copy-y", `${frame.copyShift.toFixed(1)}px`);
@@ -64,7 +64,7 @@ export function useHeroMotion({
         window.removeEventListener("pointermove", handlePointerMove);
         if (frameId) window.cancelAnimationFrame(frameId);
         root.removeAttribute("data-copy");
-        for (const name of ["zoom", "wy", "wx", "veil", "copy-o", "copy-y"]) root.style.removeProperty(`--rv-sig-${name}`);
+        for (const name of ["zoom", "sink", "wx", "veil", "copy-o", "copy-y"]) root.style.removeProperty(`--rv-sig-${name}`);
       };
     },
     { scope, dependencies: [enabled], revertOnUpdate: true },

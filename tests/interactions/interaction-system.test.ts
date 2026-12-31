@@ -167,16 +167,14 @@ test("runtime contract uses one delegated pointer listener and no per-frame Reac
   assert.equal(cursorLayer.includes("INTERACTION_RESET_EVENT"), true);
 });
 
-test("cursor, magnetism and intro preserve cleanup and fallback contracts", () => {
+test("cursor and magnetism preserve cleanup and fallback contracts", () => {
   const cursorLayer = source("components/interactions/cursor-layer.tsx");
   const magnetic = source("components/interactions/magnetic.tsx");
-  const intro = source("components/intro/intro-overlay.tsx");
   const css = source("app/globals.css");
   assert.match(cursorLayer, /catch \{\s*restoreNativeCursor\(\)/);
   assert.match(cursorLayer, /registry\.clear\(\)/);
   assert.match(magnetic, /gsap\.killTweensOf/);
   assert.match(magnetic, /restoreWillChangeRef\.current\?\.\(\)/);
-  assert.match(intro, /data-native-cursor/);
   assert.match(css, /\.rv-editorial-link:focus-visible/);
   assert.match(css, /prefers-reduced-motion: reduce/);
 });

@@ -1,8 +1,6 @@
 # Hero «Cinematic Signature» (E1)
 
-Estado: implementado en la rama `feature/beyond-the-frame` (Fase 03B.1). Sustituye
-al hero de proyección documentado en `RAW_VIVES_HERO_SYSTEM.md`, que queda como
-referencia histórica.
+Estado: en producción desde diciembre de 2026.
 
 ## Qué es
 
@@ -74,11 +72,16 @@ convierte su entrada transparente en negro opaco, lo que apagaba todo el hero.
 - Entrada (solo CSS, bajo `prefers-reduced-motion: no-preference`): el wordmark
   sube 44 svh desde detrás de la cordillera en 2,3 s (retraso 0,3 s); el pie
   aparece a 1,7 s.
-- Scroll (JS, solo variables CSS): dolly +10 %, el wordmark se hunde hasta 46 svh,
+- Scroll (JS, solo variables CSS): dolly +10 %, el wordmark se hunde
+  hasta un 46 % de la **altura de la fotografía** (`--rv-sig-bh`), no de la ventana,
   el pie se desvanece (y deja de ser enfocable) y un velo lleva a la página.
 - Puntero fino: deriva horizontal de ±9 px del wordmark.
-- Pantalla horizontal de 540 px de alto o menos: el wordmark se hunde 1,45 veces
-  más, para que no queden piezas sueltas en el cielo a mitad del recorrido.
+- Por qué la fotografía: en ventanas anchas la caja «cover» es más alta que la
+  pantalla. Medido en alturas de ventana, el hundimiento se quedaba corto y el punto
+  de la «i» flotaba sobre la montaña a 16:9. `tests/e2e/hero-wordmark.spec.ts` compara
+  la pantalla con y sin wordmark y lo impide.
+- Pantalla horizontal de 540 px de alto o menos: el hundimiento es al menos el de una
+  fotografía de `145svh`.
 - Puntero táctil (`pointer: coarse`): el pie de la fotografía termina en el color
   de la página. Al ocultarse la barra del navegador, la pantalla supera los
   `100svh` del escenario y la franja que aparece debajo no tiene borde visible. No

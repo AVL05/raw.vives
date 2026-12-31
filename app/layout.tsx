@@ -4,7 +4,6 @@ import type React from "react";
 import { Analytics } from "@/components/analytics";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { MotionDevelopmentTools } from "@/components/motion/development-tools";
-import { PhotoFrameDevelopmentTools } from "@/components/graphics/photo-frame-development-tools";
 import { DocumentLanguageBootstrap } from "@/components/document-language-bootstrap";
 import { homeShareCard } from "@/lib/share-cards";
 import { siteUrl } from "@/lib/site-config";
@@ -174,7 +173,6 @@ export default function RootLayout({
         <MotionProvider>
           <div className="flex min-h-screen flex-col">{children}</div>
           <MotionDevelopmentTools />
-          <PhotoFrameDevelopmentTools />
         </MotionProvider>
         <Analytics />
       </body>

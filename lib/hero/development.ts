@@ -6,7 +6,7 @@ export type HeroPreviewOptions = {
   slowImage?: boolean;
   failImage?: boolean;
   finalState?: boolean;
-  source?: "intro-completed" | "intro-omitted" | "manual";
+  source?: "manual";
 };
 
 export type HeroStateDetail = HeroPreviewOptions & {

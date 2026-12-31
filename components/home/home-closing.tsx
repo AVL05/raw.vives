@@ -1,6 +1,7 @@
 import { ActPhoto } from "@/components/home/act-photo";
 import { Container } from "@/components/ui/layout";
 import type { NarrativePhoto } from "@/lib/home/selectors";
+import { homeClosingSizes } from "@/lib/images/sizes";
 import { archivePageHref } from "@/lib/routes";
 import type { HomeDictionary, Locale } from "@/types/dictionary";
 import { ArrowRight } from "lucide-react";
@@ -25,7 +26,7 @@ export function HomeClosing({
       data-act="closing"
       data-act-index="7"
     >
-      <ActPhoto photo={photo} sizes="100vw" position="50% 45%" className="rv-closing__photo">
+      <ActPhoto photo={photo} sizes={homeClosingSizes(photo)} position="50% 45%" className="rv-closing__photo">
         <span aria-hidden="true" className="rv-shade" />
       </ActPhoto>
       <div className="rv-closing__scrim" aria-hidden="true" />

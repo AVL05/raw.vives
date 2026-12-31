@@ -1,12 +1,12 @@
 # RAW.VIVES — Repository Instructions
 
-## Rediseño cinematográfico — prueba Premium (noviembre de 2026)
+## Estado del proyecto: terminado (1.0.0)
 
-**Esta tarea está autorizada como exploración y rediseño local**, no como despliegue ni como permiso para reescribir el catálogo o la arquitectura. Usar `premium-frontend-director` como coordinador cuando esté instalado **en este proyecto**, con UI UX Pro Max (investigación), Taste Skill (concepto), Impeccable (crítica) y Web Design Guidelines (QA); no instalar otras skills ni afirmar que se han usado sin evidencia.
+raw.vives está publicado y cerrado. El trabajo que queda es mantenimiento: corregir defectos, actualizar dependencias y añadir fotografías. No se abre otro rediseño, ni se amplía el alcance, sin un encargo explícito.
 
-Antes de modificar: leer **`PRODUCT.md`, `DESIGN.md`, `docs/RAW_VIVES_CINEMATIC_BRIEF.md`**, comprobar `git status` y tomar capturas reales. Proponer tres direcciones cinematográficas, elegir con justificación dentro del encargo y permitir **cambios creativos amplios en la UI** siempre que se respeten fotos, curación, accesibilidad, ES/EN, SEO, export estática, rendimiento y contratos de navegación. Las referencias de docs de fases antiguas describen decisiones históricas, no vetos permanentes a un nuevo rediseño autorizado.
+La dirección artística vigente es **E1 «Cinematic Signature»** (`docs/RAW_VIVES_HERO_SIGNATURE.md`). `docs/README.md` indica qué documentos describen el código actual y cuáles son históricos. **El código manda sobre la documentación.**
 
-**El código actual manda sobre documentación de implementación obsoleta.** `PRODUCT.md` define la misión, `DESIGN.md` la dirección visual, `AGENTS.md` los límites técnicos. Ninguna skill externa sustituye estas autoridades. Validar cambios en navegador y `pnpm`, documentando `PASS/FAIL/NOT RUN` honestos. No crear ramas, commits, PR ni desplegar sin autorización.
+La integración Git de Cloudflare Pages publica cada commit de `main`: integrar en `main` es desplegar. Validar en navegador y con `pnpm`, e informar de `PASS / FAIL / NOT RUN` con honestidad.
 
 ---
 
@@ -96,7 +96,7 @@ Preserve the existing stack:
 - `@gsap/react`
 - ScrollTrigger
 - Lenis
-- Three.js
+- WebGL 2 without libraries (home depth layer only)
 - Sharp
 - Plaiceholder
 - Cloudflare Pages
@@ -130,7 +130,7 @@ app/[locale]/
   localized routes for ES and EN
 
 components/
-  UI systems, archive, series, motion, intro, photo detail
+  UI systems, archive, series, motion, home, hero, photo detail
 
 components/ui/
   reusable interface primitives
@@ -587,7 +587,11 @@ Motion must improve hierarchy, continuity, navigation, or feedback.
 
 ## 18. WebGL and Progressive Enhancement
 
-Three.js/WebGL must remain optional.
+The only graphics layer is the home's depth of field: plain WebGL 2, written in
+`lib/graphics/depth/` and described in `docs/RAW_VIVES_HOME_DEPTH.md`. There is no
+3D library in the project; do not add one back for a decorative effect.
+
+WebGL must remain optional.
 
 The site must remain fully usable if:
 

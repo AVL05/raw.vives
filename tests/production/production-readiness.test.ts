@@ -63,7 +63,6 @@ test("motion reveals remain in the accessibility tree", () => {
     "components/motion/reveal.tsx",
     "components/motion/motion-image.tsx",
     "components/motion/motion-text.tsx",
-    "hooks/use-batch-reveal.ts",
   ];
   for (const file of files) {
     const source = readFileSync(file, "utf8");
@@ -75,11 +74,11 @@ test("motion reveals remain in the accessibility tree", () => {
 test("forced colors keeps native interaction fallbacks", () => {
   const css = readFileSync("app/globals.css", "utf8");
   const bootstrap = readFileSync("components/interactions/interaction-bootstrap.tsx", "utf8");
-  const graphics = readFileSync("components/graphics/hero-frames-scene.tsx", "utf8");
+  const depth = readFileSync("lib/motion/cinema.ts", "utf8");
   assert.match(css, /forced-colors:\s*active/);
   assert.match(css, /cursor:\s*auto\s*!important/);
   assert.match(bootstrap, /forcedColors/);
-  assert.match(graphics, /forcedColors/);
+  assert.match(depth, /forced-colors: none/);
 });
 
 test("localized routes publish x-default alternates", () => {

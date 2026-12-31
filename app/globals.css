@@ -171,19 +171,6 @@
     overflow: hidden;
   }
 
-  html[data-intro-pending="true"]::before {
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-modal);
-    content: "";
-    background: var(--color-background);
-  }
-
-  html[data-intro-pending="true"],
-  html[data-intro-pending="true"] body {
-    overflow: hidden;
-  }
-
   button,
   input,
   select,
@@ -239,11 +226,6 @@
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  .rv-intro-grain {
-    pointer-events: none;
-    opacity: 0.018;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  }
 }
 
 @layer components {
@@ -631,9 +613,7 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
 
 @media (forced-colors: active) {
   .noise-texture,
-  .rv-intro-grain,
-  .rv-cursor,
-  [data-hero-graphics] {
+  .rv-cursor {
     display: none !important;
   }
 
@@ -878,7 +858,9 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
     text-align: center;
     text-shadow: 0 0 0.6em rgb(120 50 0 / 28%);
     white-space: nowrap;
-    translate: var(--rv-sig-wx, 0px) var(--rv-sig-wy, 0px);
+    /* The word sinks a share of the photograph, not of the window: the range it
+       hides behind grows with the picture on wide windows. */
+    translate: var(--rv-sig-wx, 0px) calc(var(--rv-sig-sink, 0) * var(--rv-sig-bh));
     pointer-events: none;
     visibility: hidden;
   }
@@ -1031,7 +1013,7 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
      behind the range by the same point of the run. */
   @media (height <= 540px) and (orientation: landscape) {
     .rv-sig__word {
-      translate: var(--rv-sig-wx, 0px) calc(var(--rv-sig-wy, 0px) * 1.45);
+      translate: var(--rv-sig-wx, 0px) calc(var(--rv-sig-sink, 0) * max(var(--rv-sig-bh), 145svh));
     }
   }
 

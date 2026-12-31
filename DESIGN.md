@@ -1,8 +1,8 @@
 ---
 name: RAW.VIVES
 description: "Cinematic personal photographic archive — visual direction and production design contract"
-version: "cinematic-redesign-brief-2026-11"
-status: "Design brief approved for exploration; final direction subject to browser review and evidence"
+version: "1.0.0"
+status: "Final. Direction E1 Cinematic Signature, in production"
 colors:
   archive-black: "#080808"
   darkroom-black: "#0d0d0c"
@@ -210,15 +210,15 @@ Base: **Prata 400** para marca y titulares; **Manrope 400/600** para lectura e i
 | Entrada breve de sección | 250–600 ms cuando aporte valor | Sin ocultar HTML permanentemente |
 | Cambio de capítulo | Solo si aporta continuidad | No introduce scroll-jacking ni LCP tardío |
 | Transición entre rutas | Mantener acceso y foco | Atrás/adelante, navegación directa, reduced motion |
-| WebGL / Three | Solo progresivo y justificado | Fallback sin canvas, memoria limpia, LCP intacto |
+| WebGL | Solo progresivo y justificado | Fallback sin canvas, memoria limpia, LCP intacto |
 
-Estos intervalos son **orientativos**, no valores ya implementados. Reutilizar `lib/motion/`, `MotionProvider`, GSAP, ScrollTrigger y Lenis existentes. Nunca crear un segundo motor, registrar GSAP globalmente en componentes, acumular RAF o cargar Three.js en la ruta crítica por un adorno. Respetar `prefers-reduced-motion`, Forced Colors, Save-Data, touch, dispositivos de baja capacidad y teclado. No esconder fotografía editorial con `visibility:hidden` antes de reveals.
+Estos intervalos son **orientativos**, no valores ya implementados. Reutilizar `lib/motion/`, `MotionProvider`, GSAP, ScrollTrigger y Lenis existentes. Nunca crear un segundo motor, registrar GSAP globalmente en componentes, acumular RAF o cargar una biblioteca 3D por un adorno. Respetar `prefers-reduced-motion`, Forced Colors, Save-Data, touch, dispositivos de baja capacidad y teclado. No esconder fotografía editorial con `visibility:hidden` antes de reveals.
 
 **No añadir sonido automático**, reproducción de vídeo innecesaria ni efectos de parpadeo; evitar flashes. Toda interacción significativa tiene equivalente accesible y funcionamiento sin hover.
 
 ## 07 — Arquitectura y contenido innegociables
 
-- **Next.js 16 App Router**, React 19, **TypeScript estricto**, Tailwind CSS 4, GSAP/Lenis/Three existentes, Sharp, Playwright, **pnpm 11**, Node 24.18.x. No convertir el proyecto a JavaScript por preferencia externa.
+- **Next.js 16 App Router**, React 19, **TypeScript estricto**, Tailwind CSS 4, GSAP y Lenis existentes, Sharp, Playwright, **pnpm 11**, Node 24.18.x. No convertir el proyecto a JavaScript por preferencia externa.
 - **`output: "export"`** y Cloudflare Pages; sin API routes de servidor, acciones de servidor runtime ni BD.
 - **ES/EN**, misma jerarquía funcional, traducciones estructuralmente equivalentes; `lib/dictionary.ts` y diccionarios existentes.
 - URLs públicas y IDs estables; archivo, orden, navegación contextual, series publicadas, SEO, canonicals, `hreflang`, sitemap, Open Graph, JSON-LD e imágenes `ImageObject`.
@@ -293,7 +293,8 @@ Estos intervalos son **orientativos**, no valores ya implementados. Reutilizar `
 
 - `docs/RAW_VIVES_ARCHITECTURE.md` y `docs/RAW_VIVES_PRODUCTION_AUDIT.md` para arquitectura y línea base histórica.
 - `docs/RAW_VIVES_HOME_NARRATIVE.md` y `docs/RAW_VIVES_CURATION_SYSTEM.md` para home y fotografías curadas.
-- `docs/RAW_VIVES_DESIGN_SYSTEM.md`, `docs/RAW_VIVES_MOTION_SYSTEM.md` y `docs/RAW_VIVES_HERO_SYSTEM.md` como **documentación histórica y técnica por fase**, no autorizaciones para anular este rediseño.
+- `docs/RAW_VIVES_HERO_SIGNATURE.md` y `docs/RAW_VIVES_HOME_DEPTH.md` para la portada y la óptica de la home.
+- `docs/RAW_VIVES_DESIGN_SYSTEM.md` y `docs/RAW_VIVES_MOTION_SYSTEM.md` como **documentación histórica y técnica por fase**, no autorizaciones para anular este rediseño.
 - `docs/RAW_VIVES_PHOTO_DETAIL_SYSTEM.md`, `docs/RAW_VIVES_PHOTO_SERIES_SYSTEM.md`, `docs/RAW_VIVES_ARCHIVE_SYSTEM.md` para contratos de interacción.
 - `docs/RAW_VIVES_DEPLOYMENT.md` y `docs/RAW_VIVES_RELEASE_CHECKLIST.md` para gates antes de publicación.
 

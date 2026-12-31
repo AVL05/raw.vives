@@ -114,7 +114,7 @@ test("forced colors preserves usable navigation and suppresses decorative WebGL"
   await page.emulateMedia({ forcedColors: "active" });
   await page.goto("/es");
   await expect(page.getByRole("link", { name: "Explorar el archivo", exact: true })).toBeVisible();
-  await expect(page.locator("[data-hero-webgl] canvas")).toHaveCount(0);
+  await expect(page.locator("canvas")).toHaveCount(0);
 });
 
 test("social images are real static assets and titles have one brand", async ({ page, request }) => {

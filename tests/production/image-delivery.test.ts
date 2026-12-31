@@ -6,7 +6,7 @@ import test from "node:test";
 import nextConfig from "../../next.config.mjs";
 import imageLoader, { imageVariantWidths } from "../../lib/image-loader";
 import imagesDataJson from "../../lib/images-data.json";
-import { archivePrintSizes, archiveTableSizes, homeTableSizes } from "../../lib/images/sizes";
+import { archivePrintSizes, archiveTableSizes, homeClosingSizes, homeMonumentalSizes, homeTableSizes } from "../../lib/images/sizes";
 import { localizeExportedLanguage } from "../../scripts/normalize-static-export";
 
 test("the browser is offered exactly the widths that exist as files", () => {
@@ -33,6 +33,11 @@ test("a panorama asks for more width than a portrait in the same row", () => {
   const strip = { variant: "strip", span: 12, drop: false } as const;
   assert.match(archivePrintSizes(panorama, strip, [panorama, portrait]), /min\(75\.3vw,/);
   assert.match(archivePrintSizes(portrait, strip, [panorama, portrait]), /min\(16\.7vw,/);
+});
+
+test("photographs cropped on a phone ask for the width they cover", () => {
+  assert.equal(homeClosingSizes({ width: 1500, height: 1000 }), "max(100vw, min(138vh, 1488px))");
+  assert.equal(homeMonumentalSizes, "(width < 900px) and (min-resolution: 2.5dppx) 124vw, (width < 900px) 188vw, 150vw");
 });
 
 test("English pages are exported as English, and only those", () => {

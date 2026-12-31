@@ -15,11 +15,11 @@ raw.vives es el archivo visual bilingüe de Alex Vicente: una experiencia editor
 
 ## Resultado
 
-73 rutas estáticas, 60 detalles localizados, 67 tests, artefacto de 39,1 MiB sin fuentes fotográficas y documentación operativa completa. La release está validada localmente y pendiente de despliegue manual autorizado.
+46 fotografías con ficha propia en dos idiomas, 108 URLs indexables, 199 tests unitarios y 221 pruebas de navegador. Publicado en Cloudflare Pages como versión 1.0.0, con Lighthouse entre 97 y 100 en rendimiento móvil.
 
 ## Stack
 
-Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · GSAP · Three.js · Vitest · Sharp · Cloudflare Workers
+Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · GSAP · Lenis · WebGL 2 · Playwright · Sharp · Cloudflare Pages
 
 ## Enlace
 

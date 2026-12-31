@@ -14,17 +14,9 @@ Un archivo fotográfico personal de **Alex Vicente**, diseñado como una experie
 
 ![Portada real de raw.vives en escritorio](docs/assets/screenshots/home-hero-desktop.webp)
 
-<div align="center"><sub>Captura del proyecto incluida en el repositorio. La interfaz publicada puede variar respecto a esta versión.</sub></div>
+<div align="center"><sub>Captura de la versión 1.0.0.</sub></div>
 
 ---
-
-## Preparación para la prueba cinematográfica Premium
-
-El repositorio incorpora una guía de arte reforzada **sin haber desplegado ningún rediseño todavía**. Para ejecutar la prueba en Codex, sigue [el brief cinematográfico](docs/RAW_VIVES_CINEMATIC_BRIEF.md), [el sistema visual autoritativo](DESIGN.md) y [las reglas de trabajo](AGENTS.md). La skill principal y sus cuatro complementos se instalan **localmente en el proyecto**, no están incluidos en este repositorio.
-
-**Instalación en Windows y limpieza local:** [guía paso a paso](docs/RAW_VIVES_PREMIUM_SETUP.md).\n\n**Perfil recomendado:** Premium Frontend Director + UI UX Pro Max + Taste Skill + Impeccable + Web Design Guidelines. Instalación y requisitos: [guía oficial de Premium Frontend Director](https://github.com/AVL05/premium-frontend-director/blob/main/docs/GUIA-ES.md). La instalación no es un requisito para compilar raw.vives y no se debe descargar automáticamente al ejecutar el build.
-
-**Alcance de la preparación:** solo documentación y limpieza de configuración antigua de diseño. Fotografías, catálogo, componentes, dependencias, imágenes generadas y despliegue permanecen sin cambios. Los documentos históricos de fases anteriores no sustituyen el estado real del código.
 
 ## El proyecto
 
@@ -47,11 +39,11 @@ También es un proyecto de desarrollo frontend: explora cómo combinar **direcci
 
 Una portada que introduce el lenguaje fotográfico mediante composición, escala, tipografía y transiciones controladas. La interfaz acompaña a las imágenes en lugar de competir con ellas.
 
-![Portada de raw.vives](docs/assets/screenshots/selected-work-desktop.webp)
+![Escena de la home: una pasarela en el bosque con su cartela](docs/assets/screenshots/selected-work-desktop.webp)
 
 ### 02 — Archivo fotográfico
 
-Un archivo de **31 fotografías** con búsqueda, filtros por categoría y año, opciones de ordenación y carga progresiva. El estado de los filtros puede compartirse mediante la URL.
+Un archivo de **46 fotografías** con búsqueda, filtros por categoría y año, opciones de ordenación y carga progresiva. El estado de los filtros puede compartirse mediante la URL.
 
 ![Archivo fotográfico real](docs/assets/screenshots/archive-grid-desktop.webp)
 
@@ -74,7 +66,7 @@ El diseño se adapta a pantallas pequeñas y mantiene las mismas prioridades: im
 | **Crear una galería con identidad** | Composición editorial, jerarquía tipográfica, fotografía a gran escala y un sistema visual contenido. |
 | **Mostrar imágenes de forma eficiente** | Procesamiento con Sharp, variantes WebP/AVIF, placeholders y recursos responsivos. |
 | **Permitir descubrir y compartir fotografías** | Archivo con filtros reflejados en la URL y páginas individuales indexables. |
-| **Añadir movimiento sin excluir visitantes** | GSAP, cursor contextual y WebGL como mejoras progresivas, desactivadas cuando el dispositivo o la accesibilidad lo requieren. |
+| **Añadir movimiento sin excluir visitantes** | GSAP, cursor contextual y una óptica WebGL propia como mejoras progresivas, desactivadas cuando el dispositivo o la accesibilidad lo requieren. |
 | **Ofrecer dos idiomas** | Diccionarios ES/EN, rutas localizadas, metadata y textos alternativos adaptados. |
 | **Simplificar operación y alojamiento** | Generación estática, distribución por CDN y despliegue en Cloudflare Pages. |
 | **Proteger los originales** | Validaciones del pipeline y exclusión de archivos fuente privados del artefacto distribuido. |
@@ -85,7 +77,7 @@ El objetivo no es demostrar cuántos efectos se pueden añadir, sino **cuándo m
 
 **Interfaz:** Next.js 16 · React 19 · TypeScript · Tailwind CSS 4
 
-**Movimiento y gráficos:** GSAP · Three.js · Lenis
+**Movimiento y gráficos:** GSAP · Lenis · WebGL 2 sin bibliotecas
 
 **Fotografía y optimización:** Sharp · EXIF · WebP · AVIF
 
@@ -107,8 +99,8 @@ Las versiones instaladas se resuelven mediante `pnpm-lock.yaml`.
 ### Inicio rápido
 
 ```bash
-git clone https://github.com/AVL05/alexgallery.git
-cd alexgallery
+git clone https://github.com/AVL05/raw.vives.git
+cd raw.vives
 corepack enable
 pnpm install --frozen-lockfile
 pnpm dev
@@ -170,11 +162,12 @@ Estas decisiones son objetivos de ingeniería y comprobaciones del proyecto; **n
 
 ### Publicación
 
-El código incluye integración continua y herramientas de despliegue en Cloudflare. La disponibilidad de la web pública no demuestra por sí sola que el último commit esté desplegado: debe validarse cada release.
+El código incluye integración continua y herramientas de despliegue en Cloudflare. La integración Git de Cloudflare Pages publica cada commit de `main`; las versiones se anuncian en [Releases](https://github.com/AVL05/raw.vives/releases).
 
+- [Índice de la documentación](docs/README.md)
 - [Arquitectura](docs/RAW_VIVES_ARCHITECTURE.md)
 - [Sistema de archivo](docs/RAW_VIVES_ARCHIVE_SYSTEM.md)
-- [Sistema de diseño](docs/RAW_VIVES_DESIGN_SYSTEM.md)
+- [Dirección visual](DESIGN.md)
 - [Caso de estudio](docs/RAW_VIVES_CASE_STUDY.md)
 - [Proceso de despliegue](docs/RAW_VIVES_DEPLOYMENT.md)
 - [Auditoría técnica](docs/RAW_VIVES_PRODUCTION_AUDIT.md)
