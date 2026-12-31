@@ -17,3 +17,7 @@ minimumReleaseAgeExclude:
   - '@next/swc-win32-arm64-msvc@16.3.6'
   - '@next/swc-win32-x64-msvc@16.3.6'
   - next@16.3.6
+# wrangler > miniflare pins a ws with four high advisories (development only).
+# Remove once miniflare depends on ws 8.23.4 or later.
+overrides:
+  "ws@>=8.0.0 <8.23.4": 8.23.4

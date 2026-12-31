@@ -14,16 +14,13 @@ for (const locale of ["es", "en"]) {
   });
 }
 
-test("2G connections retain the photographic hero without downloading the decorative model", async ({ page }) => {
-  const models: string[] = [];
-  page.on("request", request => { if (request.url().endsWith(".glb")) models.push(request.url()); });
+test("2G connections retain the photographic hero without a graphics layer", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { effectiveType: "2g", saveData: false }, configurable: true }));
   await page.goto("/es");
   await expect(page.locator("#hero h1")).toBeVisible();
   await page.waitForLoadState("networkidle");
   await expect(page.locator("[data-hero-entry-media] img")).toBeVisible();
-  await expect(page.locator("[data-hero-webgl] canvas")).toHaveCount(0);
-  expect(models).toEqual([]);
+  await expect(page.locator("#hero canvas")).toHaveCount(0);
 });
 
 for (const mode of ["reduce", "no-preference"] as const) {

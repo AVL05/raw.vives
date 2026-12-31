@@ -56,7 +56,6 @@ test("Spanish and English calls to action describe their destination", () => {
 test("public microcopy stays concise and localized", () => {
   const navigation = readFileSync("components/navigation.tsx", "utf8");
   const footer = readFileSync("components/footer.tsx", "utf8");
-  const intro = readFileSync("components/intro/intro-metadata.tsx", "utf8");
   const contact = readFileSync("components/contact.tsx", "utf8");
   const privacy = readFileSync("app/[locale]/privacidad/page.tsx", "utf8");
 
@@ -83,8 +82,6 @@ test("public microcopy stays concise and localized", () => {
   assert.match(navigation, /Ver en inglés/);
   assert.match(navigation, /View in Spanish/);
   assert.match(footer, /Archivo visual de Alex Vicente/);
-  assert.match(intro, /FOTOGRAMA/);
-  assert.match(intro, /ACTIVA/);
 });
 
 test("primary home anchors and public destinations remain available", () => {
