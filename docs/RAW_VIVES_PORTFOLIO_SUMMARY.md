@@ -15,7 +15,7 @@ raw.vives es el archivo visual bilingüe de Alex Vicente: una experiencia editor
 
 ## Resultado
 
-46 fotografías con ficha propia en dos idiomas, 108 URLs indexables, 199 tests unitarios y 221 pruebas de navegador. Publicado en Cloudflare Pages como versión 1.0.0, con Lighthouse entre 97 y 100 en rendimiento móvil.
+46 fotografías con ficha propia en dos idiomas, 108 URLs indexables, 199 tests unitarios y 221 pruebas de navegador. Publicado en Cloudflare Pages como versión 1.0.0, con una mediana de 100 en Lighthouse móvil.
 
 ## Stack
 

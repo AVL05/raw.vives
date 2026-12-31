@@ -64,7 +64,7 @@ Se añadieron landmarks, skip link, foco visible, cierre con Escape, estados liv
 
 ## 15. Rendimiento
 
-La estrategia combina export estático, imágenes responsivas, carga diferida y activación condicional de efectos. Lighthouse mide en producción entre 97 y 100 de rendimiento móvil en home, archivo y fichas (31 de diciembre de 2026).
+La estrategia combina export estático, imágenes responsivas, carga diferida y activación condicional de efectos. En producción, la mediana de Lighthouse en móvil es 100 en home, archivo y fichas (31 de diciembre de 2026). Alguna ejecución aislada de la home baja hasta 89, cuando la fotografía se pinta un fotograma después del texto.
 
 ## 16. Internacionalización
 

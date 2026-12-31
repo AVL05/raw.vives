@@ -15,7 +15,7 @@ El proyecto incluye:
 
 La preparación final ha cerrado también lo que normalmente no aparece en una captura: CI reproducible, headers, caché, CSP, privacidad, manifest, rollback y smoke tests.
 
-Resultado: 46 fotografías, 199 tests unitarios, 221 pruebas de navegador y Lighthouse entre 97 y 100 en rendimiento móvil.
+Resultado: 46 fotografías, 199 tests unitarios, 221 pruebas de navegador y una mediana de 100 en Lighthouse móvil.
 
 Diseño, desarrollo y fotografía por Alex Vicente.
 
