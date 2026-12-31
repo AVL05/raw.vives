@@ -92,3 +92,28 @@ test.describe("without JavaScript", () => {
     await expect(page.locator('a[href="/en/series/porto-river-night"]')).toBeVisible();
   });
 });
+
+for (const slug of series) {
+  for (const [width, height] of [[1920, 1080], [2560, 1440], [390, 844]]) {
+    test(`${slug} never covers a caption while a print arrives (${width})`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(`/es/series/${slug}`);
+      await page.waitForFunction(() => Boolean(window.history.state?.__NA));
+      const run = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      const covered = new Set<string>();
+      for (let top = 0; top <= run; top += height / 4) {
+        await page.evaluate((y) => new Promise<void>((done) => {
+          scrollTo({ top: y, behavior: "instant" });
+          requestAnimationFrame(() => requestAnimationFrame(() => done()));
+        }), top);
+        for (const item of await page.evaluate(() => [...document.querySelectorAll("[data-series-photo]")].flatMap((frame) => {
+          const media = frame.querySelector("[data-chapter-media]")!.getBoundingClientRect();
+          const title = frame.querySelector("h2")!.getBoundingClientRect();
+          const apart = title.top >= media.bottom - 1 || title.bottom <= media.top || title.left >= media.right || title.right <= media.left;
+          return apart ? [] : [`${frame.id}: ${Math.round(media.bottom - title.top)}px`];
+        }))) covered.add(item);
+      }
+      expect([...covered]).toEqual([]);
+    });
+  }
+}

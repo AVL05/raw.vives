@@ -10,6 +10,12 @@ import type { ChapterOpening } from "@/lib/series/types";
 
 const all = (root: Element, selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector));
 
+/** The words under a print. They follow its lower edge, so it never covers them. */
+const wordsOf = (media: HTMLElement) => {
+  const frame = media.closest("[data-series-photo]");
+  return frame ? all(frame, "figcaption, .rv-frame__note") : [];
+};
+
 function moveOpening(root: HTMLElement, depth: number) {
   const opening = root.querySelector<HTMLElement>("[data-opening]");
   if (!opening) return;
@@ -18,7 +24,7 @@ function moveOpening(root: HTMLElement, depth: number) {
   // Starts where the page starts, so the first paint is already the first frame.
   const film = gsap.timeline({
     defaults: { ease: "none" },
-    scrollTrigger: { trigger: opening, start: 0, end: "bottom top", scrub: true },
+    scrollTrigger: { trigger: opening, start: 0, end: "bottom top", scrub: true, invalidateOnRefresh: true },
   });
   switch (opening.dataset.opening as ChapterOpening) {
     case "projection":
@@ -32,6 +38,7 @@ function moveOpening(root: HTMLElement, depth: number) {
     case "encounter":
       // Words step aside, the subject comes closer.
       film.to(media, { scale: 1 + 0.12 * depth }, 0)
+        .to(wordsOf(media), { y: () => media.offsetHeight * 0.06 * depth }, 0)
         .to(lines[0], { x: -120 * depth }, 0)
         .to(lines.slice(1), { x: 120 * depth }, 0);
       break;
@@ -61,13 +68,16 @@ function moveScene(scene: HTMLElement, depth: number) {
       media.forEach((item) => {
         const small = item.closest('[data-role="small"]');
         // The stone rises from its base; the small print drifts past it.
-        if (small) arrive(item, { y: 130 * depth }, { y: 0 });
+        if (small) [item, ...wordsOf(item)].forEach((part) => arrive(part, { y: 130 * depth }, { y: 0 }));
         else arrive(item, { clipPath: `inset(${55 * depth}% 0% 0%)` }, { clipPath: "inset(0% 0% 0%)" });
       });
       break;
     default:
       // Each print comes in from its own side, clear of its neighbour.
-      media.forEach((item, index) => arrive(item, { x: (index % 2 ? -70 : 70) * depth, y: 50 * depth }, { x: 0, y: 0 }));
+      media.forEach((item, index) => {
+        arrive(item, { x: (index % 2 ? -70 : 70) * depth, y: 50 * depth }, { x: 0, y: 0 });
+        wordsOf(item).forEach((part) => arrive(part, { y: 50 * depth }, { y: 0 }));
+      });
   }
 }
 
