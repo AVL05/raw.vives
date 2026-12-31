@@ -5,8 +5,8 @@
 export const heroSignatureTuning = {
   /** Extra dolly on the photograph at the end of the runway (+10 %). */
   zoom: 0.1,
-  /** How far the wordmark sinks behind the range, in viewport heights. */
-  wordSink: 46,
+  /** How far the wordmark sinks behind the range, as a share of the photograph's height. */
+  wordSink: 0.46,
   /** Veil to the page colour, as a [start, end] progress window. */
   veil: [0.55, 1],
   /** The caption fades out over this progress window. */

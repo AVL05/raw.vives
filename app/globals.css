@@ -878,7 +878,9 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
     text-align: center;
     text-shadow: 0 0 0.6em rgb(120 50 0 / 28%);
     white-space: nowrap;
-    translate: var(--rv-sig-wx, 0px) var(--rv-sig-wy, 0px);
+    /* The word sinks a share of the photograph, not of the window: the range it
+       hides behind grows with the picture on wide windows. */
+    translate: var(--rv-sig-wx, 0px) calc(var(--rv-sig-sink, 0) * var(--rv-sig-bh));
     pointer-events: none;
     visibility: hidden;
   }
@@ -1031,7 +1033,7 @@ html[data-input-modality="keyboard"] [data-magnetic-content] {
      behind the range by the same point of the run. */
   @media (height <= 540px) and (orientation: landscape) {
     .rv-sig__word {
-      translate: var(--rv-sig-wx, 0px) calc(var(--rv-sig-wy, 0px) * 1.45);
+      translate: var(--rv-sig-wx, 0px) calc(var(--rv-sig-sink, 0) * max(var(--rv-sig-bh), 145svh));
     }
   }
 

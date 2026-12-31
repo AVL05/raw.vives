@@ -111,6 +111,13 @@ async function runEarlyReveal({ baseOk = true, occluderOk = true, filter = "url(
   }
 }
 
+test("the wordmark sinks with the photograph, not with the window", () => {
+  const css = readFileSync("app/globals.css", "utf8").replace(/\r\n/g, "\n");
+  assert.match(css, /calc\(var\(--rv-sig-sink, 0\) \* var\(--rv-sig-bh\)\)/);
+  assert.match(css, /calc\(var\(--rv-sig-sink, 0\) \* max\(var\(--rv-sig-bh\), 145svh\)\)/);
+  assert.match(readFileSync("components/hero/use-hero-motion.ts", "utf8"), /setProperty\("--rv-sig-sink"/);
+});
+
 test("early reveal settles the same attributes as useHeroStage once the photograph has decoded", async () => {
   assert.deepEqual(await runEarlyReveal({}), { stage: "ready", occlusion: "on" });
   assert.deepEqual(await runEarlyReveal({ supports: false }), { stage: "ready", occlusion: "off" });
