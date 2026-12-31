@@ -22,7 +22,7 @@ La identidad usa contraste monocromo, tipografía serif a gran escala, metadatos
 
 ## 6. Arquitectura
 
-Next.js App Router genera un sitio completamente estático. Los datos fotográficos y diccionarios se resuelven en build; React se reserva para filtros, motion y controles que necesitan estado. Cloudflare Workers Static Assets distribuye `out/`.
+Next.js App Router genera un sitio completamente estático. Los datos fotográficos y diccionarios se resuelven en build; React se reserva para filtros, motion y controles que necesitan estado. Cloudflare Pages distribuye `out/`.
 
 ## 7. Evolución por fases
 
@@ -30,7 +30,7 @@ El proyecto avanzó desde auditoría y sistema visual hacia narrativa, archivo, 
 
 ## 8. Home narrativa
 
-La home ordena ocho momentos: intro, hero, manifiesto, historia destacada, capítulos, trabajo seleccionado, proceso y acceso al archivo. La secuencia introduce autoría antes de pedir exploración.
+La home es una narración en actos: portada, mirada, recorrido, capítulos, archivo, autor y cierre. La portada, «Cinematic Signature», coloca el nombre detrás de la cordillera de una fotografía propia.
 
 ![Hero desktop](assets/screenshots/home-hero-desktop.webp)
 
@@ -56,7 +56,7 @@ Motion, feedback de presión, magnetismo y transiciones refuerzan continuidad. L
 
 ## 13. WebGL
 
-El fondo hero aporta atmósfera mediante una capa WebGL diferida. Se omite con reduced motion, forced colors o capacidades insuficientes. La imagen y el mensaje principal nunca dependen del canvas.
+Dos fotografías de la home llegan con una profundidad de campo dibujada en WebGL 2, sin bibliotecas (unos 6 KB comprimidos). En la posición de lectura solo queda la fotografía. Se omite con reduced motion, forced colors o capacidades insuficientes. La imagen y el mensaje principal nunca dependen del canvas.
 
 ## 14. Accesibilidad
 
@@ -64,7 +64,7 @@ Se añadieron landmarks, skip link, foco visible, cierre con Escape, estados liv
 
 ## 15. Rendimiento
 
-La estrategia combina export estático, imágenes responsivas, carga diferida y activación condicional de efectos. La build validada contiene 73 rutas generadas, 70 HTML y aproximadamente 39,1 MiB, frente a unos 43,4 MiB antes de excluir fuentes web del artefacto.
+La estrategia combina export estático, imágenes responsivas, carga diferida y activación condicional de efectos. Lighthouse mide en producción entre 97 y 100 de rendimiento móvil en home, archivo y fichas (31 de diciembre de 2026).
 
 ## 16. Internacionalización
 
@@ -72,7 +72,7 @@ Todo el producto se ofrece en español e inglés mediante diccionarios tipados. 
 
 ## 17. SEO
 
-Canonical, `hreflang`, Open Graph, Twitter cards, JSON-LD, robots y sitemap salen de una única URL de sitio. El sitemap final contiene 63 URLs indexables: raíz, dos homes y 60 detalles.
+Canonical, `hreflang`, Open Graph, Twitter cards, JSON-LD, robots y sitemap salen de una única URL de sitio. El sitemap contiene 108 URLs indexables.
 
 ## 18. Principales retos
 
@@ -80,33 +80,30 @@ Canonical, `hreflang`, Open Graph, Twitter cards, JSON-LD, robots y sitemap sale
 - Crear rutas estáticas localizadas para contenido muy visual.
 - Conservar contexto de archivo al abrir un detalle.
 - Evitar que fuentes fotográficas terminen en el despliegue.
-- Separar preparación técnica de una publicación aún no autorizada.
 
 ## 19. Decisiones
 
-Se eligió export estático, i18n manual, datos locales, Wrangler como runtime de preview y deployment manual. No se incorporaron analítica, consent manager ni servicios de observabilidad sin necesidad confirmada.
+Se eligió export estático, i18n manual, datos locales, Wrangler como runtime de preview y publicación por integración Git. No se incorporaron analítica, consent manager ni servicios de observabilidad sin necesidad confirmada.
 
 ## 20. Compromisos
 
-La generación estática simplifica operación pero exige rebuild para contenido y variables. WebGL mejora atmósfera a cambio de un chunk opcional. Web3Forms evita backend propio, pero introduce un encargado externo y riesgo operativo.
+La generación estática simplifica operación pero exige rebuild para contenido y variables. WebGL mejora atmósfera a cambio de un chunk opcional. El contacto abre un borrador de correo: evita backend y terceros, a cambio de depender del cliente del visitante.
 
 ## 21. Resultados
 
-El repositorio termina con contrato de runtime, CI reproducible, pipeline manual de producción, política de caché y seguridad, privacidad explícita, manifest, iconos, material de portfolio y documentación de rollback.
+El repositorio termina con contrato de runtime, CI reproducible, publicación por integración Git, política de caché y seguridad, privacidad explícita, manifest, iconos, material de portfolio y documentación de rollback.
 
 ## 22. Métricas reales
 
-| Métrica | Resultado local |
+| Métrica | Versión 1.0.0 |
 | --- | --- |
-| Tests | 67/67 |
-| Rutas estáticas | 73 |
-| HTML exportados | 70 |
-| Sitemap | 63 URLs |
-| Artefacto `out/` | 40.983.236 bytes |
-| Fuentes en `out/photos/raw` | 0 |
-| Capturas entregadas | 6 WebP, ~383 KiB total |
+| Tests unitarios y de contrato | 199 |
+| Pruebas de navegador | 221 |
+| Fotografías | 46 |
+| Sitemap | 108 URLs |
+| Fuentes fotográficas publicadas | 0 |
 
-No se incluyen Core Web Vitals de producción porque esta versión no se ha desplegado.
+No hay datos de campo: la web no incorpora analítica.
 
 ## 23. Aprendizajes
 
@@ -114,11 +111,11 @@ La calidad percibida depende tanto del orden editorial como del acabado visual. 
 
 ## 24. Próximos pasos
 
-Crear preview remoto, validar en dispositivos reales, desplegar con autorización y medir Web Vitals de campo. Solo después tendría sentido decidir analítica, monitorización o E2E continuo.
+El proyecto está cerrado. Queda el mantenimiento y la incorporación de fotografías nuevas.
 
 ## 25. Stack
 
-Next.js 16, React 19, TypeScript, Tailwind CSS 4, GSAP, Three.js, Vitest, Sharp, pnpm 10, Node 22 y Cloudflare Workers.
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, GSAP, Lenis, WebGL 2, Playwright, Sharp, pnpm 11, Node 24 y Cloudflare Pages.
 
 ## 26. Enlaces
 

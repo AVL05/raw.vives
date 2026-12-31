@@ -1,3 +1,5 @@
+> **Documento histórico**: checklist de la candidata de julio de 2026. La versión publicada está en [las notas de la 1.0.0](RAW_VIVES_RELEASE_NOTES.md).
+
 > Actualización 2026-10-15: contacto y licencias usan solo borradores `mailto:`. No hay proveedor externo de formularios, clave de acceso ni POST. Las menciones al proveedor anterior en registros de auditoría describen el estado histórico. Para validar: comprobar asunto, cuerpo y destino del borrador; no confundir apertura con envío.
 
 # raw.vives — Checklist de release

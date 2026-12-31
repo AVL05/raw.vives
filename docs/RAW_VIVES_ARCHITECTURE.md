@@ -45,7 +45,6 @@ filtros, lightbox, motion y formularios funcionan en cliente.
 | `app/[locale]/politica-uso/` | Política bilingüe |
 | `app/globals.css` | Tokens RAW.VIVES, tipos, layout, foco y reduced motion |
 | `components/` | Secciones, navegación, footer y comportamientos reutilizables |
-| `components/intro/` | Gate, piezas visuales y timeline de `RAW.VIVES SYSTEM` |
 | `components/hero/` | Media LCP, contenido editorial y motion scoped del hero |
 | `components/photo-detail/` | Ficha editorial, contexto, fullscreen y navegación |
 | `components/photo-process/` | Comparador opcional, sección y harness solo de desarrollo |
@@ -54,8 +53,8 @@ filtros, lightbox, motion y formularios funcionan en cliente.
 | `DESIGN.md` | Tokens machine-readable y reglas visuales resumidas |
 | `docs/RAW_VIVES_DESIGN_SYSTEM.md` | Contrato visual completo de Fase 1 |
 | `dictionaries/` | Copia localizada de la interfaz |
-| `lib/intro/` | Persistencia, decisión, bootstrap, tiempos y desarrollo de la intro |
-| `lib/hero/` | Selección de imagen, facts, perfiles motion y preview de desarrollo |
+| `lib/hero/` | Fotografía de portada, `sizes`, fotograma de scroll y preview de desarrollo |
+| `lib/graphics/depth/` | Óptica WebGL 2 de la home, sin dependencias |
 | `lib/photo-detail/` | Contenido localizado, selectores, interacción y SEO de ficha |
 | `lib/photo-process/` | Curación, elegibilidad, interacción y validación de procesos |
 | `lib/gallery-data.ts` | Fuente de verdad del catálogo y su orden |
@@ -216,16 +215,12 @@ La Fase 2 centraliza GSAP, ScrollTrigger y Lenis. `app/layout.tsx` monta un úni
 viven en `hooks/` y `components/motion/`. Lenis solo se habilita con puntero fino,
 hover y movimiento permitido. Touch y reduced motion usan scroll nativo.
 
-Menú, lightbox e intro comparten `ScrollLockManager`. Cada animación usa scope y
+Menú y lightbox comparten `ScrollLockManager`. Cada animación usa scope y
 cleanup local; la galería agrupa reveals con `ScrollTrigger.batch`. La referencia
 completa y los ejemplos están en `docs/RAW_VIVES_MOTION_SYSTEM.md`.
 
-La intro se documenta en `docs/RAW_VIVES_INTRO_SYSTEM.md`. Su gate usa
-`sessionStorage`, solo se monta en la home y no espera fotografías.
-
-El hero se documenta en `docs/RAW_VIVES_HERO_SYSTEM.md`. `HomeClient` entrega un
-handoff explícito cuando la intro termina, se salta o se omite. Su timeline y su
-único ScrollTrigger permanecen dentro del scope de `components/hero/`.
+El hero se documenta en `docs/RAW_VIVES_HERO_SIGNATURE.md` y la óptica de la home en
+`docs/RAW_VIVES_HOME_DEPTH.md`. No hay intro.
 
 ## Integraciones externas
 
@@ -243,13 +238,12 @@ No hay analítica, CMS, almacenamiento, autenticación ni API propia confirmados
 - `lib/gallery-data.ts`: cambia orden, filtros, URLs generadas y navegación.
 - `public/photos/*` y `images-data.json`: deben mantenerse sincronizados.
 - `lib/image-loader.ts`: cualquier cambio afecta todas las imágenes.
-- `app/[locale]/photo/[id]/page.tsx`: genera 60 rutas y metadata.
+- `app/[locale]/photo/[id]/page.tsx`: genera las fichas ES/EN y su metadata.
 - `app/layout.tsx`: metadata global, CSP indirecta, fuentes y `lang`.
 - `public/_headers`: errores pueden bloquear scripts, imágenes o apertura de correo.
 - `wrangler.json`: proyecto Pages, fecha de compatibilidad y directorio de publicación.
-- Intro/home: mantener la home en HTML, el criterio de sesión y el timeout seguro.
-- Hero: conservar `primaryId`/`fallbackId`, prioridad LCP, un único `h1` y el
-  contrato explícito de handoff con la intro.
+- Hero: conservar la fotografía de `homeCuration.heroPhotoId`, la prioridad LCP y un
+  único `h1`. Cambiar la portada exige recalibrar el filtro.
 - `MotionProvider`, Lenis y GSAP ticker: configuración global compartida; no crear
   instancias, registros o loops fuera de esta capa.
 - Diccionario español: actúa como contrato TypeScript de todos los idiomas.
@@ -318,13 +312,12 @@ targets, geometría, listeners y debug. La API por atributos evita contextos o
 listeners por tarjeta; `Magnetic` es local y opcional. Rutas, SSG, SEO, Lenis y
 locks continúan sin cambios. Véase `RAW_VIVES_INTERACTION_SYSTEM.md`.
 
-## Sistema gráfico de la Fase 10
+## Sistema gráfico
 
-`HeroWebglSlot` monta bajo demanda la escena de frames (`HeroFramesScene`,
-import dinámico tras el entry del hero y tier distinto de `off`).
-`lib/graphics/` separa capacidades, calidad adaptativa, configuración, cover,
-señales, telemetría y contextos; ninguna ruta distinta de la home monta el
-renderer.
+La única capa gráfica es la profundidad de campo de dos escenas de la home:
+`components/home/home-depth.tsx` la importa por proximidad y `lib/graphics/depth/`
+la dibuja en WebGL 2, sin bibliotecas. Three.js, el modelo 3D y la escena de marcos
+se retiraron en la 1.0.0: ninguna página los usaba. Véase `RAW_VIVES_HOME_DEPTH.md`.
 
 ## Sistema de producción de la Fase 12
 

@@ -270,7 +270,7 @@ useEffect(() => open ? lockScroll("overlay-name") : undefined, [open, lockScroll
 `RAW.VIVES SYSTEM` consume `useMotion`, reutiliza un lock con source propia y crea
 una timeline scoped. La home permanece en HTML, reduced motion omite la secuencia
 y el overlay sale del DOM al finalizar. El contrato completo está en
-`RAW_VIVES_INTRO_SYSTEM.md`.
+un documento ya retirado: la intro no existe en la 1.0.0.
 
 El hero de Fase 4 espera el callback inicial `completed | skipped | omitted` de
 la intro. Su entrada dura 1,28 s en escritorio y 0,82 s en touch; reduced motion
@@ -278,7 +278,7 @@ queda en estado final. Crea un solo ScrollTrigger scoped en escritorio para una
 escala y traslación mínimas, sin pinning. Entrada y scroll usan capas distintas
 para evitar competir por `transform`; ambas timelines se matan al desmontar.
 
-La referencia completa está en `RAW_VIVES_HERO_SYSTEM.md`. La siguiente fase no
+La referencia completa está en `RAW_VIVES_HERO_SIGNATURE.md`. La siguiente fase no
 debe duplicar el gate, crear otro loader ni alterar la única instancia Lenis. El
 pinning, storytelling y las secuencias de imágenes siguen fuera del alcance.
 

@@ -26,10 +26,8 @@ No registrar valores en el repositorio ni en logs. Las variables `NEXT_PUBLIC_*`
 
 ### Auditoría de credenciales (2026-07-21)
 
-GitHub no contiene secretos de repositorio ni variables duplicadas. El environment
-`production` contiene exactamente `CLOUDFLARE_API_TOKEN`,
-`CLOUDFLARE_ACCOUNT_ID` y `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY`; solo el job de
-despliegue asociado a ese environment puede resolverlos.
+Registro histórico. En julio, el environment `production` de GitHub guardaba las
+credenciales de Cloudflare y la del antiguo proveedor de formularios.
 
 | Token Cloudflare | Último uso visible | Alcance observado | Clasificación |
 | --- | --- | --- | --- |
@@ -220,7 +218,9 @@ No se registran valores de credenciales. La revisión cubrió secrets y environm
 | `photography-app build token` (último uso 17-06-2026) | La nota local apunta a un checkout `photography-app` que ya no existe; no aparece un repositorio o secret accesible que permita reemplazarlo con seguridad. | Pendiente de identificación; no revocar. |
 | `alexgallery build token` (último uso 19-01-2026) | No existe consumidor actual verificable y el nombre duplicado no permite atribuir el uso histórico. | Pendiente de identificación; no revocar. |
 
-El environment `production` mantiene únicamente `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` y `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY`. No hay secrets Cloudflare en otros repositorios accesibles. Cualquier limpieza futura de los dos tokens pendientes debe partir de un consumidor identificado o de registros de auditoría concluyentes.
+El contacto funciona con borradores `mailto:` y no consume ninguna credencial. El antiguo secret del proveedor de formularios se retira al publicar la 1.0.0.
+
+El environment `production` mantiene `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`. Ningún workflow los lee: publica la integración Git de Cloudflare. No hay secrets Cloudflare en otros repositorios accesibles. Cualquier limpieza futura de los dos tokens pendientes debe partir de un consumidor identificado o de registros de auditoría concluyentes.
 
 ## Referencias operativas
 
