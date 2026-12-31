@@ -41,6 +41,22 @@ export function homeTableSizes(photo: Measured) {
   return `(width < 768px) ${Math.ceil(110 * r)}px, clamp(${Math.ceil(83 * r)}px, ${round(9.4 * r)}vw, ${Math.ceil(148 * r)}px)`;
 }
 
+/**
+ * The lake of the home (`monumental` in home-acts.css). On a narrow window the
+ * box is 100vw wide and 125vw tall, so a 3:2 photograph covers it at 188vw. The
+ * densest phones stop at 124vw, which picks the 1600px file: 2.5 pixels per CSS
+ * pixel or more, for less than half the weight of the original.
+ * On a wide window the graphics layer paints it at 1.5 pixels per CSS pixel.
+ */
+export const homeMonumentalSizes =
+  "(width < 900px) and (min-resolution: 2.5dppx) 124vw, (width < 900px) 188vw, 150vw";
+
+/** The closing photograph covers `min(92svh, 62rem)`, so its height decides on a phone. */
+export function homeClosingSizes(photo: Measured) {
+  const r = ratio(photo);
+  return `max(100vw, min(${round(92 * r)}vh, ${Math.ceil(992 * r)}px))`;
+}
+
 /** A print of the archive: its share of the spread, never taller than the window. */
 export function archivePrintSizes(
   photo: Measured,

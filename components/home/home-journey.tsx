@@ -2,6 +2,7 @@ import { ActHeader, padAct } from "@/components/home/act-header";
 import { ActPhoto } from "@/components/home/act-photo";
 import { HomePhotoLink } from "@/components/home/home-photo-link";
 import { Container } from "@/components/ui/layout";
+import { homeMonumentalSizes } from "@/lib/images/sizes";
 import type { HomeActsData, JourneyComposition } from "@/lib/home/acts";
 import type { GalleryDictionary, HomeDictionary, Locale } from "@/types/dictionary";
 import type { CSSProperties } from "react";
@@ -12,9 +13,9 @@ const sceneMedia: Record<JourneyComposition, { sizes: string; position?: string 
   framed: { sizes: "(width < 900px) 92vw, min(70vw, 1008px)" },
   vertical: { sizes: "(width < 900px) 78vw, min(38vw, 547px)" },
   intimate: { sizes: "(width < 900px) 90vw, 512px" },
-  // On a wide window the graphics layer paints these two at 1.5 pixels per CSS
-  // pixel from the file chosen here, so they ask for that much.
-  monumental: { sizes: "(width < 900px) 100vw, 150vw", position: "72% 55%" },
+  monumental: { sizes: homeMonumentalSizes, position: "72% 55%" },
+  // On a wide window the graphics layer paints it at 1.5 pixels per CSS pixel
+  // from the file chosen here, so it asks for that much.
   nocturne: { sizes: "(width < 900px) 100vw, min(120vw, 1760px)" },
 };
 
